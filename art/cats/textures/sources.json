@@ -31,36 +31,45 @@
         "sources/mochi__body-2048.jpg/005.json",
         "sources/mochi__body-2048.jpg/006.json",
         "sources/mochi__body-2048.jpg/007.json",
-        "sources/mochi__body-2048.jpg/008.json"
+        "sources/mochi__body-2048.jpg/008.json",
+        "sources/mochi__body-2048.jpg/009.json",
+        "sources/mochi__body-2048.jpg/010.json",
+        "sources/mochi__body-2048.jpg/011.json",
+        "sources/mochi__body-2048.jpg/012.json",
+        "sources/mochi__body-2048.jpg/013.json",
+        "sources/mochi__body-2048.jpg/014.json",
+        "sources/mochi__body-2048.jpg/015.json"
       ],
-      "bytes": 371427,
-      "sha256": "cabf17d79a1d90d9e72627b3c55e5f083e467041b0316b75f6512d139676a83b",
+      "bytes": 705846,
+      "sha256": "b5151f1c50bc46f510375210ee5d93dd57836a2afb4601fc0aac8f85a2d5a487",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/jpeg",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Deterministic rest-space paint and UV rasterization",
-        "date": "2026-11-12",
-        "notes": "Current master UV0 atlas SHA-256 8a3776396efb036ea9efa74e57790e1af66cc278e40637f392ea38d9793afe07. Blackie reference photo_2026-11-07_19-22-15.jpg (SHA-256 120775882d8555afb9967c3aeb47793636781f81866b7d1e45f6976963ac5771). The photo guides placement. Mochi has a tapered white blaze, two small muzzle spots and a rose split on the existing charcoal nose leather."
+        "tool": "OpenAI imagegen fur study, deterministic rest-space fiber rasterization and MozJPEG",
+        "date": "2026-12-04",
+        "notes": "Current master UV0 atlas SHA-256 8a3776396efb036ea9efa74e57790e1af66cc278e40637f392ea38d9793afe07. Blackie reference photo_2026-11-07_19-22-15.jpg (SHA-256 120775882d8555afb9967c3aeb47793636781f81866b7d1e45f6976963ac5771). The photo guides placement. Mochi has a tapered white blaze, two small muzzle spots and a rose split on the existing charcoal nose leather. Fiber pass on cabf17d79a1d90d9e72627b3c55e5f083e467041b0316b75f6512d139676a83b. Short black fur study supplies pigment variation. UV0 projection of unchanged flow-1024, coat R/A and fur triangles only. Dark roots, warm tips, no baked light."
       }
     },
     "mochi/body-1024.jpg": {
       "chunks": [
         "sources/mochi__body-1024.jpg/000.json",
         "sources/mochi__body-1024.jpg/001.json",
-        "sources/mochi__body-1024.jpg/002.json"
+        "sources/mochi__body-1024.jpg/002.json",
+        "sources/mochi__body-1024.jpg/003.json",
+        "sources/mochi__body-1024.jpg/004.json"
       ],
-      "bytes": 126034,
-      "sha256": "3aad0cd581e1c200eaeac83bdb0d1645dd2842e1ce6fdee6dd365a22129fbc64",
+      "bytes": 203061,
+      "sha256": "2737e9e26db55f255c0724aa22d1b803389da7a177edca293660ec81e7585c2b",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/jpeg",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Deterministic rest-space paint and UV rasterization",
-        "date": "2026-11-12",
-        "notes": "Current master UV0 atlas SHA-256 8a3776396efb036ea9efa74e57790e1af66cc278e40637f392ea38d9793afe07. Blackie reference photo_2026-11-07_19-22-15.jpg (SHA-256 120775882d8555afb9967c3aeb47793636781f81866b7d1e45f6976963ac5771). The photo guides placement. Mochi has a tapered white blaze, two small muzzle spots and a rose split on the existing charcoal nose leather."
+        "tool": "OpenAI imagegen fur study, deterministic rest-space fiber rasterization and MozJPEG",
+        "date": "2026-12-04",
+        "notes": "Current master UV0 atlas SHA-256 8a3776396efb036ea9efa74e57790e1af66cc278e40637f392ea38d9793afe07. Blackie reference photo_2026-11-07_19-22-15.jpg (SHA-256 120775882d8555afb9967c3aeb47793636781f81866b7d1e45f6976963ac5771). The photo guides placement. Mochi has a tapered white blaze, two small muzzle spots and a rose split on the existing charcoal nose leather. Fiber pass on 3aad0cd581e1c200eaeac83bdb0d1645dd2842e1ce6fdee6dd365a22129fbc64. Short black fur study supplies pigment variation. UV0 projection of unchanged flow-1024, coat R/A and fur triangles only. Dark roots, warm tips, no baked light."
       }
     },
     "mochi/coat.png": {
@@ -695,18 +704,21 @@
         "sources/mochi__body-2048.ktx2/003.json",
         "sources/mochi__body-2048.ktx2/004.json",
         "sources/mochi__body-2048.ktx2/005.json",
-        "sources/mochi__body-2048.ktx2/006.json"
+        "sources/mochi__body-2048.ktx2/006.json",
+        "sources/mochi__body-2048.ktx2/007.json",
+        "sources/mochi__body-2048.ktx2/008.json",
+        "sources/mochi__body-2048.ktx2/009.json"
       ],
-      "bytes": 271368,
-      "sha256": "16b6a4854294d88163287eca090644bf5b21ca131d467ee98dcb7f619a5cc72b",
+      "bytes": 431214,
+      "sha256": "88a38f75b13d5373f8805ee20d3911ac74d2b7dbc4363ddc2caf7c08c37813b1",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Khronos KTX-Software 4.4.2 and deterministic texture authoring",
-        "date": "2026-11-12",
-        "notes": "Current master UV0 atlas SHA-256 8a3776396efb036ea9efa74e57790e1af66cc278e40637f392ea38d9793afe07. Blackie reference photo_2026-11-07_19-22-15.jpg (SHA-256 120775882d8555afb9967c3aeb47793636781f81866b7d1e45f6976963ac5771). The photo guides placement. Mochi has a tapered white blaze, two small muzzle spots and a rose split on the existing charcoal nose leather."
+        "tool": "OpenAI imagegen fur study, deterministic rest-space fiber rasterization and Basis Universal ETC1S",
+        "date": "2026-12-04",
+        "notes": "Current master UV0 atlas SHA-256 8a3776396efb036ea9efa74e57790e1af66cc278e40637f392ea38d9793afe07. Blackie reference photo_2026-11-07_19-22-15.jpg (SHA-256 120775882d8555afb9967c3aeb47793636781f81866b7d1e45f6976963ac5771). The photo guides placement. Mochi has a tapered white blaze, two small muzzle spots and a rose split on the existing charcoal nose leather. Fiber pass on 16b6a4854294d88163287eca090644bf5b21ca131d467ee98dcb7f619a5cc72b. Short black fur study supplies pigment variation. UV0 projection of unchanged flow-1024, coat R/A and fur triangles only. Dark roots, warm tips, no baked light."
       }
     },
     "mochi/coat-2048.ktx2": {
@@ -731,18 +743,20 @@
     "mochi/body-1024.ktx2": {
       "chunks": [
         "sources/mochi__body-1024.ktx2/000.json",
-        "sources/mochi__body-1024.ktx2/001.json"
+        "sources/mochi__body-1024.ktx2/001.json",
+        "sources/mochi__body-1024.ktx2/002.json",
+        "sources/mochi__body-1024.ktx2/003.json"
       ],
-      "bytes": 81706,
-      "sha256": "70fcff9a5c92ad50a132c718c5386d077f22b233434e1df9d755a12ac0338400",
+      "bytes": 143840,
+      "sha256": "a684455a5a3da6220c0ab89b9355fb3c09ae890a5c453bebec719582e773f994",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Khronos KTX-Software 4.4.2 and deterministic texture authoring",
-        "date": "2026-11-12",
-        "notes": "Current master UV0 atlas SHA-256 8a3776396efb036ea9efa74e57790e1af66cc278e40637f392ea38d9793afe07. Blackie reference photo_2026-11-07_19-22-15.jpg (SHA-256 120775882d8555afb9967c3aeb47793636781f81866b7d1e45f6976963ac5771). The photo guides placement. Mochi has a tapered white blaze, two small muzzle spots and a rose split on the existing charcoal nose leather."
+        "tool": "OpenAI imagegen fur study, deterministic rest-space fiber rasterization and Basis Universal ETC1S",
+        "date": "2026-12-04",
+        "notes": "Current master UV0 atlas SHA-256 8a3776396efb036ea9efa74e57790e1af66cc278e40637f392ea38d9793afe07. Blackie reference photo_2026-11-07_19-22-15.jpg (SHA-256 120775882d8555afb9967c3aeb47793636781f81866b7d1e45f6976963ac5771). The photo guides placement. Mochi has a tapered white blaze, two small muzzle spots and a rose split on the existing charcoal nose leather. Fiber pass on 70fcff9a5c92ad50a132c718c5386d077f22b233434e1df9d755a12ac0338400. Short black fur study supplies pigment variation. UV0 projection of unchanged flow-1024, coat R/A and fur triangles only. Dark roots, warm tips, no baked light."
       }
     },
     "mochi/coat-1024.ktx2": {
@@ -816,16 +830,16 @@
         "sources/mochi__strand-256.ktx2/000.json",
         "sources/mochi__strand-256.ktx2/001.json"
       ],
-      "bytes": 71071,
-      "sha256": "cc098bc4baf1f82c56fba064dffbbd2543729089f6d97e851aab962a497eb2c9",
+      "bytes": 76835,
+      "sha256": "4954def661622d182591aae2abb2cbc409182c7833266cacf17dc6d2485aa9e7",
       "width": 256,
       "height": 256,
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Khronos KTX-Software 4.4.2 and deterministic texture authoring",
-        "date": "2026-11-12",
-        "notes": "Periodic linear strand density with fibers aligned to V. Sample R."
+        "tool": "Deterministic periodic fiber rasterization and Basis Universal UASTC",
+        "date": "2026-12-04",
+        "notes": "Mochi. Linear R is shader opacity. Tapered fibers along +V, toroidal raster and wrapped mip filtering."
       }
     },
     "juniper/body-2048.ktx2": {
