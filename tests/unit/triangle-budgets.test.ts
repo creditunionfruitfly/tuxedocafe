@@ -13,6 +13,7 @@ it.each([
   ['resident LOD2', ASSET_TRIANGLE_CAPS.residentCat.lod2, 8_000],
   ['Desktop High', NEAR_CAT_TRIANGLE_CAPS.high, 60_000],
   ['Desktop Default', NEAR_CAT_TRIANGLE_CAPS.desktop, 60_000],
+  ['Mobile High', NEAR_CAT_TRIANGLE_CAPS['mobile-high'], 24_000],
   ['Phone', NEAR_CAT_TRIANGLE_CAPS.phone, 24_000],
   ['Low Phone', NEAR_CAT_TRIANGLE_CAPS.low, 24_000],
 ] as const)('%s accepts its cap and rejects one extra triangle', (name, cap, expected) => {

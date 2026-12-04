@@ -130,7 +130,7 @@ test('Pixel loads the glossy black coat and copper iris on every master LOD', as
   if (response.ok() && path.includes('/textures/pixel/')) textures.add(path.split('/').at(-1)!);
   if (response.ok() && /\/cats\/cat_master_lod\d+\.glb$/.test(path)) models.push(response);
  });
- const tiers = isMobile ? [['phone', 'lod1'], ['low', 'lod2']] as const
+ const tiers = isMobile ? [['mobile-high', 'lod1'], ['phone', 'lod1'], ['low', 'lod2']] as const
    : [['desktop', 'lod0'], ['high', 'lod0']] as const;
  for (const [tier, lod] of tiers) {
   textures.clear();

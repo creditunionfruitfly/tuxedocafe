@@ -45,7 +45,7 @@ vec3 resolveColor() {
 #endif
 }
 
-#ifdef DESKTOP_OPTICS
+#ifdef SCENE_OPTICS
 uniform sampler2D sceneDepth;
 uniform float cameraNear, cameraFar, focusDistance;
 
@@ -91,7 +91,7 @@ vec3 optics(vec3 center) {
 
 void main() {
   vec3 color = resolveColor();
-#ifdef DESKTOP_OPTICS
+#ifdef SCENE_OPTICS
   color = optics(color);
 #endif
   gl_FragColor = vec4(color, 1.0);

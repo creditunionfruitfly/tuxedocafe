@@ -11,6 +11,10 @@ it('chooses a sample count supported by both framebuffer attachments', () => {
   expect(planAntialiasing(2, [4], [4], 4)).toEqual({ native: 0, ratio: Math.SQRT2 });
 });
 
+it('uses an output-sized scene at one sample even when native MSAA is available', () => {
+  expect(planAntialiasing(1, [4, 2], [4, 2], 4)).toEqual({ native: 0, ratio: 1 });
+});
+
 it('caps target memory by lowering output DPR while preserving coverage density', () => {
   const desktop = planAntialiasing(8, [4], [4], 4);
   expect(limitOutputPixelRatio(1920, 1080, 1, desktop, true, true, 16384)).toBe(1);

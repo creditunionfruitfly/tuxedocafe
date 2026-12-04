@@ -5,7 +5,7 @@ import {
 import type { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import cats from '../../data/cats.json' with { type: 'json' };
 import { assetUrl } from '../core/assets.ts';
-import type { Tier } from '../core/tiers.ts';
+import { TIER_CONFIG, type Tier } from '../core/tiers.ts';
 
 const BODY = new Set(['cat_fur', 'cat_nose_leather', 'cat_paw_pads', 'cat_inner_ear', 'cat_mouth']);
 const ROOT = 'art/cats/textures';
@@ -29,7 +29,7 @@ interface ResidentTextures {
 
 const usesKtx = (id: string): boolean => id === 'juniper' || id === 'pixel' || usesCoatFinish(id);
 
-const bodySize = (tier: Tier): number => tier === 'high' || tier === 'desktop' ? 2048 : 1024;
+const bodySize = (tier: Tier): number => TIER_CONFIG[tier].desktop ? 2048 : 1024;
 
 async function loadCompressed(id: string, size: number, loader: KTX2Loader): Promise<ResidentTextures> {
   const ktx = (name: string): Promise<Texture> => loader.loadAsync(assetUrl(`${ROOT}/${id}/${name}.ktx2`));
@@ -77,7 +77,7 @@ export async function loadResidentTextures(ids: readonly string[], tier: Tier, r
   let compressed: KTX2Loader | undefined;
   if (ids.some(usesKtx)) {
     const { KTX2Loader } = await import('three/addons/loaders/KTX2Loader.js');
-    compressed = new KTX2Loader().setWorkerLimit(tier === 'high' || tier === 'desktop' ? 2 : 1).detectSupport(renderer);
+    compressed = new KTX2Loader().setWorkerLimit(TIER_CONFIG[tier].desktop ? 2 : 1).detectSupport(renderer);
   }
   try {
     const results = await Promise.allSettled(ids.map(id => loadResident(id, tier, compressed)));

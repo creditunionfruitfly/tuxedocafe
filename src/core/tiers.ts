@@ -1,13 +1,15 @@
-export type Tier = 'high' | 'desktop' | 'phone' | 'low';
 export interface Probe { mobile: boolean; memory: number; cores: number; samples: number }
+const phone = { min: .7, max: .9, target: 60, shadows: false, aa: 2, desktop: false, optics: false } as const;
 export const TIER_CONFIG = {
-  high: { min: 1, max: 1, target: 60, shadows: true, aa: 8, optics: true },
-  desktop: { min: .85, max: 1, target: 60, shadows: true, aa: 8, optics: true },
-  phone: { min: .7, max: .9, target: 60, shadows: false, aa: 2, optics: false },
-  low: { min: .6, max: .75, target: 30, shadows: false, aa: 2, optics: false },
+  high: { min: 1, max: 1, target: 60, shadows: true, aa: 8, desktop: true, optics: true },
+  desktop: { min: .85, max: 1, target: 60, shadows: true, aa: 8, desktop: true, optics: true },
+  'mobile-high': { ...phone, optics: true },
+  phone,
+  low: { min: .65, max: .85, target: 30, shadows: false, aa: 1, desktop: false, optics: false },
 } as const;
-export function needsTierReload(desktopProfile: boolean, tier: Tier): boolean { return desktopProfile !== TIER_CONFIG[tier].optics; }
-export function parseTier(value: string | null): Tier | null { return value === 'high' || value === 'desktop' || value === 'phone' || value === 'low' ? value : null; }
+export type Tier = keyof typeof TIER_CONFIG;
+export function needsTierReload(desktopProfile: boolean, tier: Tier): boolean { return desktopProfile !== TIER_CONFIG[tier].desktop; }
+export function parseTier(value: string | null): Tier | null { return value && Object.hasOwn(TIER_CONFIG, value) ? value as Tier : null; }
 export function chooseTier(probe: Probe, milliseconds: number): Tier {
   if (milliseconds > 25 || probe.memory < 3 || probe.cores < 4) return 'low';
   if (milliseconds > 19) return 'low';

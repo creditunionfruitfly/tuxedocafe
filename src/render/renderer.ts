@@ -3,21 +3,20 @@ import { createSceneOutput } from './scene-output.ts';
 import { TIER_CONFIG, parseTier, type Tier } from '../core/tiers.ts';
 export function createRenderer(canvas: HTMLCanvasElement) {
   const initial = parseTier(new URLSearchParams(location.search).get('tier'));
-  const mobile = initial === 'phone' || initial === 'low' || (!initial && matchMedia('(pointer: coarse)').matches);
   const renderer = new WebGLRenderer({ canvas, antialias: false, depth: false, powerPreference: 'high-performance' });
   renderer.toneMapping = NeutralToneMapping; renderer.shadowMap.type = PCFSoftShadowMap;
   const output = createSceneOutput(renderer);
-  let tier: Tier = initial ?? (mobile ? 'phone' : 'desktop'); let scale = TIER_CONFIG[tier].max as number; let average = 16.7; let frames = 0;
+  let tier: Tier = initial ?? (matchMedia('(pointer: coarse)').matches ? 'phone' : 'desktop'); let scale = TIER_CONFIG[tier].max as number; let average = 16.7; let frames = 0;
   const resize = (): void => {
-    const max = TIER_CONFIG[tier].max;
+    const { desktop, max } = TIER_CONFIG[tier];
     output.resize(Math.max(1, canvas.clientWidth), Math.max(1, canvas.clientHeight),
-      Math.min(devicePixelRatio, TIER_CONFIG[tier].optics ? 2 : 1.5) * max, scale / max);
+      Math.min(devicePixelRatio, desktop ? 2 : 1.5) * max, scale / max);
   };
   const configure = (value: Tier): void => {
     tier = value;
     const config = TIER_CONFIG[tier];
     scale = config.max; renderer.shadowMap.enabled = config.shadows;
-    output.configure(config.aa, config.optics);
+    output.configure(config.aa, config.optics, config.desktop);
     document.body.dataset.tier = tier; resize();
   };
   window.addEventListener('resize', resize); configure(tier);

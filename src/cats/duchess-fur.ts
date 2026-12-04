@@ -5,7 +5,7 @@ import {
 } from 'three';
 import cats from '../../data/cats.json' with { type: 'json' };
 import { createRng, type Rng } from '../core/rng.ts';
-import type { Tier } from '../core/tiers.ts';
+import { TIER_CONFIG, type Tier } from '../core/tiers.ts';
 
 const duchess = cats.cats.find(cat => cat.id === 'duchess')!;
 const lengths = duchess.model.coat.furLengthMm;
@@ -133,7 +133,7 @@ export function addDuchessFur(root: Object3D, tier: Tier, map: Texture, owned?: 
   const rng = createRng('duchess-longhair');
   const positions: number[] = [], normals: number[] = [], uvs: number[] = [], alphaUVs: number[] = [];
   const joints: number[] = [], weights: number[] = [], indices: number[] = [];
-  const furTier = tier === 'high' ? 'desktop' : tier;
+  const furTier = tier === 'low' ? 'low' : TIER_CONFIG[tier].desktop ? 'desktop' : 'phone';
   const origin = new Vector3(), outward = new Vector3(), sample = new Vector3();
   const tip = new Vector3(), across = new Vector3(), point = new Vector3();
   const fat = source.morphTargetDictionary?.bodyFat;
