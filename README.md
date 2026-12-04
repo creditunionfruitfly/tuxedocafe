@@ -84,7 +84,7 @@ Each cat also carries hidden values for sociability, playfulness, boldness, touc
 
 | Setting | Desktop high | Desktop default | Phone | Low phone |
 | --- | --- | --- | --- | --- |
-| Render scale | 100% | Dynamic, 85–100% | Dynamic, 70–90% | 60–75% |
+| Render scale | 100% | Dynamic, 85–100% | Dynamic, 70–90% | Dynamic, 65–85% |
 | MSAA | 4× | 4× | Off | Off |
 | Fur shells on near cats | 24 | 16 | 8 | 4 |
 | Near-cat mesh ceiling | 60k triangles | 60k | 24k | 24k |

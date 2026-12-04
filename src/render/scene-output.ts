@@ -99,7 +99,9 @@ export function createSceneOutput(renderer: WebGLRenderer) {
       diagnostic.aaRequested = String(requested);
       diagnostic.aaNative = String(plan.native);
       diagnostic.aaDensity = (targetWidth / output.x * targetHeight / output.y * Math.max(1, plan.native)).toFixed(2);
-      diagnostic.aaResolve = ratio < 1 ? 'size-limited' : plan.ratio > 1 ? 'supersample' : 'native';
+      const resolveMode = plan.ratio > 1 ? 'supersample' : plan.native > 0 ? 'native' : 'single-sample';
+      diagnostic.aaResolve = ratio < 1 ? 'size-limited' : resolveMode;
+      diagnostic.sceneBuffer = `${targetWidth}x${targetHeight}`;
       diagnostic.optics = optics ? 'depth-and-highlight' : 'off';
     },
     async compileAsync(world: Scene, view: PerspectiveCamera) {
