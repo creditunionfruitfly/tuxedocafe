@@ -138,7 +138,7 @@ try {
         const selected=chooseTier(probe,result);
         body.dataset.benchmarkMs=result.toFixed(1);
         // Only the loaded cat assets still require a page reload to change profiles.
-        if(cast&&needsTierReload(TIER_CONFIG[tier].optics,selected)){
+        if(cast&&needsTierReload(TIER_CONFIG[tier].desktop,selected)){
           tierReloadPending=true;const url=new URL(location.href);url.searchParams.set('tier',selected);location.replace(url.href);return;
         }
         benchmarkDone=true;continuous=playing||!!cast?.residents.length;

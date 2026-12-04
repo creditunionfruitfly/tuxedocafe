@@ -1,21 +1,21 @@
 import { expect, test } from '@playwright/test';
 import { STARTUP_TIMEOUT } from './config.ts';
 
-test('resolves tier AA and compiles optics only on desktop', async ({ page, isMobile }, testInfo) => {
+test('resolves tier AA and enables scene optics on Mobile High and desktop tiers', async ({ page, isMobile }, testInfo) => {
   const problems: string[] = [];
   page.on('console', msg => {
     if (msg.type() === 'error' || /WebGL: INVALID|Framebuffer is incomplete/i.test(msg.text())) problems.push(msg.text());
   });
   page.on('pageerror', error => problems.push(String(error)));
-  const desktop = !isMobile;
-  for (const tier of desktop ? ['desktop', 'high'] : ['phone', 'low']) {
-    const requested = tier === 'low' ? 1 : desktop ? 8 : 2;
+  const tiers = isMobile ? [['mobile-high', 2, true], ['phone', 2, false], ['low', 1, false]] as const
+    : [['desktop', 8, true], ['high', 8, true]] as const;
+  for (const [tier, requested, optics] of tiers) {
     await page.goto(`./?lookdev=cafe&tier=${tier}`);
     const body = page.locator('body');
     await expect(body).toHaveAttribute('data-ready', 'true', { timeout: STARTUP_TIMEOUT });
     await expect(body).toHaveAttribute('data-tier', tier);
     await expect(body).toHaveAttribute('data-aa-requested', String(requested));
-    await expect(body).toHaveAttribute('data-optics', desktop ? 'depth-and-highlight' : 'off');
+    await expect(body).toHaveAttribute('data-optics', optics ? 'depth-and-highlight' : 'off');
     const native = Number(await body.getAttribute('data-aa-native'));
     expect(native).toBeLessThanOrEqual(requested);
     const mode = requested === 1 ? 'single-sample' : native === requested ? 'native' : 'supersample';
@@ -25,6 +25,33 @@ test('resolves tier AA and compiles optics only on desktop', async ({ page, isMo
     await page.screenshot({ path: testInfo.outputPath(`cafe-${tier}.png`) });
   }
   expect(problems).toEqual([]);
+});
+
+test('Mobile High is available in Settings and persists across visits', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Mobile quality settings');
+  const body = page.locator('body');
+  const quality = page.getByLabel('Visual quality');
+  await page.goto('./?tier=phone');
+  await expect(body).toHaveAttribute('data-ready', 'true', { timeout: STARTUP_TIMEOUT });
+  const mediumBuffer = await body.getAttribute('data-scene-buffer');
+  expect(mediumBuffer).toMatch(/^\d+x\d+$/);
+
+  await page.locator('.top-settings').click();
+  await quality.selectOption({ label: 'Mobile high' });
+  await expect(page).toHaveURL(/tier=mobile-high/);
+  await expect(body).toHaveAttribute('data-ready', 'true', { timeout: STARTUP_TIMEOUT });
+  await expect(body).toHaveAttribute('data-optics', 'depth-and-highlight');
+  await expect(body).toHaveAttribute('data-scene-buffer', mediumBuffer!);
+
+  await page.goto('./');
+  await expect(body).toHaveAttribute('data-ready', 'true', { timeout: STARTUP_TIMEOUT });
+  await expect(body).toHaveAttribute('data-tier', 'mobile-high');
+  await page.locator('.top-settings').click();
+  await expect(quality).toHaveValue('mobile-high');
+  await quality.selectOption({ label: 'Mobile medium' });
+  await expect(page).toHaveURL(/tier=phone/);
+  await expect(body).toHaveAttribute('data-ready', 'true', { timeout: STARTUP_TIMEOUT });
+  await expect(body).toHaveAttribute('data-optics', 'off');
 });
 
 test('Low starts and resizes with matching scene and output buffers', async ({ page, isMobile }) => {

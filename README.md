@@ -82,19 +82,21 @@ Each cat also carries hidden values for sociability, playfulness, boldness, touc
 
 ## Platforms and tiers
 
-| Setting | Desktop high | Desktop default | Phone | Low phone |
-| --- | --- | --- | --- | --- |
-| Render scale | 100% | Dynamic, 85–100% | Dynamic, 70–90% | Dynamic, 65–85% |
-| MSAA | 4× | 4× | Off | Off |
-| Fur shells on near cats | 24 | 16 | 8 | 4 |
-| Near-cat mesh ceiling | 60k triangles | 60k | 24k | 24k |
-| Resident mesh selected | LOD0 | LOD0 | LOD1 | LOD2 |
-| Shadows | Shadow-mapped key light plus contact decals | Same | Contact decals | Contact decals |
-| Frame target | 60 fps or higher | 60 fps | 60 fps | 30 fps |
-| MIDI polyphony | 64 voices | 64 | 32 | 24 |
-| UI glass blur | On | On | On | Off |
+| Setting | Desktop high | Desktop default | Mobile high | Mobile medium | Mobile low |
+| --- | --- | --- | --- | --- | --- |
+| Render scale | 100% | Dynamic, 85–100% | Dynamic, 70–90% | Dynamic, 70–90% | Dynamic, 65–85% |
+| AA request | 8× | 8× | 2× | 2× | 1 sample |
+| Depth of field and chromatic aberration | On | On | On | Off | Off |
+| Fur shells on near cats | 24 | 16 | 8 | 8 | 4 |
+| Near-cat mesh ceiling | 60k triangles | 60k | 24k | 24k | 24k |
+| Resident mesh selected | LOD0 | LOD0 | LOD1 | LOD1 | LOD2 |
+| Shadows | Shadow-mapped key light plus contact decals | Same | Contact decals | Contact decals | Contact decals |
+| Frame target | 60 fps or higher | 60 fps | 60 fps | 60 fps | 30 fps |
+| MIDI polyphony | 64 voices | 64 | 32 | 32 | 24 |
+| UI glass blur | On | On | On | On | Off |
 
 - **Tier choice at boot:** probe WebGL 2, MSAA support, `deviceMemory` (Chromium only) and `hardwareConcurrency`, then run a 2-second benchmark scene and pick the highest tier that holds its frame target. Dynamic resolution keeps it there. Players can override the tier in Settings.
+- **Mobile high is opt-in.** Select it in Visual quality or use `?tier=mobile-high`. It shares the Mobile medium resolution, DPR cap and assets. The café camera uses a 61° vertical field of view across all tiers.
 - **Phones must be landscape.** After the first tap, request fullscreen and call `screen.orientation.lock('landscape')` where supported. Safari supports locking only on mobile, only in fullscreen, and not during iPad multitasking, so every platform also pauses and shows a "rotate your device" overlay in portrait.
 - WebGL 2 is required. Browsers without it get a friendly "unsupported" page.
 

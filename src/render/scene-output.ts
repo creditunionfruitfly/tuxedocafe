@@ -53,20 +53,21 @@ export function createSceneOutput(renderer: WebGLRenderer) {
   triangle.frustumCulled = false; scene.add(triangle);
   let target: WebGLRenderTarget;
   let requested = 0, plan = { native: 0, ratio: 1 };
-  let optics = false;
+  let optics = false, desktop = false;
 
   function setTarget(): void {
     // Use the explicit color + DEPTH_COMPONENT24 blit for sampled depth. The optional
-    // render-to-texture extension is otherwise allowed to manage phone color resolves.
+    // render-to-texture extension is otherwise allowed to manage color-only resolves.
     if (optics && plan.native) {
       (renderer.properties.get(target) as { __useRenderToTexture?: boolean }).__useRenderToTexture = false;
     }
     renderer.setRenderTarget(target);
   }
 
-  function configure(aa: number, desktopOptics: boolean): void {
-    if (requested === aa && optics === desktopOptics) return;
-    target?.dispose(); requested = aa; optics = desktopOptics;
+  function configure(aa: number, useOptics: boolean, desktopProfile: boolean): void {
+    desktop = desktopProfile;
+    if (requested === aa && optics === useOptics) return;
+    target?.dispose(); requested = aa; optics = useOptics;
     plan = planAntialiasing(requested, colorSamples, depthSamples, renderer.capabilities.maxSamples);
     target = new WebGLRenderTarget(1, 1, {
       type: hdr ? HalfFloatType : UnsignedByteType, colorSpace: LinearSRGBColorSpace,
@@ -79,7 +80,7 @@ export function createSceneOutput(renderer: WebGLRenderer) {
     uniforms.sceneColor.value = target.texture;
     uniforms.sceneDepth.value = target.depthTexture;
     material.defines = { AA_TAPS: plan.ratio === 1 ? 0 : plan.ratio > 2 ? 4 : 3 };
-    if (optics) material.defines.DESKTOP_OPTICS = 1;
+    if (optics) material.defines.SCENE_OPTICS = 1;
     material.needsUpdate = true;
   }
 
@@ -87,7 +88,7 @@ export function createSceneOutput(renderer: WebGLRenderer) {
     configure,
     resize(width: number, height: number, pixelRatio: number, adaptiveScale = 1) {
       renderer.setDrawingBufferSize(width, height,
-        limitOutputPixelRatio(width, height, pixelRatio, plan, hdr, optics, sizeLimit, adaptiveScale));
+        limitOutputPixelRatio(width, height, pixelRatio, plan, hdr, desktop, sizeLimit, adaptiveScale));
       const output = renderer.getDrawingBufferSize(uniforms.outputSize.value);
       output.set(Math.max(1, output.x), Math.max(1, output.y));
       const ratio = Math.min(plan.ratio, sizeLimit / Math.max(output.x, output.y));
