@@ -69,6 +69,14 @@ export class Brain {
     this.mover.begin(); this.pulses = this.#queued; this.#queued = [];
     for (const need of NEEDS) this.needs[need] = Math.min(1, this.needs[need] + behavior.needRise[need] * dt);
     for (const key in this.#cooldown) this.#cooldown[key]! -= dt;
+    const me = this.mover;
+    if (!this.engaged && !this.#plan.length && me.y === 0 && !walkable(me.x, me.z, me.radius)) {
+      const floor = me.floorExit(world.cats.map(cat => cat.mover));
+      if (floor) {
+        this.interrupt([{ kind: 'go', to: floor, gait: 'walk', direct: true }], 'explore');
+        this.#committed = true;
+      }
+    }
     const free = !this.busy && !(this.#committed && this.#plan.length) && !this.engaged;
     if (free) this.#react(world, dt);
     if ((this.#think -= dt) <= 0) {
@@ -271,11 +279,12 @@ export class Brain {
       case 'explore': return [{ kind: 'go', to: this.#spot(1.5, 5), gait: r.next() < this.traits.playfulness * .4 ? 'trot' : 'walk', layers: [...ears, ...happyTail] }, { kind: 'clip', clip: C('rest.sit_idle'), seconds: r.range(2, 4), layers: ears }];
       case 'window':
       case 'perch': {
-        const available = behavior.perches.filter(p => p.window === (goal === 'window') &&
+        const available = behavior.perches.filter(p => !!p.window === (goal === 'window') &&
           !world.cats.some(other => other !== this && (
             Math.hypot(other.mover.x - p.x, other.mover.z - p.z) < .55 ||
             other.#plan.some(step => step.kind === 'jump' && Math.hypot(step.to.x - p.from.x, step.to.z - p.from.z) < .55))));
-        return available.length ? this.#perch(r.pick(available), ears) : [{ kind: 'clip', clip: C('rest.sit_idle'), seconds: 2 }];
+        if (!available.length) return [{ kind: 'clip', clip: C('rest.sit_idle'), seconds: 2 }];
+        return this.#perch(goal === 'window' ? available[0]! : r.pick(available), ears);
       }
       case 'play': {
         const plan: Step[] = [];
@@ -317,9 +326,11 @@ export class Brain {
         if (me.stalled) {
           // Never advance into a care clip when its approach failed.
           me.resetProgress();
-          const exit = behavior.litter.find(box => Math.hypot(me.x - box.x, me.z - box.z) < .85);
-          const to = step.direct && exit ? exit.from : me.escape(world.cats.map(cat => cat.mover)) ?? this.#spot(.8, 2.5);
-          this.interrupt([{ kind: 'go', to, gait: 'walk', direct: !!step.direct && !!exit }], 'explore');
+          const movers = world.cats.map(cat => cat.mover);
+          const inside = !walkable(me.x, me.z, me.radius);
+          const to = inside ? me.floorExit(movers) : me.escape(movers) ?? this.#spot(.8, 2.5);
+          this.interrupt(to ? [{ kind: 'go', to, gait: 'walk', direct: inside }] : [], 'explore');
+          this.#committed = !!to;
           this.#think = 3;
           this.action = null; this.layers = [];
           return;

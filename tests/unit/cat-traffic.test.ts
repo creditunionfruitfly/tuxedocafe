@@ -129,3 +129,15 @@ it('keeps tense cats out of friendly encounters and respects occupied litter acc
   a.interrupt([]);
   expect(b.score('litter', world)).toBeGreaterThan(0);
 });
+
+it('walks out after a displaced tray exit without teleporting', () => {
+  const cat = new Brain('clementine', createRng('exit'), { x: 3.62, z: -3.58 }, .6);
+  const m = cat.mover;
+  expect(walkable(m.x, m.z, m.radius)).toBe(false);
+  for (let i = 0; i < 120 && !walkable(m.x, m.z); i++) {
+    cat.step(1 / 30, { player: null, cats: [cat] });
+    separateCats([m]);
+    expect(Math.hypot(m.x - m.previousX, m.z - m.previousZ)).toBeLessThan(.02);
+  }
+  expect(walkable(m.x, m.z)).toBe(true);
+});

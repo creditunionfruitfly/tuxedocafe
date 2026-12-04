@@ -1,5 +1,5 @@
 import behavior from '../../data/behavior.json' with { type: 'json' };
-import { clear, route, walkable, type Waypoint } from '../scenes/navigation.ts';
+import { clear, reachable, route, walkable, type Waypoint } from '../scenes/navigation.ts';
 
 import { blocked, FURNITURE, ROOM } from '../scenes/collision.ts';
 
@@ -87,6 +87,21 @@ export class Mover {
     if (distance - advance < 1e-6) this.#path.shift();
   }
   resetProgress(): void { this.#still = 0; this.#nextCheck = behavior.traffic.replan; }
+  /** After a displaced landing or tray exit, step out of the authored footprint.
+   * Only the footprint already occupied can be crossed on the way back out. */
+  floorExit(all: readonly Mover[]): Waypoint | undefined {
+    const allowed = this.#passage(all);
+    for (let ring = 1; ring <= 12; ring++) for (let i = 0; i < 16; i++) {
+      const angle = i * Math.PI / 8;
+      const dx = Math.sin(angle) * .1, dz = Math.cos(angle) * .1;
+      const to = { x: this.x + dx * ring, z: this.z + dz * ring };
+      if (!reachable(to.x, to.z) || !allowed(this, to)) continue;
+      let safe = true;
+      for (let j = 1; j < ring; j++) if (!fits(this, this.x + dx * j, this.z + dz * j)) safe = false;
+      if (safe) return to;
+    }
+    return undefined;
+  }
   /** Find an unobstructed way out, preferring a short retreat over another contested destination. */
   escape(all: readonly Mover[]): Waypoint | undefined {
     for (const reach of [1.2, .75, .4]) for (let i = 0; i < 16; i++) {
