@@ -50,8 +50,50 @@ it('queues two arrivals at the same water spot without replacing their target', 
     expect(clearance(a, b)).toBeGreaterThanOrEqual(-1e-8);
   }
   expect(Math.abs(a.z - spot.z)).toBeLessThan(.02);
-  expect(clearance(a, b)).toBeCloseTo(0, 6);
+  expect(b.speed).toBe(0);
+  expect(b.z - spot.z).toBeGreaterThan(.8);
   expect(b.target).toMatchObject({ x: spot.x, z: spot.z });
+});
+
+it('detours around a resting cat without moving it', () => {
+  const walker = new Mover({ x: 1.4, z: 1.2 }, Math.PI);
+  const sleeper = new Mover({ x: 1.4, z: .5 });
+  const goal = behavior.spots.water;
+  expect(walker.goTo(goal, .7)).toBe(true);
+  let deviation = 0;
+  for (let i = 0; i < 300; i++) {
+    walker.begin(); sleeper.begin(); walker.step(1 / 30);
+    separateCats([walker, sleeper]);
+    deviation = Math.max(deviation, Math.abs(walker.x - goal.x));
+    expect(clearance(walker, sleeper)).toBeGreaterThanOrEqual(-1e-8);
+  }
+  expect([sleeper.x, sleeper.z]).toEqual([1.4, .5]);
+  expect(deviation).toBeGreaterThan(.4);
+  expect(Math.hypot(walker.x - goal.x, walker.z - goal.z)).toBeLessThan(.02);
+});
+
+it('lets all eight visitors arrive, pause at water and leave through the queue', () => {
+  const goal = behavior.spots.water;
+  const movers = Array.from({ length: 8 }, (_, i) => new Mover({
+    x: goal.x + (i % 3 - 1) * .65, z: .5 + Math.floor(i / 3) * .7,
+  }, Math.PI));
+  const arrivals = new Map<Mover, number>();
+  for (const m of movers) expect(m.goTo(goal, .7)).toBe(true);
+  for (let frame = 0; frame < 2700; frame++) {
+    for (const m of movers) { m.begin(); m.step(1 / 30); }
+    separateCats(movers);
+    for (const m of movers) {
+      if (!m.moving && !arrivals.has(m)) {
+        expect(Math.hypot(m.x - goal.x, m.z - goal.z)).toBeLessThan(.02);
+        arrivals.set(m, frame);
+      }
+      if (arrivals.get(m) === frame - 120) {
+        expect(m.goTo({ x: -3 + arrivals.size * .6, z: 2.5 }, .7)).toBe(true);
+      }
+    }
+  }
+  expect(arrivals.size).toBe(8);
+  expect(movers.every(m => !m.moving && m.z > 2.45)).toBe(true);
 });
 
 it('blocks a crossing between two otherwise clear poses', () => {
