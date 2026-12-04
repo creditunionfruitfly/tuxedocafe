@@ -3,7 +3,7 @@ import catalog from '../../data/animation-catalog.json' with { type: 'json' };
 import cats from '../../data/cats.json' with { type: 'json' };
 import type { Rng } from '../core/rng.ts';
 import { ROOM } from '../scenes/collision.ts';
-import { clear, walkable, type Waypoint } from '../scenes/navigation.ts';
+import { clear, reachable, walkable, type Waypoint } from '../scenes/navigation.ts';
 import { Mover, wrap } from './mover.ts';
 import { CatBlink } from './blink.ts';
 
@@ -134,7 +134,7 @@ export class Brain {
       case 'rest': return n.energy * 1.1;
       case 'eat': return n.hunger;
       case 'drink': return n.thirst;
-      case 'litter': return n.litter * (n.litter > .5 ? 1.2 : .5);
+      case 'litter': return world.cats.some(other => other !== this && other.goal === 'litter' && other.#plan.length) ? 0 : n.litter * (n.litter > .5 ? 1.2 : .5);
       case 'groom': return n.grooming * .8;
       case 'explore': return .22 + t.boldness * .1;
       case 'window': return .14 + (1 - t.sociability) * .12;
@@ -226,7 +226,7 @@ export class Brain {
   #spot(min: number, max: number): Waypoint {
     for (let i = 0; i < 12; i++) {
       const to = { x: this.rng.range(ROOM.minX + .5, ROOM.maxX - .5), z: this.rng.range(ROOM.minZ + .5, ROOM.maxZ - .5) }, d = Math.hypot(to.x - this.mover.x, to.z - this.mover.z);
-      if (walkable(to.x, to.z) && d >= min && d <= max) return to;
+      if (reachable(to.x, to.z) && d >= min && d <= max) return to;
     }
     return { x: this.mover.x, z: this.mover.z };
   }
@@ -260,8 +260,7 @@ export class Brain {
       case 'litter': {
         // Keep both the tray and its single exit free until the visitor returns to the floor.
         const free = behavior.litter.filter(box => !world.cats.some(other => other !== this &&
-          (other.#plan.some(step => step.kind === 'go' && step.direct && (step.to === box || step.to === box.from)) ||
-           Math.hypot(other.mover.x - box.x, other.mover.z - box.z) < .65)));
+          Math.hypot(other.mover.x - box.x, other.mover.z - box.z) < .65));
         if (!free.length) return [{ kind: 'clip', clip: C('rest.sit_idle'), seconds: 2 }];
         const box = r.pick(free);
         return [{ kind: 'go', to: box.from, gait: 'walk' }, { kind: 'go', to: box, gait: 'walk', direct: true }, { kind: 'face', yaw: box.yaw },
@@ -270,8 +269,14 @@ export class Brain {
       }
       case 'groom': { const order = r.next() < .5 ? ['face', 'flank'] : ['flank', 'face']; return order.map((part): Step => ({ kind: 'clip', clip: C(`care.groom_${part}`), seconds: r.range(4, 8), satisfy: { grooming: .06 } })); }
       case 'explore': return [{ kind: 'go', to: this.#spot(1.5, 5), gait: r.next() < this.traits.playfulness * .4 ? 'trot' : 'walk', layers: [...ears, ...happyTail] }, { kind: 'clip', clip: C('rest.sit_idle'), seconds: r.range(2, 4), layers: ears }];
-      case 'window': return this.#perch(behavior.perches.find(p => p.window)!, ears);
-      case 'perch': return this.#perch(r.pick(behavior.perches.filter(p => !p.window)), []);
+      case 'window':
+      case 'perch': {
+        const available = behavior.perches.filter(p => p.window === (goal === 'window') &&
+          !world.cats.some(other => other !== this && (
+            Math.hypot(other.mover.x - p.x, other.mover.z - p.z) < .55 ||
+            other.#plan.some(step => step.kind === 'jump' && Math.hypot(step.to.x - p.from.x, step.to.z - p.from.z) < .55))));
+        return available.length ? this.#perch(r.pick(available), ears) : [{ kind: 'clip', clip: C('rest.sit_idle'), seconds: 2 }];
+      }
       case 'play': {
         const plan: Step[] = [];
         for (let i = r.int(2, 4); i > 0; i--) plan.push({ kind: 'clip', clip: r.pick([C('play.pounce'), C('play.bat_left'), C('play.bat_right'), C('play.roll_over')]), layers: [...ears, C('layer.tail_flick')], satisfy: { play: .12 } });

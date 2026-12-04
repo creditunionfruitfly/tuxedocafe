@@ -8,7 +8,7 @@ import catalog from '../../data/animation-catalog.json' with { type: 'json' };
 import { assetUrl } from '../core/assets.ts';
 import type { Rng } from '../core/rng.ts';
 import { TIER_CONFIG, type Tier } from '../core/tiers.ts';
-import { walkable, type Waypoint } from '../scenes/navigation.ts';
+import { reachable, type Waypoint } from '../scenes/navigation.ts';
 import { separateCats } from './mover.ts';
 import { Brain, type World } from './brain.ts';
 import { addDuchessFur } from './duchess-fur.ts';
@@ -116,7 +116,7 @@ export function applyResidentBuild(root: Object3D, id: string): number {
 export function startSpot(rng: Rng, taken: readonly Waypoint[]): Waypoint {
   for (let tries = 0; tries < 40; tries++) {
     const spot = { x: rng.range(-4.5, 4.5), z: rng.range(-4.5, 2.5) };
-    if (walkable(spot.x, spot.z) && taken.every(other => Math.hypot(other.x - spot.x, other.z - spot.z) > SPACING)) return spot;
+    if (reachable(spot.x, spot.z) && taken.every(other => Math.hypot(other.x - spot.x, other.z - spot.z) > SPACING)) return spot;
   }
   return { x: .6, z: -1.5 };
 }

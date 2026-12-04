@@ -33,6 +33,21 @@ for (let row = 0; row <= 32; row++) for (let col = 0; col < width; col++) {
   }
 }
 
+// Some pockets behind the furniture are clear but disconnected from the café.
+const entry = nodes.findIndex(p => p.x === 0 && p.z === 1);
+const connected = new Set([entry]);
+for (const i of connected) for (const j of edges[i]!) connected.add(j);
+export function reachable(x: number, z: number): boolean {
+  if (!walkable(x, z)) return false;
+  const point = { x, z };
+  const center = Math.round((z - ROOM.minZ) * 4) * width + Math.round((x - ROOM.minX) * 4);
+  for (let row = -2; row <= 2; row++) for (let col = -2; col <= 2; col++) {
+    const i = center + row * width + col;
+    if (connected.has(i) && clear(point, nodes[i]!)) return true;
+  }
+  return false;
+}
+
 /** Multi-entry A*. Occupancy filters apply only to this search, never to the static mesh. */
 export function route(start: Waypoint, end: Waypoint, allowed?: Passage, radius = .25): Waypoint[] {
   if (!walkable(end.x, end.z)) return [];

@@ -4,7 +4,7 @@ import { residentScale, startSpot } from '../../src/cats/resident.ts';
 import { Brain } from '../../src/cats/brain.ts';
 import { Mover, separateCats } from '../../src/cats/mover.ts';
 import { createRng } from '../../src/core/rng.ts';
-import { clear, route, walkable } from '../../src/scenes/navigation.ts';
+import { clear, reachable, route, walkable } from '../../src/scenes/navigation.ts';
 import behavior from '../../data/behavior.json' with { type: 'json' };
 
 it('escapes the narrow clearance margin at the mat and routes around both bowls', () => {
@@ -102,4 +102,30 @@ it('bounds walking in place and idle queues in the original stall reproducer', (
   }
   expect(longestWalk).toBeLessThan(3 * 30);
   expect(longestWait).toBeLessThan(14 * 30);
+});
+
+it('rejects disconnected spawn pockets and keeps every authored approach reachable', () => {
+  expect(walkable(-.579, -4.463)).toBe(true);
+  expect(reachable(-.579, -4.463)).toBe(false);
+  const spots = [...Object.values(behavior.spots), ...behavior.litter.map(box => box.from),
+    ...behavior.perches.map(p => p.from)];
+  for (const spot of spots) {
+    expect(reachable(spot.x, spot.z)).toBe(true);
+    expect(route({ x: 0, z: 1 }, spot).length).toBeGreaterThan(0);
+  }
+});
+
+it('keeps tense cats out of friendly encounters and respects occupied litter access', () => {
+  const a = new Brain('juniper', createRng('j'), { x: 0, z: 1 });
+  const b = new Brain('pixel', createRng('p'), { x: .85, z: 1 });
+  const world = { cats: [a, b], player: null };
+  for (const cat of world.cats) cat.interrupt([{ kind: 'clip', clip: 'cat.rest.sit_idle', seconds: 2 }], 'explore');
+  for (const cat of world.cats) cat.step(1 / 30, world);
+  expect(a.goal).not.toBe('socialize');
+  expect(b.goal).not.toBe('socialize');
+  a.interrupt([{ kind: 'go', to: behavior.litter[0]!.from, gait: 'walk' }], 'litter');
+  b.needs.litter = 1;
+  expect(b.score('litter', world)).toBe(0);
+  a.interrupt([]);
+  expect(b.score('litter', world)).toBeGreaterThan(0);
 });
