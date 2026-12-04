@@ -1,6 +1,7 @@
 import { Document, Accessor } from '@gltf-transform/core';
 import { BufferGeometry, Float32BufferAttribute, Quaternion, Vector3, Uint16BufferAttribute } from 'three';
 import { inverseBindMatrices, primitive, saveAsset } from '../../tools/art/gltf.ts';
+import { ASSET_TRIANGLE_CAPS } from '../../tools/art/triangle-budgets.ts';
 import { createHandMaterials } from '../../tools/art/materials.ts';
 
 type Point = [number, number, number];
@@ -176,5 +177,5 @@ export async function makeHand() {
       animation.addSampler(sampler).addChannel(doc.createAnimationChannel().setTargetNode(joints[i]!).setTargetPath('rotation').setSampler(sampler));
     }
   }
-  return saveAsset(doc, 'public/assets/art/hand.glb', 8000);
+  return saveAsset(doc, 'public/assets/art/hand.glb', ASSET_TRIANGLE_CAPS.hand);
 }

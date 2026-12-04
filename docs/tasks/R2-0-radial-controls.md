@@ -7,8 +7,9 @@ Status: In progress (owner-requested control optimization; Claude Code maintenan
 
 A patron can look up and down, turn a full 360° and walk to every reachable corner of the café
 using only taps and drags on a phone, or the mouse and keyboard on desktop. Turning around always
-shows café geometry, never empty background. Budgets: unchanged Phone limits (150k café triangles,
-80 draws); controls add no per-frame allocations.
+shows café geometry, never empty background. The café follows the
+[asset triangle cap](../../README.md#asset-pipeline-spec), and Phone stays within
+80 draws. Controls add no per-frame allocations.
 
 ## Controls contract (values live in `data/interaction.json`)
 

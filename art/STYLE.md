@@ -17,7 +17,8 @@ volume without shortening the skeleton; seniors retain adult proportions.
 
 The M0 capsule cat is a rig diagnostic, never the final character. M2's surface
 must be anatomically continuous, dense around eyelids, lips, ears and toe pads,
-and retain its silhouette across 30k/12k/4k triangle LODs on the shared skeleton.
+and retain its silhouette across all three LODs on the shared skeleton. Triangle
+caps follow the [asset pipeline spec](../README.md#asset-pipeline-spec).
 
 ## Surface
 

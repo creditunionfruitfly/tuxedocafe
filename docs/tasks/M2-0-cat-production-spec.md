@@ -16,7 +16,7 @@ No cat directly obeys a patron; needs → utility scorer → behavior tree.
 
 - Editable source sculpt target 150k–300k triangles, with a clean continuous
   retopology. Source density does not change the runtime budgets.
-- Runtime body/eyes/cards combined: LOD0 ≤30k, LOD1 ≤12k, LOD2 ≤4k triangles.
+- Runtime body/eyes/cards combined: LOD0 ≤60k, LOD1 ≤24k, LOD2 ≤8k triangles.
   Include silhouette, ear tips and paw/toe-pad volume at every LOD. Put density
   around eyelid and lip loops, muzzle, shoulder blades and hocks. No intersecting
   capsule body parts in the final model. Hide no eye or mouth defects behind fur.

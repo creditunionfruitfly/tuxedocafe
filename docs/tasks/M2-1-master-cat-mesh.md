@@ -15,8 +15,8 @@ convincing cat from every direction with its base surface alone (M3 adds fur).
 ## Deliverables
 
 - `art/cats/master/` generator source (procedural, deterministic, original) that `npm run assets`
-  turns into `public/assets/art/cats/cat_master_lod0.glb` (≤ 30k triangles), `_lod1` (≤ 12k) and
-  `_lod2` (≤ 4k). Budgets count every mesh in the file. Optionally a high-density source
+  turns into `public/assets/art/cats/cat_master_lod0.glb` (≤ 60k triangles), `_lod1` (≤ 24k) and
+  `_lod2` (≤ 8k). Budgets count every mesh in the file. Optionally a high-density source
   (`cat_master_source.glb`, 150k–300k triangles) for review only; the game never loads it.
 - Nodes: `cat_body` (skinned, morphs), `cat_eye_L` / `cat_eye_R` (separate UV-mapped spheres bound
   rigidly to `eye_L` / `eye_R`), `cat_cornea_L` / `cat_cornea_R` (clear domes), mouth interior
