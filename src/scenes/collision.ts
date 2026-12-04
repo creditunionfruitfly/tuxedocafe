@@ -15,6 +15,9 @@ export const FURNITURE: readonly Box2[] = [
   { minX: -4.81, maxX: -4.49, minZ: -3.41, maxZ: -3.09 },
   { minX: -4.74, maxX: -4.06, minZ: 1.06, maxZ: 1.74 },
   { minX: 4.06, maxX: 4.74, minZ: 1.16, maxZ: 1.84 },
+  // Fixed home footprints even while the player carries a bowl.
+  { minX: 1.15, maxX: 1.65, minZ: -.95, maxZ: -.45 },
+  { minX: 1.65, maxX: 2.15, minZ: -.95, maxZ: -.45 },
 ];
 export function blocked(x: number, z: number, box: Box2, radius: number): boolean {
   const nx = Math.max(box.minX, Math.min(box.maxX, x)); const nz = Math.max(box.minZ, Math.min(box.maxZ, z));
