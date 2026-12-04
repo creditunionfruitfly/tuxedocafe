@@ -33,6 +33,22 @@ const wafflesHeadGirth = cats.cats.find(cat => cat.id === 'waffles')!.model.over
   builds.builds.chunky.groups.head.girth;
 const kitten = builds.builds.kitten;
 
+// Head-local millimetres, in addition to Clementine's kitten socket adjustment.
+const eyeInsetMm: Readonly<Record<string, number>> = {
+  mochi: 2, waffles: 2.25, pepper: 2, biscuit: 2,
+  clementine: 1.25, juniper: 2, pixel: 2, duchess: 2,
+};
+const eyeInset = (id: string): number => (eyeInsetMm[id] ?? 2) / 1000;
+
+// Eye clips only rotate. Keep the pre-inset socket positions for the POV midpoint.
+function cameraSocket(head: Object3D, name: string, id: string) {
+  const eye = head.getObjectByName(name);
+  if (!eye) return undefined;
+  const position = eye.position.clone();
+  position.z += eyeInset(id);
+  return { parent: eye.parent, position };
+}
+
 function applyKittenProportions(root: Object3D, scale: number): void {
   const head = root.getObjectByName('head');
   if (head) {
@@ -109,6 +125,12 @@ export function applyResidentBuild(root: Object3D, id: string): number {
       if (base) base.scale.y = pepperEarLength;
     }
   }
+  // Globes and corneas are skinned to these joints. The lid aperture is part
+  // of cat_body (blink/squint morphs), not a separate transform on any LOD.
+  const head = root.getObjectByName('head');
+  for (const child of head?.children ?? []) {
+    if (child.name === 'eye_L' || child.name === 'eye_R') child.position.z -= eyeInset(id);
+  }
   return scale;
 }
 
@@ -146,7 +168,7 @@ export async function loadCast(tier: Tier, world: Rng, renderer: WebGLRenderer):
     const root = clone(model.scene);
     const scale = applyResidentBuild(root, cat.id);
     const strideScale = cat.model.build === 'kitten' ? kitten.groups.frontLegs.length : 1;
-    const head = root.getObjectByName('head') ?? root, eyeL = head.getObjectByName('eye_L'), eyeR = head.getObjectByName('eye_R'), rotation = new Matrix4();
+    const head = root.getObjectByName('head') ?? root, eyeL = cameraSocket(head, 'eye_L', cat.id), eyeR = cameraSocket(head, 'eye_R', cat.id), rotation = new Matrix4();
     root.traverse(node => {
       if (!(node instanceof Mesh)) return;
       node.castShadow = true; node.frustumCulled = false;
