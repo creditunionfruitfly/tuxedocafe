@@ -52,7 +52,7 @@ export class Brain {
     this.id = id; this.rng = rng; this.scale = scale;
     this.blink = new CatBlink(rng.fork('eyelids'));
     const cat = cats.cats.find(entry => entry.id === id)!;
-    this.traits = cat.traits; this.mover = new Mover(start, rng.range(-Math.PI, Math.PI));
+    this.traits = cat.traits; this.mover = new Mover(start, rng.range(-Math.PI, Math.PI), scale);
     this.cap = rng.range(cat.maxAffinityRange[0]!, cat.maxAffinityRange[1]!); this.affinity = this.cap * rng.range(.1, .3);
     for (const need of NEEDS) this.needs[need] = rng.range(.1, .6);
     this.#think = rng.range(0, behavior.rethinkSeconds[1]!);
