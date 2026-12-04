@@ -1,36 +1,81 @@
 import { blocked, FURNITURE, ROOM } from './collision.ts';
 export interface Waypoint { x: number; z: number }
-const radius = .25, spacing = .4;
-export function walkable(x: number, z: number): boolean {
-  return x >= ROOM.minX + radius && x <= ROOM.maxX - radius && z >= ROOM.minZ + radius && z <= ROOM.maxZ - radius && !FURNITURE.some(box => blocked(x, z, box, radius));
-}
-function clear(a: Waypoint, b: Waypoint): boolean {
-  const steps = Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.08);
-  for(let i=1;i<=steps;i++)if(!walkable(a.x+(b.x-a.x)*i/steps,a.z+(b.z-a.z)*i/steps))return false;
+type Passage = (a: Waypoint, b: Waypoint) => boolean;
+
+export function walkable(x: number, z: number, radius = .25): boolean {
+  if (x < ROOM.minX + radius || x > ROOM.maxX - radius || z < ROOM.minZ + radius || z > ROOM.maxZ - radius) return false;
+  for (const box of FURNITURE) if (blocked(x, z, box, radius)) return false;
   return true;
 }
-const width=24, height=19, nodes: Waypoint[]=[];
-for(let z=0;z<height;z++)for(let x=0;x<width;x++)nodes.push({x:-4.6+x*spacing,z:-4.6+z*spacing});
-const open=nodes.map(node=>walkable(node.x,node.z)), OPEN=nodes.map((_,i)=>i).filter(i=>open[i]);
-/** Small deterministic room grid. Only destination changes allocate or search. */
-export function route(start: Waypoint, end: Waypoint, allowed?: (a: Waypoint, b: Waypoint) => boolean): Waypoint[] {
-  if(!walkable(end.x,end.z))return [];
-  const visible = (a: Waypoint, b: Waypoint) => (!allowed || allowed(a, b)) && clear(a, b);
-  if(visible(start,end))return [{...end}];
-  // Nearest open node first, so only a handful of line-of-sight checks run per route.
-  const nearest=(point:Waypoint):number=>{const order=OPEN.slice().sort((a,b)=>Math.hypot(nodes[a]!.x-point.x,nodes[a]!.z-point.z)-Math.hypot(nodes[b]!.x-point.x,nodes[b]!.z-point.z));return order.find(i=>visible(point,nodes[i]!))??-1;};
-  const first=nearest(start),last=nearest(end);if(first<0||last<0)return [];
-  const parents=new Int16Array(nodes.length).fill(-1),queue=[first];parents[first]=first;
-  for(let q=0;q<queue.length&&parents[last]===-1;q++){
-    const current=queue[q]!;
-    for(const next of [current-width,current+width,current%width?current-1:-1,current%width<width-1?current+1:-1]){
-      if(next<0||next>=nodes.length||parents[next]!==-1||!open[next]||(allowed && !visible(nodes[current]!,nodes[next]!)))continue;
-      parents[next]=current;queue.push(next);
+
+const distance = (a: Waypoint, b: Waypoint): number => Math.hypot(a.x - b.x, a.z - b.z);
+export function clear(a: Waypoint, b: Waypoint, radius = .25): boolean {
+  const steps = Math.max(1, Math.ceil(distance(a, b) / .04));
+  for (let i = 1; i <= steps; i++) {
+    if (!walkable(a.x + (b.x - a.x) * i / steps, a.z + (b.z - a.z) * i / steps, radius)) return false;
+  }
+  return true;
+}
+
+// Bake eight-way connections once. Check every edge, including diagonals near chair legs.
+const nodes: Waypoint[] = [], edges: number[][] = [];
+const width = 41;
+for (let row = 0; row <= 32; row++) for (let col = 0; col < width; col++) {
+  const p = { x: ROOM.minX + col / 4, z: ROOM.minZ + row / 4 };
+  const i = nodes.push(p) - 1;
+  edges.push([]);
+  if (!walkable(p.x, p.z)) continue;
+  for (const j of [i - 1, i - width - 1, i - width, i - width + 1]) {
+    const q = nodes[j];
+    if (q && distance(p, q) < .36 && walkable(q.x, q.z) && clear(p, q)) {
+      edges[i]!.push(j); edges[j]!.push(i);
     }
   }
-  if(parents[last]===-1)return [];
-  const path=[{...end}];for(let i=last;i!==first;i=parents[i]!)path.unshift(nodes[i]!);path.unshift(nodes[first]!);
-  const result:Waypoint[]=[];let previous=start;
-  for(let i=0;i<path.length;i++){let next=i;while(next+1<path.length&&visible(previous,path[next+1]!))next++;previous=path[next]!;result.push(previous);i=next;}
-  return result;
+}
+
+/** Multi-entry A*. Occupancy filters apply only to this search, never to the static mesh. */
+export function route(start: Waypoint, end: Waypoint, allowed?: Passage, radius = .25): Waypoint[] {
+  if (!walkable(end.x, end.z)) return [];
+  // Separation can leave a smaller resident just inside the navigation margin.
+  const visible = (a: Waypoint, b: Waypoint) => (!allowed || allowed(a, b)) &&
+    clear(a, b, a === start && !walkable(a.x, a.z) ? radius : .25);
+  if (visible(start, end)) return [{ ...end }];
+  const cost = new Float64Array(nodes.length).fill(Infinity);
+  const score = new Float64Array(nodes.length);
+  const parent = new Int16Array(nodes.length).fill(-1);
+  const frontier: number[] = [];
+  for (let i = 0; i < nodes.length; i++) {
+    const p = nodes[i]!;
+    if (!edges[i]!.length || Math.abs(p.x - start.x) > .75 || Math.abs(p.z - start.z) > .75) continue;
+    if (!visible(start, p)) continue;
+    cost[i] = distance(start, p);
+    score[i] = cost[i]! + distance(p, end);
+    frontier.push(i);
+  }
+  while (frontier.length) {
+    let best = 0;
+    for (let k = 1; k < frontier.length; k++) if (score[frontier[k]!]! < score[frontier[best]!]!) best = k;
+    const i = frontier[best]!, p = nodes[i]!;
+    frontier[best] = frontier[frontier.length - 1]!;
+    frontier.pop();
+    if (distance(p, end) <= 1 && visible(p, end)) {
+      const path: Waypoint[] = [{ ...end }];
+      for (let j = i; j >= 0; j = parent[j]!) path.unshift(nodes[j]!);
+      const result: Waypoint[] = [];
+      let from = start;
+      for (let j = 0; j < path.length; j++) {
+        while (j + 1 < path.length && visible(from, path[j + 1]!)) j++;
+        from = path[j]!;
+        result.push(from);
+      }
+      return result;
+    }
+    for (const j of edges[i]!) {
+      const q = nodes[j]!, next = cost[i]! + distance(p, q);
+      if (next >= cost[j]! - 1e-9 || (allowed && !allowed(p, q))) continue;
+      if (cost[j] === Infinity) frontier.push(j);
+      parent[j] = i; cost[j] = next; score[j] = next + distance(q, end);
+    }
+  }
+  return [];
 }
