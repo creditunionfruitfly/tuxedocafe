@@ -10,14 +10,19 @@ export class Mover {
   x: number; z: number; y = 0; yaw = 0; speed = 0;
   previousX: number; previousZ: number; previousY = 0; previousYaw = 0;
   #path: Waypoint[] = []; #speed = 0;
+  #attempt = 0;
+  #queued = false;
+  #direct = false;
+  #wait = 0;
+  #retry = false;
   readonly radius: number;
   constructor(start: Waypoint, yaw = 0, scale = 1) { this.radius = .22 * scale; this.x = this.previousX = start.x; this.z = this.previousZ = start.z; this.yaw = this.previousYaw = yaw; }
   get moving(): boolean { return this.#path.length > 0; }
   get target(): Waypoint | null { return this.#path.at(-1) ?? null; }
   /** Routes over open floor; `direct` walks straight, e.g. into a litter box. False when no route exists. */
-  goTo(target: Waypoint, speed: number, direct = false): boolean { this.#path = direct ? [{ ...target }] : route(this, target); this.#speed = speed; return this.moving; }
+  goTo(target: Waypoint, speed: number, direct = false): boolean { this.#queued = false; this.#direct = direct; this.#wait = 0; this.#retry = false; this.#path = direct ? [{ ...target }] : route(this, target); this.#speed = speed; return this.moving; }
   stop(): void { this.#path = []; this.speed = 0; }
-  begin(): void { this.previousX = this.x; this.previousZ = this.z; this.previousY = this.y; this.previousYaw = this.yaw; this.speed = 0; }
+  begin(): void { this.#attempt = 0; this.previousX = this.x; this.previousZ = this.z; this.previousY = this.y; this.previousYaw = this.yaw; this.speed = 0; }
   /** Turns toward a heading and returns the angle still to go. */
   turn(yaw: number, dt: number): number {
     const diff = wrap(yaw - this.yaw), step = Math.sign(diff) * Math.min(Math.abs(diff), TURN_RATE * dt);
@@ -27,11 +32,65 @@ export class Mover {
   step(dt: number): void {
     const next = this.#path[0];
     if (!next) return;
+    if (this.#queued) { this.speed = 0; return; }
+    if (this.#wait > 0) {
+      this.#wait -= dt;
+      this.#retry = this.#wait <= 0;
+      this.speed = 0;
+      return;
+    }
     const dx = next.x - this.x, dz = next.z - this.z, distance = Math.hypot(dx, dz), left = this.turn(Math.atan2(dx, dz), dt);
     this.speed = this.#speed * Math.max(0, Math.cos(left));
     const advance = Math.min(distance, this.speed * dt);
+    this.#attempt = advance;
     if (distance > 1e-6) { this.x += dx / distance * advance; this.z += dz / distance * advance; }
     if (distance - advance < .02) this.#path.shift();
+  }
+  /** Replan only after contact cancels progress, or when a waiting cat retries. */
+  recover(all: readonly Mover[]): void {
+    const goal = this.target;
+    if (!goal || this.#direct) return;
+    // Leave room for the current visitor to exit. Stable cast order breaks ties.
+    const distance = Math.hypot(this.x - goal.x, this.z - goal.z);
+    if (distance < 1.1) {
+      let before = true;
+      for (const other of all) {
+        if (other === this) { before = false; continue; }
+        const target = other.target;
+        const d = Math.hypot(other.x - goal.x, other.z - goal.z);
+        if (d < this.radius + other.radius ||
+            (target && target.x === goal.x && target.z === goal.z &&
+             (d < distance || (d === distance && before)))) {
+          this.#queued = true;
+          this.speed = 0;
+          return;
+        }
+      }
+    }
+    if (this.#queued) { this.#queued = false; this.#retry = true; this.#wait = 0; }
+    if (this.#wait > 0) return;
+    if (!this.#retry && (this.#attempt < .0001 || Math.hypot(this.x - this.previousX, this.z - this.previousZ) > this.#attempt * .25)) return;
+    this.#retry = false;
+    const allowed = (from: Waypoint, to: Waypoint): boolean => {
+      const dx = to.x - from.x, dz = to.z - from.z;
+      const length2 = dx * dx + dz * dz;
+      for (const other of all) {
+        if (other === this) continue;
+        const x = other.x - from.x, z = other.z - from.z;
+        const t = Math.max(0, Math.min(1, (x * dx + z * dz) / (length2 || 1)));
+        const gap = this.radius + other.radius;
+        if ((x - t * dx) ** 2 + (z - t * dz) ** 2 < gap * gap - 1e-9) return false;
+      }
+      return true;
+    };
+    // Keep the intended endpoint while occupied. A pending path prevents
+    // the brain from starting the drink or eat animation in the queue.
+    const path = allowed(goal, goal) ? route(this, goal, allowed) : [];
+    if (path.length) this.#path = path;
+    else {
+      this.#wait = .3;
+      this.speed = 0;
+    }
   }
 }
 
@@ -101,6 +160,7 @@ export function separateCats(all: readonly Mover[]): void {
     }
   }
   guardInterpolation(all);
+  for (const cat of all) cat.recover(all);
 }
 
 /** A jump or constrained correction can cross another cat between clear endpoints.
