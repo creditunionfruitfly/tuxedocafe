@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { Document, NodeIO, Accessor } from '@gltf-transform/core';
+import { Document, NodeIO, Accessor, Primitive } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dedup, prune, weld, meshopt } from '@gltf-transform/functions';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
@@ -9,6 +9,25 @@ import { BufferGeometry, Matrix4 } from 'three';
 
 export const io = new NodeIO().registerExtensions(ALL_EXTENSIONS)
   .registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
+
+export function validateTriangleBudget(doc: Document, path: string, budget: number): number {
+  let triangles = 0;
+  for (const mesh of doc.getRoot().listMeshes()) for (const prim of mesh.listPrimitives()) {
+    const count = prim.getIndices()?.getCount() ?? prim.getAttribute('POSITION')!.getCount();
+    switch (prim.getMode()) {
+      case Primitive.Mode.TRIANGLES: triangles += count / 3; break;
+      case Primitive.Mode.TRIANGLE_STRIP:
+      case Primitive.Mode.TRIANGLE_FAN: triangles += Math.max(0, count - 2); break;
+    }
+  }
+  if (triangles > budget) throw new Error(`${path}: ${triangles} triangles exceeds ${budget}`);
+  return triangles;
+}
+
+export async function validateGlbTriangleBudget(bytes: Uint8Array, path: string, budget: number): Promise<number> {
+  await MeshoptDecoder.ready;
+  return validateTriangleBudget(await io.readBinary(bytes), path, budget);
+}
 
 export function primitive(doc: Document, geometry: BufferGeometry) {
   const buffer = doc.getRoot().listBuffers()[0] ?? doc.createBuffer();
@@ -68,9 +87,7 @@ export async function saveAsset(doc: Document, path: string, budget: number, opt
   if (bakedCount !== expectedBaked) throw new Error(`${path}: baked primitive count changed during export (${expectedBaked} to ${bakedCount})`);
   const report = await validateBytes(bytes, { maxIssues: 100 });
   if (report.issues.numErrors) throw new Error(`${path}: ${JSON.stringify(report.issues.messages)}`);
-  const triangles = doc.getRoot().listMeshes().reduce((sum, mesh) => sum + mesh.listPrimitives()
-    .reduce((n, p) => n + (p.getIndices()?.getCount() ?? p.getAttribute('POSITION')!.getCount()) / 3, 0), 0);
-  if (triangles > budget) throw new Error(`${path}: ${triangles} triangles exceeds ${budget}`);
+  const triangles = validateTriangleBudget(doc, path, budget);
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, bytes);
   writeFileSync(`${path}.prov.yaml`, `source: tools/art/build-assets.ts\ntool: original procedural geometry; glTF Transform; meshoptimizer\ndate: '2026-10-16'\nlicense: original\nauthor_role: artist\n`);

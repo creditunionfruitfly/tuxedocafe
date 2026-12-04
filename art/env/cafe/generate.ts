@@ -4,6 +4,7 @@ import { BoxGeometry, CylinderGeometry, SphereGeometry, TorusGeometry, BufferGeo
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { primitive, saveAsset } from '../../../tools/art/gltf.ts';
+import { ASSET_TRIANGLE_CAPS } from '../../../tools/art/triangle-budgets.ts';
 import { createCafeMaterials, applySurfaceUV } from '../../../tools/art/materials.ts';
 import { applyCafeLightBake } from '../../../tools/art/bake-cafe.ts';
 import { assertContact, assertEnclosed, assertPostUnderDeck, assertSurfaceUV } from './geometry-qa.ts';
@@ -402,5 +403,5 @@ export async function makeCafe() {
     if (prim.getAttribute('POSITION')!.getCount() !== originalCorners - ranges.reduce((n, item) => n + item.count, 0))
       throw new Error(`Retired tree corner count invalid for ${color}`);
   }
-  return saveAsset(doc, 'public/assets/art/env_cafe.glb', 150000);
+  return saveAsset(doc, 'public/assets/art/env_cafe.glb', ASSET_TRIANGLE_CAPS.cafe);
 }

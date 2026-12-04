@@ -22,4 +22,4 @@ Each surface has UV0, base color, packed roughness and tangent-space normal
 maps from the original material system. The named `skin` and `sleeve`
 materials remain tintable; `nails` is a separate neutral keratin surface.
 Texture provenance is recorded with the material sources. Rebuild via
-`npm run assets`; the hand, nails and full sleeve share the 8k-triangle budget.
+`npm run assets`; the hand, nails and full sleeve share the 16k-triangle cap.

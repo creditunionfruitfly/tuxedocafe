@@ -4,6 +4,7 @@ import { CapsuleGeometry, Quaternion, Vector3, Uint16BufferAttribute, Float32Buf
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { inverseBindMatrices, primitive, saveAsset } from './gltf.ts';
 import { createDiagnosticMaterial } from './materials.ts';
+import { ASSET_TRIANGLE_CAPS } from './triangle-budgets.ts';
 
 export async function makePlaceholderCat() {
   const rig = JSON.parse(readFileSync('art/rig/skeleton.json', 'utf8')) as {
@@ -40,7 +41,7 @@ export async function makePlaceholderCat() {
   nodes.forEach((node) => skin.addJoint(node));
   scene.addChild(doc.createNode('cat_placeholder').setMesh(mesh).setSkin(skin));
   parts.forEach((p) => p.dispose()); merged.dispose();
-  return saveAsset(doc, 'public/assets/art/cats/cat_placeholder_lod0.glb', 12000);
+  return saveAsset(doc, 'public/assets/art/cats/cat_placeholder_lod0.glb', ASSET_TRIANGLE_CAPS.placeholderCat);
 }
 
 if (process.argv[1]?.endsWith('make-placeholder-cat.ts')) await makePlaceholderCat();

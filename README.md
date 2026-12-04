@@ -87,7 +87,8 @@ Each cat also carries hidden values for sociability, playfulness, boldness, touc
 | Render scale | 100% | Dynamic, 85–100% | Dynamic, 70–90% | 60–75% |
 | MSAA | 4× | 4× | Off | Off |
 | Fur shells on near cats | 24 | 16 | 8 | 4 |
-| Near-cat LOD | 30k triangles | 30k | 12k | 12k |
+| Near-cat mesh ceiling | 60k triangles | 60k | 24k | 24k |
+| Resident mesh selected | LOD0 | LOD0 | LOD1 | LOD2 |
 | Shadows | Shadow-mapped key light plus contact decals | Same | Contact decals | Contact decals |
 | Frame target | 60 fps or higher | 60 fps | 60 fps | 30 fps |
 | MIDI polyphony | 64 voices | 64 | 32 | 24 |
@@ -107,7 +108,7 @@ Each decision was selected from the research knowledge sheet (Nintendogs techniq
 | D2 | Future renderer | New materials written in TSL where practical (TSL runs on `WebGLRenderer` through a compatibility layer since r184) | Keeps a later move to `WebGPURenderer` cheap |
 | D3 | Language and build | TypeScript (strict), Vite, plain DOM for UI | Small, fast, few dependencies |
 | D4 | Loop | Simulation at a fixed 30 Hz with interpolation; rendering at the display rate | Reproducible cat AI and economy; smooth motion |
-| D5 | Cat rig | One shared skeleton of about 60–70 bones; three mesh LODs (30k, 12k, 4k triangles), dense at the face, ears, eyes and paws | Nintendogs' budgeting rule: detail where the eye goes |
+| D5 | Cat rig | One shared skeleton of about 60–70 bones; three mesh LODs (caps of 60k, 24k and 8k triangles), dense at the face, ears, eyes and paws | Nintendogs' budgeting rule: detail where the eye goes |
 | D6 | Animation | `AnimationMixer` with additive layers, analytic two-bone leg IK, `CCDIKSolver` for spine and neck, spring-chain tails | Paws plant on any surface; heads track the hand; tails react |
 | D7 | Fur | Instanced shell fur (24, 16, 8 or 4 shells) plus alpha-card tufts; alpha test with `alphaToCoverage` under MSAA | Soft, volumetric fur, Nintendogs' fluff at modern fidelity |
 | D8 | Shading | Soft wrap-diffuse ramp, rim light, inverted-hull outlines that double as the hover highlight | Nintendogs' soft toon read without the low-poly look |
@@ -342,7 +343,7 @@ That is 31 prompts and 63 files, about 2.5 minutes of audio in all.
 
 - **Format and axes:** glTF 2.0 binary, meters, +Y up, assets face +Z. Cats and the hand pivot at the floor or wrist; props pivot at their contact point.
 - **Naming:** `cat_<name>_lod<0-2>.glb`, `hand.glb`, `env_cafe.glb`, `env_sidewalk.glb`; clips named `cat.<category>.<name>` (for example `cat.loco.walk`, `cat.rest.loaf`).
-- **Budgets:** cats at 30k, 12k and 4k triangles; the hand at 8k; the café at 150k in total; the sidewalk at 100k.
+- **Triangle caps** for each complete GLB are 60k/24k/8k for resident cat LOD0/1/2, 24k for the placeholder cat, 16k for the hand, 300k for the café, and 200k for the sidewalk when present. The asset build checks these caps. Browser smoke checks the near-cat mesh ceiling for each tier using the selected resident GLB.
 - **Textures:** cat body maps at 2048² on desktop and 1024² on phones; strand noise at 256², tiling; flow maps at 1024²; eyes at 512². KTX2 with ETC1S for color and UASTC for normals, masks and flow maps; full mipmaps; anisotropic filtering on floors.
 - **Optimization:** `gltf-transform` (weld, dedup, prune, quantize, meshopt, KTX2), then the Khronos glTF-Validator with zero errors allowed.
 - **Look-dev:** `/?lookdev=<asset>` renders any asset under the game's lights; `/?listen=<cue>` auditions any music cue.

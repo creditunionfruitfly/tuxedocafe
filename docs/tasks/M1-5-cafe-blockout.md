@@ -19,7 +19,7 @@ Real, if rough, geometry for the café and the hand, plus a first `npm run asset
 
 - `art/env/cafe/`: blockout source, either Blender or a generator script. Include the room, counter, tap and sink, two tables, a cat tree with three perches, the window sill, food and water bowls, two litter boxes, and the bin.
 - `art/hand/`: a placeholder hand rigged at the wrist with open, stroke, grab and point poses.
-- `tools/art/build-assets.ts`: replace the stub. It exports or optimizes to `public/assets/art/env_cafe.glb` and `hand.glb` (gltf-transform: weld, dedup, prune, quantize, meshopt), runs glTF-Validator (zero errors), checks triangle budgets (café 150k, hand 8k) and copies the sidecars.
+- `tools/art/build-assets.ts`: replace the stub. It exports or optimizes to `public/assets/art/env_cafe.glb` and `hand.glb` (gltf-transform: weld, dedup, prune, quantize, meshopt), runs glTF-Validator (zero errors), checks the [asset triangle caps](../../README.md#asset-pipeline-spec) and copies the sidecars.
 - `.prov.yaml` sidecars for every source and output.
 
 ## Done when

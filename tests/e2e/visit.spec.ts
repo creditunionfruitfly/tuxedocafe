@@ -1,5 +1,7 @@
-import { expect,test,type Page,type TestInfo } from '@playwright/test';
+import { expect,test,type Page,type Response,type TestInfo } from '@playwright/test';
 import { PerspectiveCamera,Vector3 } from 'three';
+import { validateGlbTriangleBudget } from '../../tools/art/gltf.ts';
+import { NEAR_CAT_TRIANGLE_CAPS } from '../../tools/art/triangle-budgets.ts';
 import { STARTUP_TIMEOUT } from './config.ts';
 import controls from '../../data/interaction.json' with { type: 'json' };
 test.use({actionTimeout:10_000});
@@ -116,7 +118,9 @@ test('automatic tier boot settles before a patron can begin a draft',async({page
 });
 
 test('Pixel loads the glossy black coat and copper iris on every master LOD', async ({ page, isMobile }, info) => {
+ await page.route('**/assets/art/cats/**', route => route.continue());
  const errors: string[] = [], textures = new Set<string>();
+ const models: Response[] = [];
  page.on('console', message => {
   if (message.type() === 'error' || message.text().includes('compressed textures could not load')) errors.push(message.text());
  });
@@ -124,14 +128,21 @@ test('Pixel loads the glossy black coat and copper iris on every master LOD', as
  page.on('response', response => {
   const path = new URL(response.url()).pathname;
   if (response.ok() && path.includes('/textures/pixel/')) textures.add(path.split('/').at(-1)!);
+  if (response.ok() && /\/cats\/cat_master_lod\d+\.glb$/.test(path)) models.push(response);
  });
- for (const tier of isMobile ? ['phone', 'low'] : ['desktop']) {
+ const tiers = isMobile ? [['phone', 'lod1'], ['low', 'lod2']] as const
+   : [['desktop', 'lod0'], ['high', 'lod0']] as const;
+ for (const [tier, lod] of tiers) {
   textures.clear();
+  models.length = 0;
   await page.goto(`./?lookdev=cat&cat=pixel&view=face&tier=${tier}`);
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true', { timeout: STARTUP_TIMEOUT });
   await expect(page.locator('body')).toHaveAttribute('data-bones', '65');
   await expect(page.locator('#lookdev-status')).toContainText(`Pixel · ${tier}`);
-  const size = tier === 'desktop' ? 2048 : 1024;
+  const model = `cat_master_${lod}.glb`;
+  expect(models.map(response => new URL(response.url()).pathname.split('/').at(-1))).toEqual([model]);
+  await validateGlbTriangleBudget(await models[0]!.body(), `${tier}: ${model}`, NEAR_CAT_TRIANGLE_CAPS[tier]);
+  const size = isMobile ? 1024 : 2048;
   expect(textures).toEqual(new Set([`body-${size}.ktx2`, `normal-${size}.ktx2`, 'eye-512.ktx2']));
   expect(errors).toEqual([]);
   await page.screenshot({ path: info.outputPath(`pixel-${tier}-face.png`) });
