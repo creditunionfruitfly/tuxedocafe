@@ -100,4 +100,30 @@ export function separateCats(all: readonly Mover[]): void {
       if (share < 1) settle(b, a, all, nx, nz, false);
     }
   }
+  guardInterpolation(all);
+}
+
+/** A jump or constrained correction can cross another cat between clear endpoints.
+ * Hold only the affected XZ poses for this tick. Each retry freezes at least
+ * one more mover, so a chain of blocked contacts is bounded by cast size. */
+function guardInterpolation(all: readonly Mover[]): void {
+  for (let retry = 0; retry < all.length; retry++) {
+    let changed = false;
+    for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+      const a = all[i]!, b = all[j]!;
+      const x = b.previousX - a.previousX, z = b.previousZ - a.previousZ;
+      const dx = b.x - a.x - x, dz = b.z - a.z - z;
+      const travel = dx * dx + dz * dz;
+      const gap = a.radius + b.radius;
+      // Never restore an initially overlapping pair (e.g. a coincident spawn).
+      if (!travel || x * x + z * z < gap * gap - 1e-9) continue;
+      const t = Math.max(0, Math.min(1, -(x * dx + z * dz) / travel));
+      if ((b.x - a.x) ** 2 + (b.z - a.z) ** 2 >= gap * gap - 1e-9 &&
+          (x + dx * t) ** 2 + (z + dz * t) ** 2 >= (gap - .01) ** 2) continue;
+      a.x = a.previousX; a.z = a.previousZ;
+      b.x = b.previousX; b.z = b.previousZ;
+      changed = true;
+    }
+    if (!changed) return;
+  }
 }

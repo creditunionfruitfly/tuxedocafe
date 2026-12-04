@@ -54,6 +54,13 @@ it('queues two arrivals at the same water spot without replacing their target', 
   expect(b.target).toMatchObject({ x: spot.x, z: spot.z });
 });
 
+it('blocks a crossing between two otherwise clear poses', () => {
+  const a = new Mover({ x: -.5, z: 1 }), b = new Mover({ x: .5, z: 1 });
+  a.x = .5; b.x = -.5;
+  separateCats([a, b]);
+  expect(clearance(a, b, .5)).toBeGreaterThanOrEqual(0);
+});
+
 it('checks all eight brains for 60 seconds, including interpolated midpoints', () => {
   const world = createRng('r3-5'), placed: { x: number; z: number }[] = [];
   const brains = cats.cats.map(({ id }) => {
@@ -70,7 +77,10 @@ it('checks all eight brains for 60 seconds, including interpolated midpoints', (
     separateCats(movers);
     for (let i = 0; i < movers.length; i++) for (let j = 0; j < i; j++) {
       const a = movers[i]!, b = movers[j]!;
-      min = Math.min(min, clearance(a, b), clearance(a, b, .5));
+      const x = a.previousX - b.previousX, z = a.previousZ - b.previousZ;
+      const dx = a.x - b.x - x, dz = a.z - b.z - z;
+      const t = Math.max(0, Math.min(1, -(x * dx + z * dz) / (dx * dx + dz * dz || 1)));
+      min = Math.min(min, clearance(a, b), clearance(a, b, .5), clearance(a, b, t));
     }
   }
   expect(min).toBeGreaterThanOrEqual(-.02);
