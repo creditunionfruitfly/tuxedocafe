@@ -3,7 +3,7 @@ import catalog from '../../data/animation-catalog.json' with { type: 'json' };
 import cats from '../../data/cats.json' with { type: 'json' };
 import type { Rng } from '../core/rng.ts';
 import { ROOM } from '../scenes/collision.ts';
-import { walkable, type Waypoint } from '../scenes/navigation.ts';
+import { clear, reachable, walkable, type Waypoint } from '../scenes/navigation.ts';
 import { Mover, wrap } from './mover.ts';
 import { CatBlink } from './blink.ts';
 
@@ -60,6 +60,7 @@ export class Brain {
   get busy(): boolean { const step = this.#plan[0]; return step?.kind === 'jump' || (step?.kind === 'clip' && !CLIPS.get(step.clip)?.loop && !this.#fresh); }
   /** Replaces whatever the cat is doing; perk and reaction scenes use this. */
   interrupt(plan: Step[], goal: Goal = this.goal): void {
+    this.mover.stop();
     this.#plan = plan; this.#fresh = true; this.goal = goal;
     // Perches, the litter box and deep sleep run to their end: no cat is left on a shelf or mid-nap.
     this.#committed = COMMITTED.has(goal) || plan.some(step => step.kind === 'clip' && step.clip === C('rest.sleep_curl'));
@@ -68,13 +69,22 @@ export class Brain {
     this.mover.begin(); this.pulses = this.#queued; this.#queued = [];
     for (const need of NEEDS) this.needs[need] = Math.min(1, this.needs[need] + behavior.needRise[need] * dt);
     for (const key in this.#cooldown) this.#cooldown[key]! -= dt;
+    const me = this.mover;
+    if (!this.engaged && !this.#plan.length && me.y === 0 && !walkable(me.x, me.z, me.radius)) {
+      const floor = me.floorExit(world.cats.map(cat => cat.mover));
+      if (floor) {
+        this.interrupt([{ kind: 'go', to: floor, gait: 'walk', direct: true }], 'explore');
+        this.#committed = true;
+      }
+    }
     const free = !this.busy && !(this.#committed && this.#plan.length) && !this.engaged;
     if (free) this.#react(world, dt);
     if ((this.#think -= dt) <= 0) {
       this.#think = this.rng.range(behavior.rethinkSeconds[0]!, behavior.rethinkSeconds[1]!);
       if (free) this.#rethink(world);
     }
-    this.#run(dt);
+    if (free && this.#canGreet()) this.#meet(world);
+    this.#run(dt, world);
     if (!this.#petting) this.meter = Math.max(0, this.meter - behavior.petting.drain * dt);
     if (this.engaged) this.layers = [...this.layers, ...this.#extra];
     const relaxed = this.meter < .6 && (this.#petting || (this.action ? RESTING.has(this.action) || this.action === 'cat.social.head_rub' : !this.mover.moving));
@@ -132,7 +142,7 @@ export class Brain {
       case 'rest': return n.energy * 1.1;
       case 'eat': return n.hunger;
       case 'drink': return n.thirst;
-      case 'litter': return n.litter * (n.litter > .5 ? 1.2 : .5);
+      case 'litter': return world.cats.some(other => other !== this && other.goal === 'litter' && other.#plan.length) ? 0 : n.litter * (n.litter > .5 ? 1.2 : .5);
       case 'groom': return n.grooming * .8;
       case 'explore': return .22 + t.boldness * .1;
       case 'window': return .14 + (1 - t.sociability) * .12;
@@ -152,6 +162,39 @@ export class Brain {
       if (value > top) { top = value; best = goal; }
     }
     if (best !== this.goal || !this.#plan.length) this.interrupt(this.#build(best, world), best);
+  }
+  #canGreet(): boolean {
+    const me = this.mover;
+    if (this.engaged || this.busy || this.#committed || this.meter >= .6 || me.y !== 0 ||
+        (this.#cooldown.greet ?? 0) > 0 || (this.#cooldown.avoidHand ?? 0) > 0) return false;
+    if (this.#plan[0]?.kind === 'go' && this.#plan[0].direct) return false;
+    if (this.goal !== 'explore' && this.goal !== 'socialize' && this.action !== C('rest.sit_idle')) return false;
+    if (this.action && this.action !== C('rest.sit_idle')) return false;
+    if (Math.max(this.needs.thirst, this.needs.hunger, this.needs.litter, this.needs.energy) >= behavior.encounter.urgent) return false;
+    const { water, food } = behavior.spots;
+    return Math.hypot(me.x - water.x, me.z - water.z) > 1.1 && Math.hypot(me.x - food.x, me.z - food.z) > 1.1;
+  }
+  #meet(world: World): void {
+    const me = this.mover;
+    for (const other of world.cats) {
+      if (other === this) continue;
+      const peer = other.mover, d = Math.hypot(me.x - peer.x, me.z - peer.z);
+      if (d > behavior.encounter.range || d < me.radius + peer.radius + .08 || !other.#canGreet()) continue;
+      const bond = pairOf(this.id, other.id);
+      if (bond === 'tense' || !clear(me, peer)) continue;
+      if (bond !== 'friendly' && this.traits.sociability + other.traits.sociability < 1) continue;
+      this.#greet(peer, bond === 'friendly');
+      other.#greet(me, bond === 'friendly');
+      return;
+    }
+  }
+  #greet(peer: Mover, friendly: boolean): void {
+    this.#cooldown.greet = behavior.encounter.cooldown;
+    this.#think = behavior.encounter.pause + 1.2;
+    this.interrupt([{ kind: 'face', yaw: faceTo(this.mover, peer) },
+      { kind: 'clip', clip: C(friendly ? 'social.tail_up_greeting' : 'rest.sit_idle'),
+        seconds: behavior.encounter.pause, pulse: [SLOW_BLINK], layers: [C('layer.ears_forward')],
+        satisfy: { social: friendly ? .08 : .04 } }], 'socialize');
   }
   #react(world: World, dt: number): void {
     const me = this.mover;
@@ -191,7 +234,7 @@ export class Brain {
   #spot(min: number, max: number): Waypoint {
     for (let i = 0; i < 12; i++) {
       const to = { x: this.rng.range(ROOM.minX + .5, ROOM.maxX - .5), z: this.rng.range(ROOM.minZ + .5, ROOM.maxZ - .5) }, d = Math.hypot(to.x - this.mover.x, to.z - this.mover.z);
-      if (walkable(to.x, to.z) && d >= min && d <= max) return to;
+      if (reachable(to.x, to.z) && d >= min && d <= max) return to;
     }
     return { x: this.mover.x, z: this.mover.z };
   }
@@ -223,15 +266,26 @@ export class Brain {
         return [...plan, { kind: 'clip', clip: C('care.drink_lap'), seconds: r.range(4, 7), satisfy: { thirst: .2 } }];
       }
       case 'litter': {
-        const box = r.pick(behavior.litter);
+        // Keep both the tray and its single exit free until the visitor returns to the floor.
+        const free = behavior.litter.filter(box => !world.cats.some(other => other !== this &&
+          Math.hypot(other.mover.x - box.x, other.mover.z - box.z) < .65));
+        if (!free.length) return [{ kind: 'clip', clip: C('rest.sit_idle'), seconds: 2 }];
+        const box = r.pick(free);
         return [{ kind: 'go', to: box.from, gait: 'walk' }, { kind: 'go', to: box, gait: 'walk', direct: true }, { kind: 'face', yaw: box.yaw },
           { kind: 'clip', clip: C('care.litter_dig') }, { kind: 'clip', clip: C('care.litter_squat'), seconds: r.range(4, 6), satisfy: { litter: .25 } }, { kind: 'clip', clip: C('care.litter_cover') },
           { kind: 'go', to: box.from, gait: 'walk', direct: true }];
       }
       case 'groom': { const order = r.next() < .5 ? ['face', 'flank'] : ['flank', 'face']; return order.map((part): Step => ({ kind: 'clip', clip: C(`care.groom_${part}`), seconds: r.range(4, 8), satisfy: { grooming: .06 } })); }
       case 'explore': return [{ kind: 'go', to: this.#spot(1.5, 5), gait: r.next() < this.traits.playfulness * .4 ? 'trot' : 'walk', layers: [...ears, ...happyTail] }, { kind: 'clip', clip: C('rest.sit_idle'), seconds: r.range(2, 4), layers: ears }];
-      case 'window': return this.#perch(behavior.perches.find(p => p.window)!, ears);
-      case 'perch': return this.#perch(r.pick(behavior.perches.filter(p => !p.window)), []);
+      case 'window':
+      case 'perch': {
+        const available = behavior.perches.filter(p => !!p.window === (goal === 'window') &&
+          !world.cats.some(other => other !== this && (
+            Math.hypot(other.mover.x - p.x, other.mover.z - p.z) < .55 ||
+            other.#plan.some(step => step.kind === 'jump' && Math.hypot(step.to.x - p.from.x, step.to.z - p.from.z) < .55))));
+        if (!available.length) return [{ kind: 'clip', clip: C('rest.sit_idle'), seconds: 2 }];
+        return this.#perch(goal === 'window' ? available[0]! : r.pick(available), ears);
+      }
       case 'play': {
         const plan: Step[] = [];
         for (let i = r.int(2, 4); i > 0; i--) plan.push({ kind: 'clip', clip: r.pick([C('play.pounce'), C('play.bat_left'), C('play.bat_right'), C('play.roll_over')]), layers: [...ears, C('layer.tail_flick')], satisfy: { play: .12 } });
@@ -259,7 +313,7 @@ export class Brain {
       case 'scratch': this.#cooldown.scratch = 90; return [{ kind: 'go', to: s.scratch, gait: 'walk' }, { kind: 'face', yaw: s.scratch.yaw }, { kind: 'clip', clip: C('care.scratch_post'), seconds: r.range(4, 6) }];
     }
   }
-  #run(dt: number): void {
+  #run(dt: number, world: World): void {
     const step = this.#plan[0], me = this.mover, fresh = this.#fresh;
     if (!step) { this.action = null; this.layers = []; return; }
     if (fresh) { this.#fresh = false; this.#time = 0; this.actionId++; }
@@ -269,7 +323,19 @@ export class Brain {
     switch (step.kind) {
       case 'go':
         if (fresh) { if (!me.goTo(step.to, behavior.gaitSpeed[step.gait] * this.scale, step.direct)) { this.interrupt([]); return; } this.pulses.push(C('loco.start')); }
-        me.step(dt); this.action = step.clip ?? null; this.layers = step.layers ?? []; satisfy(step.satisfy);
+        if (me.stalled) {
+          // Never advance into a care clip when its approach failed.
+          me.resetProgress();
+          const movers = world.cats.map(cat => cat.mover);
+          const inside = !walkable(me.x, me.z, me.radius);
+          const to = inside ? me.floorExit(movers) : me.escape(movers) ?? this.#spot(.8, 2.5);
+          this.interrupt(to ? [{ kind: 'go', to, gait: 'walk', direct: inside }] : [], 'explore');
+          this.#committed = !!to;
+          this.#think = 3;
+          this.action = null; this.layers = [];
+          return;
+        }
+        me.step(dt); this.action = me.speed > .01 ? step.clip ?? null : null; this.layers = step.layers ?? []; satisfy(step.satisfy);
         if (!me.moving) { this.pulses.push(C('loco.stop')); next(); }
         return;
       case 'face': {

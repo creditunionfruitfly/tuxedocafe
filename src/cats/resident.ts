@@ -8,7 +8,7 @@ import catalog from '../../data/animation-catalog.json' with { type: 'json' };
 import { assetUrl } from '../core/assets.ts';
 import type { Rng } from '../core/rng.ts';
 import { TIER_CONFIG, type Tier } from '../core/tiers.ts';
-import { walkable, type Waypoint } from '../scenes/navigation.ts';
+import { reachable, type Waypoint } from '../scenes/navigation.ts';
 import { separateCats } from './mover.ts';
 import { Brain, type World } from './brain.ts';
 import { addDuchessFur } from './duchess-fur.ts';
@@ -116,7 +116,7 @@ export function applyResidentBuild(root: Object3D, id: string): number {
 export function startSpot(rng: Rng, taken: readonly Waypoint[]): Waypoint {
   for (let tries = 0; tries < 40; tries++) {
     const spot = { x: rng.range(-4.5, 4.5), z: rng.range(-4.5, 2.5) };
-    if (walkable(spot.x, spot.z) && taken.every(other => Math.hypot(other.x - spot.x, other.z - spot.z) > SPACING)) return spot;
+    if (reachable(spot.x, spot.z) && taken.every(other => Math.hypot(other.x - spot.x, other.z - spot.z) > SPACING)) return spot;
   }
   return { x: .6, z: -1.5 };
 }
@@ -139,7 +139,7 @@ export async function loadCast(tier: Tier, world: Rng, renderer: WebGLRenderer):
   const owned = new Set<{ dispose(): void }>(), placed: Waypoint[] = [], brains: Brain[] = [];
   for (const mapsForCat of maps) for (const texture of Object.values(mapsForCat)) if (texture) owned.add(texture);
   model.scene.traverse(node => { if (node instanceof Mesh) { owned.add(node.geometry); const m = node.material as MeshStandardMaterial; owned.add(m); if (m.map) owned.add(m.map); } });
-  const residents = cats.cats.map((cat, index): Resident => {
+  const residents = cats.cats.map((cat, index): Resident & { animate(dt: number): void } => {
     const rng = world.fork(`cat:${cat.id}`);
     const start = cat.id === 'mochi' ? { x: .6, z: -1.5 } : startSpot(rng, placed);
     placed.push(start);
@@ -185,12 +185,14 @@ export async function loadCast(tier: Tier, world: Rng, renderer: WebGLRenderer):
       },
       step(dt, shared) {
         brain.step(dt, shared);
+      },
+      animate(dt) {
         for (const pulse of brain.pulses) {
           if (pulse === 'cat.loco.start' || pulse === 'cat.loco.stop') { if (!brain.action) { transitionName = pulse; transition = CATALOG.get(pulse)?.durationS ?? .5; } continue; }
           action(pulse)?.reset().setEffectiveWeight(1).play();
         }
         transition -= dt;
-        const wanted = brain.action ?? (transition > 0 ? transitionName : null), id = brain.action ? brain.actionId : transition > 0 ? -2 : -1;
+        const wanted = brain.action === 'cat.react.walk_away' && !mover.speed ? null : brain.action ?? (transition > 0 ? transitionName : null), id = brain.action ? brain.actionId : transition > 0 ? -2 : -1;
         if (id !== currentId) {
           current?.fadeOut(FADE); current = wanted ? action(wanted) : null; currentId = id;
           current?.reset().setEffectiveWeight(1).fadeIn(FADE).play();
@@ -220,6 +222,7 @@ export async function loadCast(tier: Tier, world: Rng, renderer: WebGLRenderer):
       const shared: World = { player, cats: brains };
       for (const resident of residents) resident.step(dt, shared);
       separateCats(movers);
+      for (const resident of residents) resident.animate(dt);
     },
     dispose() { for (const item of owned) item.dispose(); },
   };

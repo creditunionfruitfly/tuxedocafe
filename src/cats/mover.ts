@@ -1,4 +1,5 @@
-import { route, type Waypoint } from '../scenes/navigation.ts';
+import behavior from '../../data/behavior.json' with { type: 'json' };
+import { clear, reachable, route, walkable, type Waypoint } from '../scenes/navigation.ts';
 
 import { blocked, FURNITURE, ROOM } from '../scenes/collision.ts';
 
@@ -10,6 +11,15 @@ export class Mover {
   x: number; z: number; y = 0; yaw = 0; speed = 0;
   previousX: number; previousZ: number; previousY = 0; previousYaw = 0;
   #path: Waypoint[] = []; #speed = 0;
+  #travelTick = false;
+  #anchorX = 0; #anchorZ = 0; #still = 0; #elapsed = 0; #nextCheck = 0;
+  #onMat(): boolean {
+    const { water, food } = behavior.spots;
+    return Math.hypot(this.x - water.x, this.z - water.z) < .5 || Math.hypot(this.x - food.x, this.z - food.z) < .5;
+  }
+  get stalled(): boolean {
+    return this.moving && (this.#still >= (this.#queued && !this.#onMat() ? behavior.traffic.queueLimit : behavior.traffic.giveUp) || this.#elapsed > 45);
+  }
   #attempt = 0;
   #queued = false;
   #direct = false;
@@ -20,9 +30,23 @@ export class Mover {
   get moving(): boolean { return this.#path.length > 0; }
   get target(): Waypoint | null { return this.#path.at(-1) ?? null; }
   /** Routes over open floor; `direct` walks straight, e.g. into a litter box. False when no route exists. */
-  goTo(target: Waypoint, speed: number, direct = false): boolean { this.#queued = false; this.#direct = direct; this.#wait = 0; this.#retry = false; this.#path = direct ? [{ ...target }] : route(this, target); this.#speed = speed; return this.moving; }
+  goTo(target: Waypoint, speed: number, direct = false): boolean {
+    this.#queued = this.#retry = false;
+    this.#direct = direct;
+    this.#elapsed = this.#wait = 0;
+    this.#path = direct ? [{ ...target }] : route(this, target, undefined, this.radius);
+    this.#speed = speed;
+    return this.moving;
+  }
   stop(): void { this.#path = []; this.speed = 0; }
-  begin(): void { this.#attempt = 0; this.previousX = this.x; this.previousZ = this.z; this.previousY = this.y; this.previousYaw = this.yaw; this.speed = 0; }
+  begin(): void {
+    // A change of mind without displacement must not restart the progress clock.
+    if (!this.#travelTick) {
+      this.#anchorX = this.x; this.#anchorZ = this.z;
+      this.#still = 0; this.#nextCheck = behavior.traffic.replan;
+    }
+    this.#travelTick = false;
+    this.#attempt = 0; this.previousX = this.x; this.previousZ = this.z; this.previousY = this.y; this.previousYaw = this.yaw; this.speed = 0; }
   /** Turns toward a heading and returns the angle still to go. */
   turn(yaw: number, dt: number): number {
     const diff = wrap(yaw - this.yaw), step = Math.sign(diff) * Math.min(Math.abs(diff), TURN_RATE * dt);
@@ -32,6 +56,13 @@ export class Mover {
   step(dt: number): void {
     const next = this.#path[0];
     if (!next) return;
+    this.#travelTick = true;
+    this.#elapsed += dt;
+    this.#still += dt;
+    if (Math.hypot(this.x - this.#anchorX, this.z - this.#anchorZ) > .12) {
+      this.#anchorX = this.x; this.#anchorZ = this.z;
+      this.#still = 0; this.#nextCheck = behavior.traffic.replan;
+    }
     if (this.#queued) { this.speed = 0; return; }
     if (this.#wait > 0) {
       this.#wait -= dt;
@@ -39,17 +70,53 @@ export class Mover {
       this.speed = 0;
       return;
     }
+    if (!this.#direct && this.#still >= this.#nextCheck) {
+      this.#nextCheck += behavior.traffic.replan;
+      this.#retry = true;
+      return;
+    }
     const dx = next.x - this.x, dz = next.z - this.z, distance = Math.hypot(dx, dz), left = this.turn(Math.atan2(dx, dz), dt);
     this.speed = this.#speed * Math.max(0, Math.cos(left));
     const advance = Math.min(distance, this.speed * dt);
+    if (!this.#direct && advance > 0 && distance > 0 &&
+        !clear(this, { x: this.x + dx * advance / distance, z: this.z + dz * advance / distance }, this.radius)) {
+      this.#retry = true; this.speed = 0; return;
+    }
     this.#attempt = advance;
     if (distance > 1e-6) { this.x += dx / distance * advance; this.z += dz / distance * advance; }
-    if (distance - advance < .02) this.#path.shift();
+    if (distance - advance < 1e-6) this.#path.shift();
+  }
+  resetProgress(): void { this.#still = 0; this.#nextCheck = behavior.traffic.replan; }
+  /** After a displaced landing or tray exit, step out of the authored footprint.
+   * Only the footprint already occupied can be crossed on the way back out. */
+  floorExit(all: readonly Mover[]): Waypoint | undefined {
+    const allowed = this.#passage(all);
+    for (let ring = 1; ring <= 12; ring++) for (let i = 0; i < 16; i++) {
+      const angle = i * Math.PI / 8;
+      const dx = Math.sin(angle) * .1, dz = Math.cos(angle) * .1;
+      const to = { x: this.x + dx * ring, z: this.z + dz * ring };
+      if (!reachable(to.x, to.z) || !allowed(this, to)) continue;
+      let safe = true;
+      for (let j = 1; j < ring; j++) if (!fits(this, this.x + dx * j, this.z + dz * j)) safe = false;
+      if (safe) return to;
+    }
+    return undefined;
+  }
+  /** Find an unobstructed way out, preferring a short retreat over another contested destination. */
+  escape(all: readonly Mover[]): Waypoint | undefined {
+    for (const reach of [1.2, .75, .4]) for (let i = 0; i < 16; i++) {
+      const yaw = this.yaw + Math.PI + (i % 2 ? i + 1 : -i) * Math.PI / 16;
+      const p = { x: this.x + Math.sin(yaw) * reach, z: this.z + Math.cos(yaw) * reach };
+      if (walkable(p.x, p.z) && clear(this, p, this.radius) && this.#passage(all)(this, p)) return p;
+    }
+    return undefined;
   }
   /** Replan only after contact cancels progress, or when a waiting cat retries. */
   recover(all: readonly Mover[]): void {
     const goal = this.target;
-    if (!goal || this.#direct) return;
+    if (!goal) return;
+    if (this.#attempt > 0 && Math.hypot(this.x - this.previousX, this.z - this.previousZ) < this.#attempt * .25) this.speed = 0;
+    if (this.#direct) return;
     // Leave room for the current visitor to exit. Stable cast order breaks ties.
     const distance = Math.hypot(this.x - goal.x, this.z - goal.z);
     if (distance < 1.1) {
@@ -71,7 +138,16 @@ export class Mover {
     if (this.#wait > 0) return;
     if (!this.#retry && (this.#attempt < .0001 || Math.hypot(this.x - this.previousX, this.z - this.previousZ) > this.#attempt * .25)) return;
     this.#retry = false;
-    const allowed = (from: Waypoint, to: Waypoint): boolean => {
+    const allowed = this.#passage(all);
+    const path = allowed(goal, goal) ? route(this, goal, allowed, this.radius) : [];
+    if (path.length) this.#path = path;
+    else {
+      this.#wait = behavior.traffic.retry;
+      this.speed = 0;
+    }
+  }
+  #passage(all: readonly Mover[]): (from: Waypoint, to: Waypoint) => boolean {
+    return (from, to) => {
       const dx = to.x - from.x, dz = to.z - from.z;
       const length2 = dx * dx + dz * dz;
       for (const other of all) {
@@ -83,14 +159,6 @@ export class Mover {
       }
       return true;
     };
-    // Keep the intended endpoint while occupied. A pending path prevents
-    // the brain from starting the drink or eat animation in the queue.
-    const path = allowed(goal, goal) ? route(this, goal, allowed) : [];
-    if (path.length) this.#path = path;
-    else {
-      this.#wait = .3;
-      this.speed = 0;
-    }
   }
 }
 

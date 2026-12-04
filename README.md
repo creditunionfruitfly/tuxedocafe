@@ -179,6 +179,27 @@ By default cats like the cheeks, chin and the space between the ears, and dislik
 - A pair matrix marks each pair of cats friendly, neutral or tense: friends groom and nap together, tense pairs keep their distance and sometimes hiss.
 - Per-cat seeded randomness makes every bug report replayable.
 
+### Moving through a busy café
+
+Cats plan across an eight-direction floor grid. A route can bend around a sleeping cat or a chair without changing the original goal. At the bowl mat, the nearest visitor gets room to approach and leave. A waiting cat idles. If traffic stops moving, the cat looks for another route after 1.35 seconds, then backs away and reconsiders after 5 seconds, or 12 seconds in the outer queue. A failed approach cannot count as eating or drinking. A litter visit reserves the tray and its exit together.
+
+### Cat-to-cat encounters
+
+**Current behavior.** Two available cats within 1.15 m can pause on clear floor, turn toward each other and exchange slow blinks. Friends lift their tails. Sociable neutral pairs sit briefly. The pause lasts 2.4 seconds after turning, with a 38-second cooldown per cat. The encounter yields to urgent needs, handling, committed activities and tension. Keep the bowl approaches clear. Relationship tags and timing live in `data/behavior.json`.
+
+**Future paired animation contract.** One cat offers contact. The other can accept, look away or leave. Check both cats again before contact and at every loop boundary. Either can end the exchange. Never move a sleeping cat, force a response, pull roots together or strand a cat against furniture. Reserve two reachable positions with separate exit paths. Use each resident’s build scale and head or shoulder bones for alignment. If the poses cannot meet within reach, use a no-contact greeting.
+
+| Proposed clip IDs under `cat.social.` | Timing and roles | Trigger and exit |
+| --- | --- | --- |
+| `approach_arc_l`, `approach_arc_r` | 1–2 s, initiator walks an arc | Approach from the side, stop if the partner turns away |
+| `nose_offer`, `nose_receive` | 0.8–1.4 s, staggered head reaches | Both alert and receptive, withdraw before noses cross |
+| `cheek_pass_l`, `cheek_pass_r` | 1.5–2 s, opposite shoulders | Friends passing in open space, continue along separate routes |
+| `groom_offer`, `groom_accept`, `groom_lick` | Offer once, then 1–3 short lick loops | Resting friends, break on ear flattening or a tail lash |
+| `play_crouch`, `play_reply`, `play_break` | 0.6–1.5 s each, alternating lead | Both playful, no pursuit without a reply |
+| `avert_gaze`, `yield_sideways` | 0.5–1.2 s, either cat | Decline or de-escalate, return to independent goals |
+
+Author these as in-place clips on the shared rig. Mark offer, response, contact and release frames in the animation catalog. Navigation owns translation. Test both roles with kitten and chunky builds, a partner leaving mid-loop, a blocked exit, and cat-view playback. These proposed clips are not shipped assets.
+
 ## Hand and controls spec
 
 ```mermaid
