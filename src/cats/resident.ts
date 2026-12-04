@@ -9,6 +9,7 @@ import { assetUrl } from '../core/assets.ts';
 import type { Rng } from '../core/rng.ts';
 import { TIER_CONFIG, type Tier } from '../core/tiers.ts';
 import { walkable, type Waypoint } from '../scenes/navigation.ts';
+import { separateCats } from './mover.ts';
 import { Brain, type World } from './brain.ts';
 import { addDuchessFur } from './duchess-fur.ts';
 import { applyResidentTextures, loadResidentTextures } from './surfaces.ts';
@@ -212,9 +213,14 @@ export async function loadCast(tier: Tier, world: Rng, renderer: WebGLRenderer):
       },
     };
   });
+  const movers = brains.map(brain => brain.mover);
   return {
     residents,
-    step(dt, player) { const shared: World = { player, cats: brains }; for (const resident of residents) resident.step(dt, shared); },
+    step(dt, player) {
+      const shared: World = { player, cats: brains };
+      for (const resident of residents) resident.step(dt, shared);
+      separateCats(movers);
+    },
     dispose() { for (const item of owned) item.dispose(); },
   };
 }
