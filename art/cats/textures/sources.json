@@ -219,18 +219,24 @@
         "sources/pepper__body-2048.jpg/011.json",
         "sources/pepper__body-2048.jpg/012.json",
         "sources/pepper__body-2048.jpg/013.json",
-        "sources/pepper__body-2048.jpg/014.json"
+        "sources/pepper__body-2048.jpg/014.json",
+        "sources/pepper__body-2048.jpg/015.json",
+        "sources/pepper__body-2048.jpg/016.json",
+        "sources/pepper__body-2048.jpg/017.json",
+        "sources/pepper__body-2048.jpg/018.json",
+        "sources/pepper__body-2048.jpg/019.json",
+        "sources/pepper__body-2048.jpg/020.json"
       ],
-      "bytes": 635237,
-      "sha256": "7d0a08477205279c6c2e49f14086af87d26338f7a95e03e8a0a296261c4725b3",
+      "bytes": 942167,
+      "sha256": "4be79c612d5da77b6c35d129bdd00fb329a8814d708bb83fc53ecc50ed4bfdd0",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/jpeg",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Original rest-space coat painting",
-        "date": "2026-11-13",
-        "notes": "Rest-space brown mackerel paint with agouti ticking, curved flank and leg bars, dorsal stripe, forehead M, cheek lines, closed necklaces, ringed tail and dark tip. Pale pigment on the chin and inner legs. Copper lobe #AF6441 and dark leather rim sampled from mackerel-tabby-cat-15607123(1).webp (SHA-256 c080d01e4d7d67454fa4a64bbba0ea8929efac8a03425d25411e7906928dba32) and painted on the nose chart. Copper lobe #AF6441 and dark leather rim sampled from mackerel-tabby-cat-15607123(1).webp (SHA-256 c080d01e4d7d67454fa4a64bbba0ea8929efac8a03425d25411e7906928dba32) and painted on the nose chart. Copper lobe #AF6441 and dark leather rim sampled from mackerel-tabby-cat-15607123(1).webp (SHA-256 c080d01e4d7d67454fa4a64bbba0ea8929efac8a03425d25411e7906928dba32) and painted on the nose chart. Current master UV0 SHA-256 8a3776396efb036ea9efa74e57790e1af66cc278e40637f392ea38d9793afe07. Visual references: buddy.jpg (SHA-256 fb03bf3ade35a6c7ff8d8b8e029d839f453729df8aa05626b763ff721a177f47) and mackerel-tabby-cat-15607123(1).webp (SHA-256 c080d01e4d7d67454fa4a64bbba0ea8929efac8a03425d25411e7906928dba32)."
+        "tool": "NumPy and Pillow procedural fiber painting",
+        "date": "2026-12-04",
+        "notes": "Pepper mackerel tabby. Seed 510982. Fine fibers on the finished albedo, following a guide reconstructed from the original anatomical grain recipe and master UV0 surface normals. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "pepper/body-1024.jpg": {
@@ -239,18 +245,20 @@
         "sources/pepper__body-1024.jpg/001.json",
         "sources/pepper__body-1024.jpg/002.json",
         "sources/pepper__body-1024.jpg/003.json",
-        "sources/pepper__body-1024.jpg/004.json"
+        "sources/pepper__body-1024.jpg/004.json",
+        "sources/pepper__body-1024.jpg/005.json",
+        "sources/pepper__body-1024.jpg/006.json"
       ],
-      "bytes": 214532,
-      "sha256": "cdf82872c35512c4c4212a023ba06fd7c6589d0edde56c32aa2a38fe808a6d7f",
+      "bytes": 298202,
+      "sha256": "a2b3fb895205fa58e0a219a8d8bc8b5ef3d930c81dfb20e6ade47dcf74978090",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/jpeg",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Original rest-space coat painting",
-        "date": "2026-11-13",
-        "notes": "Rest-space brown mackerel paint with agouti ticking, curved flank and leg bars, dorsal stripe, forehead M, cheek lines, closed necklaces, ringed tail and dark tip. Pale pigment on the chin and inner legs. Copper lobe #AF6441 and dark leather rim sampled from mackerel-tabby-cat-15607123(1).webp (SHA-256 c080d01e4d7d67454fa4a64bbba0ea8929efac8a03425d25411e7906928dba32) and painted on the nose chart. Copper lobe #AF6441 and dark leather rim sampled from mackerel-tabby-cat-15607123(1).webp (SHA-256 c080d01e4d7d67454fa4a64bbba0ea8929efac8a03425d25411e7906928dba32) and painted on the nose chart. Copper lobe #AF6441 and dark leather rim sampled from mackerel-tabby-cat-15607123(1).webp (SHA-256 c080d01e4d7d67454fa4a64bbba0ea8929efac8a03425d25411e7906928dba32) and painted on the nose chart. Current master UV0 SHA-256 8a3776396efb036ea9efa74e57790e1af66cc278e40637f392ea38d9793afe07."
+        "tool": "NumPy and Pillow procedural fiber painting",
+        "date": "2026-12-04",
+        "notes": "Pepper mackerel tabby. Seed 510982. Fine fibers on the finished albedo, following a guide reconstructed from the original anatomical grain recipe and master UV0 surface normals. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "pepper/coat.png": {
@@ -1572,18 +1580,19 @@
         "sources/pepper__body-2048.ktx2/006.json",
         "sources/pepper__body-2048.ktx2/007.json",
         "sources/pepper__body-2048.ktx2/008.json",
-        "sources/pepper__body-2048.ktx2/009.json"
+        "sources/pepper__body-2048.ktx2/009.json",
+        "sources/pepper__body-2048.ktx2/010.json"
       ],
-      "bytes": 436245,
-      "sha256": "c2114f9fc12ed4f70df8722bb6d88c1196e84e467be5da40946379f8a831468b",
+      "bytes": 482809,
+      "sha256": "520f804f9e67416afefb2209050baf4eb6bd9e8b450191b56abe7f8a9753c8b3",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Original rest-space coat painting and Basis Universal 1.15",
-        "date": "2026-11-13",
-        "notes": "Rest-space brown mackerel paint with agouti ticking, curved flank and leg bars, dorsal stripe, forehead M, cheek lines, closed necklaces, ringed tail and dark tip. Pale pigment on the chin and inner legs. Copper lobe #AF6441 and dark leather rim sampled from mackerel-tabby-cat-15607123(1).webp (SHA-256 c080d01e4d7d67454fa4a64bbba0ea8929efac8a03425d25411e7906928dba32) and painted on the nose chart. Copper lobe #AF6441 and dark leather rim sampled from mackerel-tabby-cat-15607123(1).webp (SHA-256 c080d01e4d7d67454fa4a64bbba0ea8929efac8a03425d25411e7906928dba32) and painted on the nose chart. Copper lobe #AF6441 and dark leather rim sampled from mackerel-tabby-cat-15607123(1).webp (SHA-256 c080d01e4d7d67454fa4a64bbba0ea8929efac8a03425d25411e7906928dba32) and painted on the nose chart. Current master UV0 SHA-256 8a3776396efb036ea9efa74e57790e1af66cc278e40637f392ea38d9793afe07."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-04",
+        "notes": "Pepper mackerel tabby. Seed 510982. Fine fibers on the finished albedo, following a guide reconstructed from the original anatomical grain recipe and master UV0 surface normals. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "pepper/body-1024.ktx2": {
@@ -1593,16 +1602,16 @@
         "sources/pepper__body-1024.ktx2/002.json",
         "sources/pepper__body-1024.ktx2/003.json"
       ],
-      "bytes": 137092,
-      "sha256": "b42f62dc983f551353b8e16a2c3c6c8d917504816aec2fc2e6b33b9ef3bc2a7a",
+      "bytes": 149442,
+      "sha256": "9abb95c28d2b2ed6d19a1a690e4be507bab51d00013c9f1c16128014ae66a9b0",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Original rest-space coat painting and Basis Universal 1.15",
-        "date": "2026-11-13",
-        "notes": "Rest-space brown mackerel paint with agouti ticking, curved flank and leg bars, dorsal stripe, forehead M, cheek lines, closed necklaces, ringed tail and dark tip. Pale pigment on the chin and inner legs. Copper lobe #AF6441 and dark leather rim sampled from mackerel-tabby-cat-15607123(1).webp (SHA-256 c080d01e4d7d67454fa4a64bbba0ea8929efac8a03425d25411e7906928dba32) and painted on the nose chart. Copper lobe #AF6441 and dark leather rim sampled from mackerel-tabby-cat-15607123(1).webp (SHA-256 c080d01e4d7d67454fa4a64bbba0ea8929efac8a03425d25411e7906928dba32) and painted on the nose chart. Copper lobe #AF6441 and dark leather rim sampled from mackerel-tabby-cat-15607123(1).webp (SHA-256 c080d01e4d7d67454fa4a64bbba0ea8929efac8a03425d25411e7906928dba32) and painted on the nose chart. Current master UV0 SHA-256 8a3776396efb036ea9efa74e57790e1af66cc278e40637f392ea38d9793afe07."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-04",
+        "notes": "Pepper mackerel tabby. Seed 510982. Fine fibers on the finished albedo, following a guide reconstructed from the original anatomical grain recipe and master UV0 surface normals. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "pepper/coat-2048.ktx2": {
@@ -2379,6 +2388,23 @@
         "tool": "Deterministic NumPy and Pillow rest-space painting and Basis Universal",
         "date": "2026-11-15",
         "notes": "Tileable linear strand density with the fibers running in V. linear UASTC with full mip chain."
+      }
+    },
+    "pepper/strand-256.ktx2": {
+      "width": 256,
+      "height": 256,
+      "mimeType": "image/ktx2",
+      "colorSpace": "linear",
+      "chunks": [
+        "sources/pepper__strand-256.ktx2/000.json",
+        "sources/pepper__strand-256.ktx2/001.json"
+      ],
+      "bytes": 74601,
+      "sha256": "5cd1684fef58ec765ea6834ed8a8d2130b2c4274e4e3c9f3be7eb71bc93f9e37",
+      "provenance": {
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-04",
+        "notes": "Original periodic +V tapered fibers with linear red opacity and wrapped mip filtering."
       }
     }
   }

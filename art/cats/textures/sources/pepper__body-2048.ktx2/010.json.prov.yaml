@@ -1,0 +1,6 @@
+source: "art/cats/textures/sources.json#pepper/body-2048.ktx2"
+tool: "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2"
+date: "2026-12-04"
+notes: "Pepper mackerel tabby. Seed 510982. Fine fibers on the finished albedo, following a guide reconstructed from the original anatomical grain recipe and master UV0 surface normals. Coat-mask lengths, dark roots and warm tips."
+license: "original"
+author_role: "artist"
