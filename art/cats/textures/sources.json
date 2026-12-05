@@ -411,18 +411,26 @@
         "sources/clementine__body-2048.jpg/009.json",
         "sources/clementine__body-2048.jpg/010.json",
         "sources/clementine__body-2048.jpg/011.json",
-        "sources/clementine__body-2048.jpg/012.json"
+        "sources/clementine__body-2048.jpg/012.json",
+        "sources/clementine__body-2048.jpg/013.json",
+        "sources/clementine__body-2048.jpg/014.json",
+        "sources/clementine__body-2048.jpg/015.json",
+        "sources/clementine__body-2048.jpg/016.json",
+        "sources/clementine__body-2048.jpg/017.json",
+        "sources/clementine__body-2048.jpg/018.json",
+        "sources/clementine__body-2048.jpg/019.json",
+        "sources/clementine__body-2048.jpg/020.json"
       ],
-      "bytes": 574044,
-      "sha256": "2cea537221855c636af664c69866d861acc4891cf664c3a8db5c591009033ceb",
+      "bytes": 933085,
+      "sha256": "80a9e08ed6ffdc88cab6c11c89de5cc9fd05c0b494eb963aa714d6b794707b2b",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/jpeg",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "NumPy, SciPy and Pillow",
-        "date": "2026-11-14",
-        "notes": "Rest-space calico albedo on the current shared UV0. User photo guided the white blaze, muzzle and chest and the palette follows the roster. Browser-native fallback."
+        "tool": "NumPy and Pillow procedural fiber painting",
+        "date": "2026-12-04",
+        "notes": "Clementine calico kitten. Seed 610098. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "clementine/body-1024.jpg": {
@@ -431,18 +439,20 @@
         "sources/clementine__body-1024.jpg/001.json",
         "sources/clementine__body-1024.jpg/002.json",
         "sources/clementine__body-1024.jpg/003.json",
-        "sources/clementine__body-1024.jpg/004.json"
+        "sources/clementine__body-1024.jpg/004.json",
+        "sources/clementine__body-1024.jpg/005.json",
+        "sources/clementine__body-1024.jpg/006.json"
       ],
-      "bytes": 196612,
-      "sha256": "bdd84ec3ec04b3279029a05a79dc1b7c92a863a14251076c742691952708266a",
+      "bytes": 286699,
+      "sha256": "dc0a7facf390a3200aec81fb8af1799d8fc8131c1018ec7cf45df5f28723bbd0",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/jpeg",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "NumPy, SciPy and Pillow",
-        "date": "2026-11-14",
-        "notes": "Rest-space calico albedo on the current shared UV0. User photo guided the white blaze, muzzle and chest and the palette follows the roster. Browser-native fallback."
+        "tool": "NumPy and Pillow procedural fiber painting",
+        "date": "2026-12-04",
+        "notes": "Clementine calico kitten. Seed 610098. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "clementine/coat.png": {
@@ -1942,36 +1952,38 @@
         "sources/clementine__body-2048.ktx2/006.json",
         "sources/clementine__body-2048.ktx2/007.json",
         "sources/clementine__body-2048.ktx2/008.json",
-        "sources/clementine__body-2048.ktx2/009.json"
+        "sources/clementine__body-2048.ktx2/009.json",
+        "sources/clementine__body-2048.ktx2/010.json"
       ],
-      "bytes": 410836,
-      "sha256": "74b1c2a3f868cf80bd5ab8531ba6ce42fd0ef25d0aeb4ab07263d56869d167e0",
+      "bytes": 455263,
+      "sha256": "45fe3b97ea10c9d3b9a2a062b841ff75a8a0ac7aec9d66ca8dbfc1a8e59bb03b",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "NumPy, SciPy and Pillow and Basis Universal 1.16.3",
-        "date": "2026-11-14",
-        "notes": "Rest-space calico albedo on the current shared UV0. User photo guided the white blaze, muzzle and chest and the palette follows the roster. Full mip chain, sRGB ETC1S."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-04",
+        "notes": "Clementine calico kitten. Seed 610098. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "clementine/body-1024.ktx2": {
       "chunks": [
         "sources/clementine__body-1024.ktx2/000.json",
         "sources/clementine__body-1024.ktx2/001.json",
-        "sources/clementine__body-1024.ktx2/002.json"
+        "sources/clementine__body-1024.ktx2/002.json",
+        "sources/clementine__body-1024.ktx2/003.json"
       ],
-      "bytes": 128980,
-      "sha256": "34922193b6b4436a5e71a19f512a1269bd185b1f8ecbdc967bcff193acdb9910",
+      "bytes": 142913,
+      "sha256": "b75b809db6ecffa8339af7cb1eaff604d13b2f29d613546114fd8d5e047f2452",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "NumPy, SciPy and Pillow and Basis Universal 1.16.3",
-        "date": "2026-11-14",
-        "notes": "Rest-space calico albedo on the current shared UV0. User photo guided the white blaze, muzzle and chest and the palette follows the roster. Full mip chain, sRGB ETC1S."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-04",
+        "notes": "Clementine calico kitten. Seed 610098. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "clementine/eye-512.ktx2": {
@@ -2158,16 +2170,16 @@
         "sources/clementine__strand-256.ktx2/000.json",
         "sources/clementine__strand-256.ktx2/001.json"
       ],
-      "bytes": 67713,
-      "sha256": "471de33f77b4f86ba0aad4babaec77c52f870cbe48f7da54ab9ce0ab791e84e3",
+      "bytes": 76365,
+      "sha256": "ed210d8a6ae8b1236539ac2fba28f1807550c1f4b1956e3d9b1c222a842e830d",
       "width": 256,
       "height": 256,
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "NumPy, SciPy and Pillow and Basis Universal 1.16.3",
-        "date": "2026-11-14",
-        "notes": "Linear tileable fur density, with fibers running along V. Full mip chain, linear UASTC."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-04",
+        "notes": "Original periodic +V tapered fibers with linear red opacity and wrapped mip filtering."
       }
     },
     "duchess/body-2048.ktx2": {
