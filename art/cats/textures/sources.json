@@ -123,18 +123,25 @@
         "sources/waffles__body-2048.jpg/009.json",
         "sources/waffles__body-2048.jpg/010.json",
         "sources/waffles__body-2048.jpg/011.json",
-        "sources/waffles__body-2048.jpg/012.json"
+        "sources/waffles__body-2048.jpg/012.json",
+        "sources/waffles__body-2048.jpg/013.json",
+        "sources/waffles__body-2048.jpg/014.json",
+        "sources/waffles__body-2048.jpg/015.json",
+        "sources/waffles__body-2048.jpg/016.json",
+        "sources/waffles__body-2048.jpg/017.json",
+        "sources/waffles__body-2048.jpg/018.json",
+        "sources/waffles__body-2048.jpg/019.json"
       ],
-      "bytes": 562587,
-      "sha256": "b108b0e546e7a5523885770837575d0770f11b05544eaceb6b62871dbbdcf1a6",
+      "bytes": 891066,
+      "sha256": "489a3d41b14b0d158a65d19c81ffc6f9196eb3e877981536a72fa43d327f9cd0",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/jpeg",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "NumPy and Pillow rest-space UV painting",
-        "date": "2026-11-13",
-        "notes": "UV0 albedo in rest space with pink nose, chest, belly and sock pigment. browser-native fallback."
+        "tool": "NumPy and Pillow procedural fiber painting",
+        "date": "2026-12-04",
+        "notes": "Waffles tuxedo coat. Seed 140612. Painted original fine fibers over the finished albedo using master UV0 fur triangles, projected rest-space flow and coat-mask lengths. Darker roots and restrained warm tips."
       }
     },
     "waffles/body-1024.jpg": {
@@ -143,18 +150,19 @@
         "sources/waffles__body-1024.jpg/001.json",
         "sources/waffles__body-1024.jpg/002.json",
         "sources/waffles__body-1024.jpg/003.json",
-        "sources/waffles__body-1024.jpg/004.json"
+        "sources/waffles__body-1024.jpg/004.json",
+        "sources/waffles__body-1024.jpg/005.json"
       ],
-      "bytes": 187613,
-      "sha256": "2f31c00b00676e97e04a8d4b3a1e670137c9579cd3acc99c49210c8ec378eec2",
+      "bytes": 247935,
+      "sha256": "756cb3f445ae86d03043b402bf08d56f437faa5a953352911d03149ab0f8afe7",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/jpeg",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "NumPy and Pillow rest-space UV painting",
-        "date": "2026-11-13",
-        "notes": "UV0 albedo in rest space with pink nose, chest, belly and sock pigment. browser-native fallback."
+        "tool": "NumPy and Pillow procedural fiber painting",
+        "date": "2026-12-04",
+        "notes": "Waffles tuxedo coat. Seed 140612. Painted original fine fibers over the finished albedo using master UV0 fur triangles, projected rest-space flow and coat-mask lengths. Darker roots and restrained warm tips."
       }
     },
     "waffles/coat.png": {
@@ -1681,16 +1689,16 @@
         "sources/waffles__body-1024.ktx2/002.json",
         "sources/waffles__body-1024.ktx2/003.json"
       ],
-      "bytes": 135958,
-      "sha256": "b06263da3762b30b0a207f38906e18c8ebd61610e02db18692fbbebb0fc87cb8",
+      "bytes": 138198,
+      "sha256": "5ec0f01c9f66162d7612f0419d2b3f4aaf3bac4c49d0034a08fe2b306fe4aa6a",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "NumPy and Pillow rest-space UV painting and KTX-Software 4.4.2",
-        "date": "2026-11-13",
-        "notes": "UV0 albedo in rest space with pink nose, chest, belly and sock pigment. ETC1S with full mip chain."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-04",
+        "notes": "Waffles tuxedo coat. Seed 140612. Painted original fine fibers over the finished albedo using master UV0 fur triangles, projected rest-space flow and coat-mask lengths. Darker roots and restrained warm tips."
       }
     },
     "waffles/body-2048.ktx2": {
@@ -1703,18 +1711,19 @@
         "sources/waffles__body-2048.ktx2/005.json",
         "sources/waffles__body-2048.ktx2/006.json",
         "sources/waffles__body-2048.ktx2/007.json",
-        "sources/waffles__body-2048.ktx2/008.json"
+        "sources/waffles__body-2048.ktx2/008.json",
+        "sources/waffles__body-2048.ktx2/009.json"
       ],
-      "bytes": 396131,
-      "sha256": "2efa5252f9d3110910bd77b7607fea6423de9904b7c09dc3fbd0daa2c0989a32",
+      "bytes": 445190,
+      "sha256": "3626cacae2f3d6abbd5d2917bb495461f0890e4d7fdc7842b2053b14ebed8f65",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "NumPy and Pillow rest-space UV painting and KTX-Software 4.4.2",
-        "date": "2026-11-13",
-        "notes": "UV0 albedo in rest space with pink nose, chest, belly and sock pigment. ETC1S with full mip chain."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-04",
+        "notes": "Waffles tuxedo coat. Seed 140612. Painted original fine fibers over the finished albedo using master UV0 fur triangles, projected rest-space flow and coat-mask lengths. Darker roots and restrained warm tips."
       }
     },
     "waffles/coat-1024.ktx2": {
@@ -1888,16 +1897,16 @@
         "sources/waffles__strand-256.ktx2/000.json",
         "sources/waffles__strand-256.ktx2/001.json"
       ],
-      "bytes": 66699,
-      "sha256": "5afc40eff66ad55c716e5d8103920e8ce3ecc4b64b0ad13218346bdc9800a869",
+      "bytes": 74304,
+      "sha256": "7656ff7de6e2651e2a3e1f02d6d080bde026bfe5f1b43bbe1a6a0d9cbdb33b72",
       "width": 256,
       "height": 256,
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "NumPy and Pillow rest-space UV painting and KTX-Software 4.4.2",
-        "date": "2026-11-13",
-        "notes": "Tileable 256 px linear strand noise with fibers running along V. linear UASTC with full mip chain."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-04",
+        "notes": "Original periodic +V tapered fibers. Linear red is opacity. Wrapped filtering throughout the mip chain."
       }
     },
     "clementine/body-2048.ktx2": {
