@@ -1,6 +1,6 @@
-source: art/cats/textures/prepare.py
-tool: OpenAI built-in imagegen; deterministic UV and bitmap preparation
-date: '2026-10-17'
-license: original
-author_role: artist
-notes: Original generated pixel coat; native 1254x1254; registered anatomical atlas, white non-fur surfaces, three-pixel mip bleed; technical resampling to runtime sizes.
+source: "art/cats/textures/sources.json#pixel/body-1024.jpg"
+tool: "NumPy and Pillow procedural fiber painting"
+date: "2026-12-05"
+notes: "Pixel solid black. Base is the current-master ETC1S body with UASTC coat lengths. Seed 355404. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
+license: "original"
+author_role: "artist"

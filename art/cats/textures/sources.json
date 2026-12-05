@@ -598,31 +598,37 @@
         "sources/pixel__body-2048.jpg/008.json",
         "sources/pixel__body-2048.jpg/009.json",
         "sources/pixel__body-2048.jpg/010.json",
-        "sources/pixel__body-2048.jpg/011.json",
-        "sources/pixel__body-2048.jpg/012.json",
-        "sources/pixel__body-2048.jpg/013.json"
+        "sources/pixel__body-2048.jpg/011.json"
       ],
-      "bytes": 612501,
-      "sha256": "c0f7c707a92d4da8f5bb4989cb2c1926b9133bc82a729020ff1fc570470e22fd",
+      "bytes": 503325,
+      "sha256": "cb92ece732b687cc6d9918fe2094fcdb329fc1b4a971ce2219cb605fca3910ca",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/jpeg",
-      "colorSpace": "srgb"
+      "colorSpace": "srgb",
+      "provenance": {
+        "tool": "NumPy and Pillow procedural fiber painting",
+        "date": "2026-12-05",
+        "notes": "Pixel solid black. Base is the current-master ETC1S body with UASTC coat lengths. Seed 355404. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
+      }
     },
     "pixel/body-1024.jpg": {
       "chunks": [
         "sources/pixel__body-1024.jpg/000.json",
         "sources/pixel__body-1024.jpg/001.json",
-        "sources/pixel__body-1024.jpg/002.json",
-        "sources/pixel__body-1024.jpg/003.json",
-        "sources/pixel__body-1024.jpg/004.json"
+        "sources/pixel__body-1024.jpg/002.json"
       ],
-      "bytes": 201053,
-      "sha256": "b3ba8dfe2a1f3de2cf436f4a49e144ef03e76706233d6e2d9d76e9cd608aec28",
+      "bytes": 105476,
+      "sha256": "a61896aef7cbcf3fe8739758d9b45a223844edd9a8775274d0cfa7fd66112834",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/jpeg",
-      "colorSpace": "srgb"
+      "colorSpace": "srgb",
+      "provenance": {
+        "tool": "NumPy and Pillow procedural fiber painting",
+        "date": "2026-12-05",
+        "notes": "Pixel solid black. Base is the current-master ETC1S body with UASTC coat lengths. Seed 355404. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
+      }
     },
     "pixel/coat.png": {
       "chunks": [
@@ -1179,36 +1185,43 @@
     },
     "pixel/body-1024.ktx2": {
       "chunks": [
-        "sources/pixel__body-1024.ktx2/000.json"
+        "sources/pixel__body-1024.ktx2/000.json",
+        "sources/pixel__body-1024.ktx2/001.json",
+        "sources/pixel__body-1024.ktx2/002.json"
       ],
-      "bytes": 24760,
-      "sha256": "58165f8b00c977faec562b1f65bc741133cabad69846ac1e891d43436b942ecd",
+      "bytes": 92682,
+      "sha256": "ac3ac90cfa30d158d5a783bb3a96091fc88c93fef5d73dfb4c7c7e763e9661cd",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Deterministic atlas authoring with Python, NumPy and Pillow; Basis Universal 1.16.3",
-        "date": "2026-11-12",
-        "notes": "De-lit solid Bombay black #0E0D11 with short rest-space fur grain, dark leather and atlas padding."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-05",
+        "notes": "Pixel solid black. Base is the current-master ETC1S body with UASTC coat lengths. Seed 355404. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "pixel/body-2048.ktx2": {
       "chunks": [
         "sources/pixel__body-2048.ktx2/000.json",
         "sources/pixel__body-2048.ktx2/001.json",
-        "sources/pixel__body-2048.ktx2/002.json"
+        "sources/pixel__body-2048.ktx2/002.json",
+        "sources/pixel__body-2048.ktx2/003.json",
+        "sources/pixel__body-2048.ktx2/004.json",
+        "sources/pixel__body-2048.ktx2/005.json",
+        "sources/pixel__body-2048.ktx2/006.json",
+        "sources/pixel__body-2048.ktx2/007.json"
       ],
-      "bytes": 92719,
-      "sha256": "c4a6f8b0949cd7c8f8d3daa3ec4f9936df5fac7d1096265682eecfeaa528a60d",
+      "bytes": 344601,
+      "sha256": "149991b74c23dd2eb682e64037fa13c1105683b57d90290593c2749d8dcb21d6",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Deterministic atlas authoring with Python, NumPy and Pillow; Basis Universal 1.16.3",
-        "date": "2026-11-12",
-        "notes": "De-lit solid Bombay black #0E0D11 with short rest-space fur grain, dark leather and atlas padding."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-05",
+        "notes": "Pixel solid black. Base is the current-master ETC1S body with UASTC coat lengths. Seed 355404. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "pixel/coat-1024.ktx2": {
@@ -1374,16 +1387,16 @@
         "sources/pixel__strand-256.ktx2/000.json",
         "sources/pixel__strand-256.ktx2/001.json"
       ],
-      "bytes": 76602,
-      "sha256": "779dcb4f03fafdcefc138ccae36e5cf81c9b1578a1c73a88c107724733fbf170",
+      "bytes": 72921,
+      "sha256": "6ba22acd3c1623c0efd4d6cf4d56a6e398e5ca44bc96dc36df3b471d77f81b41",
       "width": 256,
       "height": 256,
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Deterministic atlas authoring with Python, NumPy and Pillow; Basis Universal 1.16.3",
-        "date": "2026-11-12",
-        "notes": "Tileable short-fur strand density; read R, fibers along V."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-05",
+        "notes": "Original periodic +V tapered fibers with linear red opacity and wrapped mip filtering."
       }
     },
     "biscuit/body-1024.ktx2": {

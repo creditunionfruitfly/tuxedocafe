@@ -1,6 +1,6 @@
-source: art/cats/textures/paint-pixel.py
-tool: "Deterministic atlas authoring with Python, NumPy and Pillow; Basis Universal 1.16.3"
-date: "2026-11-12"
-license: original
-author_role: artist
-notes: "Tileable short-fur strand density; read R, fibers along V."
+source: "art/cats/textures/sources.json#pixel/strand-256.ktx2"
+tool: "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2"
+date: "2026-12-05"
+notes: "Original periodic +V tapered fibers with linear red opacity and wrapped mip filtering."
+license: "original"
+author_role: "artist"
