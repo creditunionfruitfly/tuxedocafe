@@ -2479,6 +2479,39 @@
         "date": "2026-12-04",
         "notes": "Original periodic +V tapered fibers with linear red opacity and wrapped mip filtering."
       }
+    },
+    "pepper/flow-1024.ktx2": {
+      "chunks": [
+        "sources/pepper__flow-1024.ktx2/000.json",
+        "sources/pepper__flow-1024.ktx2/001.json",
+        "sources/pepper__flow-1024.ktx2/002.json",
+        "sources/pepper__flow-1024.ktx2/003.json",
+        "sources/pepper__flow-1024.ktx2/004.json",
+        "sources/pepper__flow-1024.ktx2/005.json",
+        "sources/pepper__flow-1024.ktx2/006.json",
+        "sources/pepper__flow-1024.ktx2/007.json",
+        "sources/pepper__flow-1024.ktx2/008.json",
+        "sources/pepper__flow-1024.ktx2/009.json",
+        "sources/pepper__flow-1024.ktx2/010.json",
+        "sources/pepper__flow-1024.ktx2/011.json",
+        "sources/pepper__flow-1024.ktx2/012.json",
+        "sources/pepper__flow-1024.ktx2/013.json",
+        "sources/pepper__flow-1024.ktx2/014.json",
+        "sources/pepper__flow-1024.ktx2/015.json",
+        "sources/pepper__flow-1024.ktx2/016.json",
+        "sources/pepper__flow-1024.ktx2/017.json"
+      ],
+      "bytes": 804966,
+      "sha256": "4773a98b94e6eaf01ce7ac2b0b4f77f264aa15c6173f754c4bd42fd11759c106",
+      "width": 1024,
+      "height": 1024,
+      "mimeType": "image/ktx2",
+      "colorSpace": "linear",
+      "provenance": {
+        "tool": "Registered master UV0 and _FURFLOW rasterization; KTX-Software UASTC",
+        "date": "2026-12-05",
+        "notes": "Linear RGB encodes the rest-space unit vector from [-1,1] to [0,1]. Seam-padded, wrapped full mip chain."
+      }
     }
   }
 }

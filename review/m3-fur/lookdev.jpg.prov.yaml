@@ -1,0 +1,6 @@
+source: tools/engine/fur-review/studio.mjs
+tool: "Tuxedo Cafe production lookdev, Chromium WebGL 2 and OrbitControls"
+date: 2026-12-05
+license: original
+author_role: engine
+notes: "Eight resident face cameras on Desktop. Each row rotates from its original lookdev camera by 0, 40, 90 and 145 degrees."

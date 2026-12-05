@@ -1,0 +1,6 @@
+source: tools/art/bake-pepper-flow.py
+tool: "Registered master UV0 and _FURFLOW rasterization; KTX-Software UASTC"
+date: 2026-12-05
+license: original
+author_role: artist
+notes: "Linear RGB encodes the rest-space unit vector from [-1,1] to [0,1]."

@@ -86,20 +86,21 @@ test('placed props can be picked up again and carry survives settings without re
  await tapPoint(page,isMobile,2.4,0,-.4);await page.getByRole('button',{name:'1 Place',exact:true}).click();await expect(page.locator('body')).toHaveAttribute('data-carry','');
 });
 test('lookdev loads the actual 65-bone capsule rig',async({page,isMobile},info)=>{await page.goto(`./?lookdev=cat&tier=${isMobile?'low':'desktop'}`);await expect(page.locator('body')).toHaveAttribute('data-ready','true',{timeout:STARTUP_TIMEOUT});await expect(page.locator('body')).toHaveAttribute('data-bones','65');await expect(page.locator('#lookdev-status')).toContainText('capsule rig diagnostic');await page.screenshot({path:info.outputPath('capsule-lookdev.png')});});
+const furAssets = (lod: string) => ['coat-1024.ktx2', 'flow-1024.ktx2', 'strand-256.ktx2', `phase-${lod}.bin`];
 test('Juniper lookdev loads the coat and both irises on the master rig', async ({ page, isMobile }, info) => {
  const errors: string[] = [], textures = new Set<string>();
  page.on('console', message => { if (message.type() === 'error' || message.text().includes('compressed textures could not load')) errors.push(message.text()); });
  page.on('pageerror', error => errors.push(error.message));
  page.on('response', response => {
   const path = new URL(response.url()).pathname;
-  if (response.ok() && path.includes('/textures/juniper/') && path.endsWith('.ktx2')) textures.add(path.split('/').at(-1)!);
+  if (response.ok() && path.includes('/textures/juniper/')) textures.add(path.split('/').at(-1)!);
  });
  await page.goto(`./?lookdev=cat&cat=juniper&view=face&tier=${isMobile ? 'low' : 'desktop'}`);
  await expect(page.locator('body')).toHaveAttribute('data-ready', 'true', { timeout: STARTUP_TIMEOUT });
  await expect(page.locator('body')).toHaveAttribute('data-bones', '65');
  await expect(page.locator('#lookdev-status')).toContainText('Juniper');
  const size = isMobile ? 1024 : 2048;
- expect(textures).toEqual(new Set([`body-${size}.ktx2`, `normal-${size}.ktx2`, 'eye-left-512.ktx2', 'eye-right-512.ktx2']));
+ expect(textures).toEqual(new Set([`body-${size}.ktx2`, `normal-${size}.ktx2`, 'eye-left-512.ktx2', 'eye-right-512.ktx2', ...furAssets(isMobile ? 'lod2' : 'lod0')]));
  expect(errors).toEqual([]);
  await page.screenshot({ path: info.outputPath('juniper-face.png') });
 });
@@ -143,7 +144,7 @@ test('Pixel loads the glossy black coat and copper iris on every master LOD', as
   expect(models.map(response => new URL(response.url()).pathname.split('/').at(-1))).toEqual([model]);
   await validateGlbTriangleBudget(await models[0]!.body(), `${tier}: ${model}`, NEAR_CAT_TRIANGLE_CAPS[tier]);
   const size = isMobile ? 1024 : 2048;
-  expect(textures).toEqual(new Set([`body-${size}.ktx2`, `normal-${size}.ktx2`, 'eye-512.ktx2']));
+  expect(textures).toEqual(new Set([`body-${size}.ktx2`, `normal-${size}.ktx2`, 'eye-512.ktx2', ...furAssets(lod)]));
   expect(errors).toEqual([]);
   await page.screenshot({ path: info.outputPath(`pixel-${tier}-face.png`) });
  }
@@ -177,7 +178,8 @@ for (const { cat, name, maps } of coatReviews) {
    await expect(page.locator('body')).toHaveAttribute('data-bones', '65');
    await expect(page.locator('#lookdev-status')).toContainText(`${name} · ${tier}`);
    const size = tier === 'desktop' ? 2048 : 1024;
-   expect(textures).toEqual(new Set([`body-${size}.ktx2`, ...maps(size)]));
+   const lod = tier === 'desktop' ? 'lod0' : tier === 'low' ? 'lod2' : 'lod1';
+   expect(textures).toEqual(new Set([`body-${size}.ktx2`, ...maps(size), ...furAssets(lod)]));
    expect(errors).toEqual([]);
    await page.screenshot({ path: info.outputPath(`${cat}-${tier}-coat.png`) });
   }

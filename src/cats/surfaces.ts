@@ -4,35 +4,33 @@ import {
 } from 'three';
 import type { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import cats from '../../data/cats.json' with { type: 'json' };
-import { assetUrl } from '../core/assets.ts';
-import { TIER_CONFIG, type Tier } from '../core/tiers.ts';
+import { assetUrl, optionalAssetUrl } from '../core/assets.ts';
+import { residentLod, TIER_CONFIG, type Tier } from '../core/tiers.ts';
+import { applyStrandFur, type FurMaps } from '../render/shaders/resident-fur.ts';
+import { loadFurMaps } from './fur-maps.ts';
 
 const BODY = new Set(['cat_fur', 'cat_nose_leather', 'cat_paw_pads', 'cat_inner_ear', 'cat_mouth']);
 const ROOT = 'art/cats/textures';
 
 const pixelCoat = cats.cats.find(cat => cat.id === 'pixel')!.model.coat;
-const coats = {
-  biscuit: cats.cats.find(cat => cat.id === 'biscuit')!.model.coat,
-  clementine: cats.cats.find(cat => cat.id === 'clementine')!.model.coat,
-  duchess: cats.cats.find(cat => cat.id === 'duchess')!.model.coat,
-  pepper: cats.cats.find(cat => cat.id === 'pepper')!.model.coat,
-  waffles: cats.cats.find(cat => cat.id === 'waffles')!.model.coat,
-};
-const usesCoatFinish = (id: string): id is keyof typeof coats => Object.hasOwn(coats, id);
+const coats = new Map(cats.cats.map(cat => [cat.id, cat.model.coat]));
+const corneaColors = { biscuit: '#3B2A19', clementine: '#303B3D', duchess: '#283D48', pepper: '#343724', waffles: '#46321D' };
+const usesCoatFinish = (id: string): id is keyof typeof corneaColors => Object.hasOwn(corneaColors, id);
 
-interface ResidentTextures {
+interface BaseTextures {
   body: Texture;
   eye: Texture;
   rightEye?: Texture;
   normal?: Texture;
 }
+export type ResidentTextures = BaseTextures & (FurMaps | { flow?: undefined; strand?: undefined; coat?: undefined; phase?: undefined });
 
 const usesKtx = (id: string): boolean => id === 'juniper' || id === 'pixel' || usesCoatFinish(id);
 
 const bodySize = (tier: Tier): number => TIER_CONFIG[tier].desktop ? 2048 : 1024;
 
-async function loadCompressed(id: string, size: number, loader: KTX2Loader): Promise<ResidentTextures> {
-  const ktx = (name: string): Promise<Texture> => loader.loadAsync(assetUrl(`${ROOT}/${id}/${name}.ktx2`));
+async function loadCompressed(id: string, size: number, loader: KTX2Loader): Promise<BaseTextures> {
+  const ktx = async (name: string): Promise<Texture> => loader.loadAsync(assetUrl(`${ROOT}/${id}/${name}.ktx2`));
   const separateIrises = id === 'juniper';
   const results = await Promise.allSettled([
     ktx(`body-${size}`),
@@ -49,8 +47,7 @@ async function loadCompressed(id: string, size: number, loader: KTX2Loader): Pro
   return { body: body!, eye: eye!, normal, rightEye };
 }
 
-async function loadResident(id: string, tier: Tier, compressed: KTX2Loader | undefined): Promise<ResidentTextures> {
-  const loader = new TextureLoader();
+async function loadBase(id: string, tier: Tier, compressed: KTX2Loader | undefined, loader: TextureLoader): Promise<BaseTextures> {
   const map = async (name: string): Promise<Texture> => {
     const texture = await loader.loadAsync(assetUrl(`${ROOT}/${id}/${name}`));
     texture.flipY = false;
@@ -72,12 +69,24 @@ async function loadResident(id: string, tier: Tier, compressed: KTX2Loader | und
   throw new Error(`Could not load ${id} textures`, { cause: results.find(result => result.status === 'rejected')?.reason });
 }
 
+async function loadResident(id: string, tier: Tier, compressed: KTX2Loader | undefined): Promise<ResidentTextures> {
+  const images = new TextureLoader();
+  const base = await loadBase(id, tier, compressed, images);
+  const fur = await loadFurMaps(id, residentLod(tier), compressed, images);
+  return fur ? { ...base, ...fur } : base;
+}
+
 /** One transcoder and worker pool for the whole cast, including phone tiers. */
 export async function loadResidentTextures(ids: readonly string[], tier: Tier, renderer: WebGLRenderer): Promise<ResidentTextures[]> {
   let compressed: KTX2Loader | undefined;
-  if (ids.some(usesKtx)) {
-    const { KTX2Loader } = await import('three/addons/loaders/KTX2Loader.js');
-    compressed = new KTX2Loader().setWorkerLimit(TIER_CONFIG[tier].desktop ? 2 : 1).detectSupport(renderer);
+  const furFiles = ['flow-1024.ktx2', 'strand-256.ktx2', 'coat-1024.ktx2'];
+  if (ids.some(id => usesKtx(id) || furFiles.some(file => optionalAssetUrl(`${ROOT}/${id}/${file}`)))) {
+    try {
+      const { KTX2Loader } = await import('three/addons/loaders/KTX2Loader.js');
+      compressed = new KTX2Loader().setWorkerLimit(TIER_CONFIG[tier].desktop ? 2 : 1).detectSupport(renderer);
+    } catch {
+      // The image path also works on clients that cannot initialize the transcoder.
+    }
   }
   try {
     const results = await Promise.allSettled(ids.map(id => loadResident(id, tier, compressed)));
@@ -164,8 +173,6 @@ function applyCoatFinish(mesh: Mesh, material: MeshStandardMaterial, sheen: numb
   material.customProgramCacheKey = () => `resident-coat-${batched ? 'batched' : 'fur'}-${sheen}`;
 }
 
-const corneaColors = { biscuit: '#3B2A19', clementine: '#303B3D', duchess: '#283D48', pepper: '#343724', waffles: '#46321D' };
-
 export function applyResidentTextures(mesh: Mesh, material: MeshStandardMaterial, textures: ResidentTextures, id: string): void {
   const { body, eye, normal, rightEye } = textures;
   if (BODY.has(material.name)) {
@@ -179,7 +186,11 @@ export function applyResidentTextures(mesh: Mesh, material: MeshStandardMaterial
         material.normalScale.setScalar(id === 'pixel' ? .85 : .66);
       }
       if (id === 'pixel') applyPixelFinish(mesh, material);
-      if (usesCoatFinish(id)) applyCoatFinish(mesh, material, coats[id].sheen);
+      const coat = coats.get(id);
+      if (usesCoatFinish(id) && coat) applyCoatFinish(mesh, material, coat.sheen);
+      if (textures.phase && coat && textures.phase.userData.vertexCount === mesh.geometry.getAttribute('position')?.count) {
+        applyStrandFur(mesh, material, textures, coat);
+      }
     }
   } else if (material.name === 'cat_eye') {
     material.map = mesh.name === 'cat_eye_R' && rightEye ? rightEye : eye;

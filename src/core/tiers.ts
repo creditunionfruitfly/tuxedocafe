@@ -8,6 +8,8 @@ export const TIER_CONFIG = {
   low: { min: .65, max: .85, target: 30, shadows: false, aa: 1, desktop: false, optics: false },
 } as const;
 export type Tier = keyof typeof TIER_CONFIG;
+export type ResidentLod = 'lod0' | 'lod1' | 'lod2';
+export const residentLod = (tier: Tier): ResidentLod => tier === 'low' ? 'lod2' : TIER_CONFIG[tier].desktop ? 'lod0' : 'lod1';
 export function needsTierReload(desktopProfile: boolean, tier: Tier): boolean { return desktopProfile !== TIER_CONFIG[tier].desktop; }
 export function parseTier(value: string | null): Tier | null { return value && Object.hasOwn(TIER_CONFIG, value) ? value as Tier : null; }
 export function chooseTier(probe: Probe, milliseconds: number): Tier {

@@ -11,7 +11,7 @@ import { createRenderer } from '../render/renderer.ts';
 import { createCafe } from './cafe.ts';
 import { installOrientation } from '../input/orientation.ts';
 const ASSETS={cat:'art/cats/cat_placeholder_lod0.glb',hand:'art/hand.glb',cafe:'art/env_cafe.glb'} as const;
-const RESIDENTS={biscuit:'Biscuit',clementine:'Clementine',duchess:'Duchess',juniper:'Juniper',pepper:'Pepper',pixel:'Pixel',waffles:'Waffles'} as const;
+const RESIDENTS={mochi:'Mochi',biscuit:'Biscuit',clementine:'Clementine',duchess:'Duchess',juniper:'Juniper',pepper:'Pepper',pixel:'Pixel',waffles:'Waffles'} as const;
 function isResident(value:string|null):value is keyof typeof RESIDENTS{
  return value!==null&&Object.hasOwn(RESIDENTS,value);
 }
@@ -27,7 +27,7 @@ export async function mountLookdev(value:string):Promise<void>{
  const waffles=resident==='waffles';
  const clementine=resident==='clementine';
  const duchess=resident==='duchess';
- const studio=tabby||waffles||clementine||duchess||resident==='pixel';
+ const studio=resident!==null&&resident!=='juniper';
  const display=createRenderer(document.querySelector<HTMLCanvasElement>('#view')!);display.configure(tier);
  let scene:Scene,camera:PerspectiveCamera,bones=0,orbit:OrbitControls|undefined;
  if(asset==='cafe'){const cafe=createCafe(display.renderer);await cafe.load();scene=cafe.scene;camera=cafe.camera;}

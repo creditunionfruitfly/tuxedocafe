@@ -7,7 +7,7 @@ import builds from '../../data/cat-builds.json' with { type: 'json' };
 import catalog from '../../data/animation-catalog.json' with { type: 'json' };
 import { assetUrl } from '../core/assets.ts';
 import type { Rng } from '../core/rng.ts';
-import { TIER_CONFIG, type Tier } from '../core/tiers.ts';
+import { residentLod, type Tier } from '../core/tiers.ts';
 import { reachable, type Waypoint } from '../scenes/navigation.ts';
 import { separateCats } from './mover.ts';
 import { Brain, type World } from './brain.ts';
@@ -21,7 +21,7 @@ const CATALOG = new Map(catalog.clips.map(clip => [clip.name, clip]));
 const EYE_FORWARD = new Quaternion(0, 1, 0, 0); // The rig faces +Z; a Three camera looks down -Z.
 /** Bands that pick the base gait clip from real speed (m/s at adult scale). */
 const gaitFor = (speed: number): string => speed < .05 ? 'cat.loco.idle' : speed < 1.15 ? 'cat.loco.walk' : speed < 2.5 ? 'cat.loco.trot' : 'cat.loco.gallop';
-export const residentLod = (tier: Tier): string => tier === 'low' ? 'lod2' : TIER_CONFIG[tier].desktop ? 'lod0' : 'lod1';
+export { residentLod };
 export const residentScale = (id: string): number => {
   const model = cats.cats.find(cat => cat.id === id)!.model;
   return (builds.builds as Record<string, { scale: number }>)[model.build]!.scale * model.scale;

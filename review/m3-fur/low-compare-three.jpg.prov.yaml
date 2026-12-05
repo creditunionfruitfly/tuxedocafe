@@ -1,0 +1,6 @@
+source: tools/engine/fur-review/capture.mjs
+tool: "Tuxedo Cafe production renderer, Chromium WebGL 2, Pillow contact sheet"
+date: 2026-12-05
+license: original
+author_role: engine
+notes: "Matched baseline 9603852 and Phase 1 integrated v8; fixed cafe seed/rest pose. Full-resolution PNG sources retained in /tmp/fur-final-body and /tmp/fur-macro/{baseline,integrated}. Native macro crop is unresampled."
