@@ -1,0 +1,6 @@
+source: Local café captures from tools/engine/mesh-review/capture-flow.mjs
+tool: three.js café runtime, KTX-Software, Playwright Chromium, Pillow
+date: '2026-12-05'
+license: original
+author_role: engine
+notes: Registered flow vectors skinned and projected on the shaded surface at matched triangle centroids.
