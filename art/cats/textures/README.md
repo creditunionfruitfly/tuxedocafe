@@ -32,8 +32,12 @@ axes with fibers running in V. Sample the red channel for density.
 
 ## Juniper's coat and eyes
 
-The ten runtime maps under `juniper/` preserve the current-master and shared
-KTX2 files from `Juniper_Body_Review.zip` byte for byte. The body and estimated
+Juniper’s approved master UVs and coat are archived in the KTX2 files from
+`Juniper_Body_Review.zip` (commit `a762ff6`). Her fur refinement uses that
+archive’s 2048 body and coat mask and 1024 flow map. Both JPEG fallbacks and
+both ETC1S bodies use the same refined paint. After `npm run assets`, verify
+their registration with `python3 tools/art/check-juniper-registration.py`
+using NumPy, Pillow and the KTX-Software CLI. The body and estimated
 tangent-space normal use 2048² textures on desktop and 1024² on phones. The
 left iris is amber and the right iris is ice blue, both at 512². The low LOD
 selects the iris from the eye joint on the single batched globe mesh.

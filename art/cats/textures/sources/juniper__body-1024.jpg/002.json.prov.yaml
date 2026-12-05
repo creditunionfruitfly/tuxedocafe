@@ -1,6 +1,6 @@
-source: art/cats/textures/prepare.py
-tool: OpenAI built-in imagegen; deterministic UV and bitmap preparation
-date: '2026-10-17'
-license: original
-author_role: artist
-notes: Original generated juniper coat; native 1254x1254; registered anatomical atlas, white non-fur surfaces, three-pixel mip bleed; technical resampling to runtime sizes.
+source: "art/cats/textures/sources.json#juniper/body-1024.jpg"
+tool: "NumPy and Pillow procedural fiber painting"
+date: "2026-12-04"
+notes: "Juniper short rosetted Bengal. Base is the decoded current-master body-2048.ktx2 from #57; fur length comes from current-master coat-2048.ktx2. Seed 477615. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
+license: "original"
+author_role: "artist"
