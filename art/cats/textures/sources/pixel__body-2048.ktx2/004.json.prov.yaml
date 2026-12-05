@@ -1,0 +1,6 @@
+source: "art/cats/textures/sources.json#pixel/body-2048.ktx2"
+tool: "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2"
+date: "2026-12-05"
+notes: "Pixel solid black. Base is the current-master ETC1S body with UASTC coat lengths. Seed 355404. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
+license: "original"
+author_role: "artist"
