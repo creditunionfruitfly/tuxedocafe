@@ -1,6 +1,6 @@
-source: art/cats/textures/paint-biscuit.py
-tool: "Original rest-space coat painting"
-date: '2026-11-13'
-license: original
-author_role: artist
-notes: "Classic orange tabby on the current master UV0 with low-contrast flank bullseyes, shoulder butterfly, tail rings, cream wash and anatomical leather."
+source: "art/cats/textures/sources.json#biscuit/body-1024.jpg"
+tool: "NumPy and Pillow procedural fiber painting"
+date: "2026-12-04"
+notes: "Biscuit orange classic tabby. Seed 612119. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
+license: "original"
+author_role: "artist"

@@ -313,36 +313,47 @@
         "sources/biscuit__body-2048.jpg/004.json",
         "sources/biscuit__body-2048.jpg/005.json",
         "sources/biscuit__body-2048.jpg/006.json",
-        "sources/biscuit__body-2048.jpg/007.json"
+        "sources/biscuit__body-2048.jpg/007.json",
+        "sources/biscuit__body-2048.jpg/008.json",
+        "sources/biscuit__body-2048.jpg/009.json",
+        "sources/biscuit__body-2048.jpg/010.json",
+        "sources/biscuit__body-2048.jpg/011.json",
+        "sources/biscuit__body-2048.jpg/012.json",
+        "sources/biscuit__body-2048.jpg/013.json",
+        "sources/biscuit__body-2048.jpg/014.json",
+        "sources/biscuit__body-2048.jpg/015.json",
+        "sources/biscuit__body-2048.jpg/016.json"
       ],
-      "bytes": 327384,
-      "sha256": "931bd23369f8ad98cf52de1aa850b6bae75fb375391e7a99c284d42ec8641a63",
+      "bytes": 736063,
+      "sha256": "fec78744776e4a4070b8fb11aa2995f0c19ee29fd8707f5a0ae29af6b1104a57",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/jpeg",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Original rest-space coat painting",
-        "date": "2026-11-13",
-        "notes": "Classic orange tabby on the current master UV0 with low-contrast flank bullseyes, shoulder butterfly, tail rings, cream wash and anatomical leather."
+        "tool": "NumPy and Pillow procedural fiber painting",
+        "date": "2026-12-04",
+        "notes": "Biscuit orange classic tabby. Seed 612119. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "biscuit/body-1024.jpg": {
       "chunks": [
         "sources/biscuit__body-1024.jpg/000.json",
         "sources/biscuit__body-1024.jpg/001.json",
-        "sources/biscuit__body-1024.jpg/002.json"
+        "sources/biscuit__body-1024.jpg/002.json",
+        "sources/biscuit__body-1024.jpg/003.json",
+        "sources/biscuit__body-1024.jpg/004.json"
       ],
-      "bytes": 105232,
-      "sha256": "bf8c575b9403fd8b8afb08c7b1d18aaf36182bf72a5fa56dc186b342d43805ba",
+      "bytes": 199053,
+      "sha256": "e0e984f49b6d676dfa9ffb70e2a3aba8c76bf89c2143973657ef0c9ea5bad344",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/jpeg",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Original rest-space coat painting",
-        "date": "2026-11-13",
-        "notes": "Classic orange tabby on the current master UV0 with low-contrast flank bullseyes, shoulder butterfly, tail rings, cream wash and anatomical leather."
+        "tool": "NumPy and Pillow procedural fiber painting",
+        "date": "2026-12-04",
+        "notes": "Biscuit orange classic tabby. Seed 612119. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "biscuit/coat.png": {
@@ -1355,16 +1366,16 @@
         "sources/biscuit__body-1024.ktx2/001.json",
         "sources/biscuit__body-1024.ktx2/002.json"
       ],
-      "bytes": 110679,
-      "sha256": "ef9f498348890d100c7320608f0dd17b4aaa79e6bbd81940fddb2629213f6666",
+      "bytes": 126325,
+      "sha256": "e56c9727b50c85111bdabc5c6bd50b56c4eb868a84d279cab7bf92ecdc75d81c",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Original rest-space coat painting and Basis Universal 1.16.4",
-        "date": "2026-11-13",
-        "notes": "Classic orange tabby on the current master UV0 with low-contrast flank bullseyes, shoulder butterfly, tail rings, cream wash and anatomical leather."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-04",
+        "notes": "Biscuit orange classic tabby. Seed 612119. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "biscuit/body-2048.ktx2": {
@@ -1376,18 +1387,20 @@
         "sources/biscuit__body-2048.ktx2/004.json",
         "sources/biscuit__body-2048.ktx2/005.json",
         "sources/biscuit__body-2048.ktx2/006.json",
-        "sources/biscuit__body-2048.ktx2/007.json"
+        "sources/biscuit__body-2048.ktx2/007.json",
+        "sources/biscuit__body-2048.ktx2/008.json",
+        "sources/biscuit__body-2048.ktx2/009.json"
       ],
-      "bytes": 333854,
-      "sha256": "2c3851889296c2ad850f0891e22206ee814d50dbf0639985557d1538baf6623c",
+      "bytes": 409895,
+      "sha256": "167e5016cdfa8d027acde98e4183afe5e5f20a60e034e05475ac42b34bde03e8",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Original rest-space coat painting and Basis Universal 1.16.4",
-        "date": "2026-11-13",
-        "notes": "Classic orange tabby on the current master UV0 with low-contrast flank bullseyes, shoulder butterfly, tail rings, cream wash and anatomical leather."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-04",
+        "notes": "Biscuit orange classic tabby. Seed 612119. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "biscuit/coat-1024.ktx2": {
@@ -1557,16 +1570,16 @@
         "sources/biscuit__strand-256.ktx2/000.json",
         "sources/biscuit__strand-256.ktx2/001.json"
       ],
-      "bytes": 67307,
-      "sha256": "c50af23b939331094028f1aeb52aef84ab825aafe83f174f56d85e9f4c74993b",
+      "bytes": 75630,
+      "sha256": "c4345d23ccccb9238e23af16be69a2d56fbf6c2312fdfc81c1a36cf65c062457",
       "width": 256,
       "height": 256,
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Original rest-space coat painting and Basis Universal 1.16.4",
-        "date": "2026-11-13",
-        "notes": "Tileable strand-density reference with fibers along V."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-04",
+        "notes": "Original periodic +V tapered fibers with linear red opacity and wrapped mip filtering."
       }
     },
     "pepper/body-2048.ktx2": {
