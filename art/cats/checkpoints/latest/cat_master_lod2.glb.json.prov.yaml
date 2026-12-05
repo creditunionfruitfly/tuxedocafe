@@ -1,6 +1,7 @@
-source: authored cat pipelines; mesh source checkpoint 70b2dfc and animation checkpoint 1fd119d
-tool: deterministic asset export and lossless base64 archiving
-date: '2026-10-17'
+source: art/cats/master/generate.ts
+tool: original procedural TypeScript; glTF Transform; meshoptimizer
+date: '2026-12-05'
 license: original
 author_role: artist
-notes: Draft exported asset checkpoint saved before review; exact bytes of public/assets/art/cats/cat_master_lod2.glb; SHA256 91d754a118c8884d42d41bf3fafc92217ce55766b17ceb1b7a3df326e73af379
+notes: Original deterministic feline anatomy and surface authoring; no third-party geometry or image assets.
+archive_sha256: 41fb013eed74a27517878d40d0909f5b62b4b23773b50bb5863a850e682800e5

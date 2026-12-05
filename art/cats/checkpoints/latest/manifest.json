@@ -1,40 +1,40 @@
 {
   "version": 1,
-  "status": "DRAFT checkpoint saved before review; neutral mouth and motion quality sign-off pending, textures still on generation atlas",
+  "status": "Local shared cat mesh refinement. Archived screenshots document the earlier 70b2dfc mesh.",
   "sourceRevisions": {
-    "mesh": "70b2dfc",
+    "mesh": "art/cats/master/generate.ts and registered-rest.json.gz; original authored source 5f5090220aa3e94df18b96f11cfa0d311a0d9959; refined 2026-12-05",
     "animation": "1fd119d"
   },
   "assets": [
     {
       "source": "cat_master_lod0.glb.json",
       "target": "public/assets/art/cats/cat_master_lod0.glb",
-      "bytes": 1447164,
-      "sha256": "5c8ff9d6e5b1638fed4d465dfa094ab4ef5a7b6a2f7c16c88574a69f6a50c639"
+      "bytes": 1450336,
+      "sha256": "c98008e3987cf5502221adce2d3980d23c63dbee55cb6784bf248e5af5235ca9"
     },
     {
       "source": "cat_master_lod1.glb.json",
       "target": "public/assets/art/cats/cat_master_lod1.glb",
-      "bytes": 745684,
-      "sha256": "2fc95aa15cd714127c7fadfe58035b47697d7e7023b6f966e90c386cd4215b68"
+      "bytes": 747116,
+      "sha256": "c08733f48a9d873c87d7a1cd5d2dc9eccb371fd9786a8d6c76ce4ae061981b9b"
     },
     {
       "source": "cat_master_lod2.glb.json",
       "target": "public/assets/art/cats/cat_master_lod2.glb",
-      "bytes": 422588,
-      "sha256": "91d754a118c8884d42d41bf3fafc92217ce55766b17ceb1b7a3df326e73af379"
+      "bytes": 423332,
+      "sha256": "41fb013eed74a27517878d40d0909f5b62b4b23773b50bb5863a850e682800e5"
     },
     {
       "source": "cat_master_source.glb.json",
       "target": "public/assets/art/cats/cat_master_source.glb",
-      "bytes": 2164544,
-      "sha256": "012feb8fdffe8a446d4f6d97a2565d5df5790cfdae489486515d020e88d515a4"
+      "bytes": 2164096,
+      "sha256": "f2cc63a4da1df6a476aba291d0e06a0d92a6ef4efcc5e34802e99cef426f5189"
     },
     {
       "source": "cat_master_qa.json.json",
       "target": "public/assets/art/cats/cat_master_qa.json",
-      "bytes": 13063,
-      "sha256": "2aa19de2bf5ec10880f7e72c85592428b47f0dd77ad6ddd636ceea2cf23c00ac"
+      "bytes": 13117,
+      "sha256": "fee77de2e689361b64f0c255c96bee5c3e34fb908d0ea8ee196a8c99da569daf"
     },
     {
       "source": "cat_anims.glb.json",
@@ -51,8 +51,8 @@
     {
       "source": "atlas.json.json",
       "target": "art/cats/master/notes/atlas.json",
-      "bytes": 1804872,
-      "sha256": "8a3776396efb036ea9efa74e57790e1af66cc278e40637f392ea38d9793afe07"
+      "bytes": 1804709,
+      "sha256": "da73439e43a73a8d46d9a523c7cc8a9dd8fe864250e37db6116cd893ad94afe6"
     },
     {
       "source": "uv_template.png.json",
@@ -69,14 +69,14 @@
     {
       "source": "uv_position.png.json",
       "target": "art/cats/master/notes/uv_position.png",
-      "bytes": 964961,
-      "sha256": "f026ee3bd97b7102a7951d5f36e86ec4086724556c24fd5367f2b487a8212b7b"
+      "bytes": 958759,
+      "sha256": "0d1d5072ea72a2464102feea3c133e193d87ccafdf7dc1e2fa22bc19f1049580"
     },
     {
       "source": "uv_normal.png.json",
       "target": "art/cats/master/notes/uv_normal.png",
-      "bytes": 3441368,
-      "sha256": "7116647109c6af43eb7540cb8e937b16bc7f3e74af58d0dde8b0def08b5af68e"
+      "bytes": 3294289,
+      "sha256": "9b315282eaa71eed72b7f8868b8d14b7da8de82e6d2b89a86fc62794ec1b1227"
     },
     {
       "source": "desktop-neutral-rest-clay.png.json",

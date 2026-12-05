@@ -1,0 +1,6 @@
+source: Matched local café captures from tools/engine/mesh-review/capture.mjs
+tool: three.js café runtime, Playwright Chromium, Pillow
+date: '2026-12-05'
+license: original
+author_role: engine
+notes: Before and after at identical camera and clip samples; review only.

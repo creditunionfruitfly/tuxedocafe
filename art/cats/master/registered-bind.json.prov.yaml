@@ -1,0 +1,6 @@
+source: art/rig/skeleton.json at 5f5090220aa3e94df18b96f11cfa0d311a0d9959
+tool: original shared cat skeletal authoring
+date: '2026-12-05'
+license: original
+author_role: artist
+notes: Original metre-space bone translations and joint hierarchy used to export the approved runtime mesh.

@@ -1,6 +1,7 @@
-source: authored cat pipelines; mesh source checkpoint 70b2dfc and animation checkpoint 1fd119d
-tool: deterministic asset export and lossless base64 archiving
-date: '2026-10-17'
+source: art/cats/master/guides.ts
+tool: original procedural TypeScript; glTF Transform; meshoptimizer
+date: '2026-12-05'
 license: original
 author_role: artist
-notes: Draft exported asset checkpoint saved before review; exact bytes of art/cats/master/notes/uv_position.png; SHA256 f026ee3bd97b7102a7951d5f36e86ec4086724556c24fd5367f2b487a8212b7b
+notes: Exact diagnostic raster from the exported atlas; not generated concept imagery.
+archive_sha256: 0d1d5072ea72a2464102feea3c133e193d87ccafdf7dc1e2fa22bc19f1049580
