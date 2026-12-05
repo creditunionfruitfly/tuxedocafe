@@ -1,0 +1,6 @@
+source: "art/cats/textures/sources.json#waffles/body-2048.ktx2"
+tool: "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2"
+date: "2026-12-04"
+notes: "Waffles tuxedo coat. Seed 140612. Painted original fine fibers over the finished albedo using master UV0 fur triangles, projected rest-space flow and coat-mask lengths. Darker roots and restrained warm tips."
+license: "original"
+author_role: "artist"
