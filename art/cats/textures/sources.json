@@ -668,35 +668,52 @@
         "sources/duchess__body-2048.jpg/003.json",
         "sources/duchess__body-2048.jpg/004.json",
         "sources/duchess__body-2048.jpg/005.json",
-        "sources/duchess__body-2048.jpg/006.json"
+        "sources/duchess__body-2048.jpg/006.json",
+        "sources/duchess__body-2048.jpg/007.json",
+        "sources/duchess__body-2048.jpg/008.json",
+        "sources/duchess__body-2048.jpg/009.json",
+        "sources/duchess__body-2048.jpg/010.json",
+        "sources/duchess__body-2048.jpg/011.json",
+        "sources/duchess__body-2048.jpg/012.json",
+        "sources/duchess__body-2048.jpg/013.json",
+        "sources/duchess__body-2048.jpg/014.json",
+        "sources/duchess__body-2048.jpg/015.json",
+        "sources/duchess__body-2048.jpg/016.json",
+        "sources/duchess__body-2048.jpg/017.json",
+        "sources/duchess__body-2048.jpg/018.json",
+        "sources/duchess__body-2048.jpg/019.json"
       ],
-      "bytes": 277217,
-      "sha256": "629b7946307160b386e0ce720bd48a5e8dd5f9d85c709c1d0034f9d92daf434a",
+      "bytes": 896119,
+      "sha256": "806ab49672c0d570933321e7eaa1d7bcbe80a462657f7b83d2385af56f80df5c",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/jpeg",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Deterministic NumPy and Pillow rest-space painting",
-        "date": "2026-11-15",
-        "notes": "Cream rest-space pigment with pale ruff, pink leather and tail-only ghost rings."
+        "tool": "NumPy and Pillow procedural fiber painting",
+        "date": "2026-12-05",
+        "notes": "Duchess cream longhair. Base is the current-master ETC1S body with UASTC coat lengths. Seed 283530. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "duchess/body-1024.jpg": {
       "chunks": [
         "sources/duchess__body-1024.jpg/000.json",
-        "sources/duchess__body-1024.jpg/001.json"
+        "sources/duchess__body-1024.jpg/001.json",
+        "sources/duchess__body-1024.jpg/002.json",
+        "sources/duchess__body-1024.jpg/003.json",
+        "sources/duchess__body-1024.jpg/004.json",
+        "sources/duchess__body-1024.jpg/005.json"
       ],
-      "bytes": 84572,
-      "sha256": "bb0db172a80a13928082701bb2ad2878ce4566fcbb9415fdfcf7db7c3b37c555",
+      "bytes": 242864,
+      "sha256": "496e2ebac1e752ddb3f2b84740c0f71afac19726ba69ddc0a7bebc9ae8c6692f",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/jpeg",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Deterministic NumPy and Pillow rest-space painting",
-        "date": "2026-11-15",
-        "notes": "Cream rest-space pigment with pale ruff, pink leather and tail-only ghost rings."
+        "tool": "NumPy and Pillow procedural fiber painting",
+        "date": "2026-12-05",
+        "notes": "Duchess cream longhair. Base is the current-master ETC1S body with UASTC coat lengths. Seed 283530. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "duchess/coat.png": {
@@ -2220,18 +2237,20 @@
         "sources/duchess__body-2048.ktx2/004.json",
         "sources/duchess__body-2048.ktx2/005.json",
         "sources/duchess__body-2048.ktx2/006.json",
-        "sources/duchess__body-2048.ktx2/007.json"
+        "sources/duchess__body-2048.ktx2/007.json",
+        "sources/duchess__body-2048.ktx2/008.json",
+        "sources/duchess__body-2048.ktx2/009.json"
       ],
-      "bytes": 316509,
-      "sha256": "316f56bc66aae25db91ee0659d9e29dac1bcbbcbfc2d0bfdf0164f48fbf61a0a",
+      "bytes": 439296,
+      "sha256": "e6e8c8a14de833a50d5199c89a0484e9d0a617cfcd03deafe26dfa31a6a1d1bf",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Deterministic NumPy and Pillow rest-space painting and Basis Universal",
-        "date": "2026-11-15",
-        "notes": "Cream rest-space pigment with pale ruff, pink leather and tail-only ghost rings. srgb ETC1S with full mip chain."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-05",
+        "notes": "Duchess cream longhair. Base is the current-master ETC1S body with UASTC coat lengths. Seed 283530. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "duchess/body-1024.ktx2": {
@@ -2240,16 +2259,16 @@
         "sources/duchess__body-1024.ktx2/001.json",
         "sources/duchess__body-1024.ktx2/002.json"
       ],
-      "bytes": 99960,
-      "sha256": "a8e771f6066b7303f0bd8d17c226faa45fb83a91da477e592cd2b70ee6683c96",
+      "bytes": 131205,
+      "sha256": "76b5fea60cf5e1d34a0f48c9ffa9cd1cd34891d1f85fe8bb67d0f81c99d6add5",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Deterministic NumPy and Pillow rest-space painting and Basis Universal",
-        "date": "2026-11-15",
-        "notes": "Cream rest-space pigment with pale ruff, pink leather and tail-only ghost rings. srgb ETC1S with full mip chain."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-05",
+        "notes": "Duchess cream longhair. Base is the current-master ETC1S body with UASTC coat lengths. Seed 283530. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "duchess/eye-512.ktx2": {
@@ -2432,16 +2451,16 @@
         "sources/duchess__strand-256.ktx2/000.json",
         "sources/duchess__strand-256.ktx2/001.json"
       ],
-      "bytes": 68099,
-      "sha256": "2dbac69312f2228d1b7cbe1cdc6a83e8d50bf40a6c40756f633ea277ebe90c34",
+      "bytes": 77651,
+      "sha256": "31fd36a5b54704f7a5df09989b3fb265a67b2630268fa998e23bcec822e1269a",
       "width": 256,
       "height": 256,
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Deterministic NumPy and Pillow rest-space painting and Basis Universal",
-        "date": "2026-11-15",
-        "notes": "Tileable linear strand density with the fibers running in V. linear UASTC with full mip chain."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-05",
+        "notes": "Original periodic +V tapered fibers with linear red opacity and wrapped mip filtering."
       }
     },
     "pepper/strand-256.ktx2": {
