@@ -516,11 +516,10 @@
         "sources/juniper__body-2048.jpg/022.json",
         "sources/juniper__body-2048.jpg/023.json",
         "sources/juniper__body-2048.jpg/024.json",
-        "sources/juniper__body-2048.jpg/025.json",
-        "sources/juniper__body-2048.jpg/026.json"
+        "sources/juniper__body-2048.jpg/025.json"
       ],
-      "bytes": 1187733,
-      "sha256": "fa6c3f73070aa45e2fce2ebff27df438746e9666637cc09259a10a5478191cca",
+      "bytes": 1125144,
+      "sha256": "d8d9faa9c18d84b1c11cbf772d2025f5764f5a84b39afa221cbcc477155bb23c",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/jpeg",
@@ -528,7 +527,7 @@
       "provenance": {
         "tool": "NumPy and Pillow procedural fiber painting",
         "date": "2026-12-04",
-        "notes": "Juniper short rosetted Bengal. Seed 477615. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
+        "notes": "Juniper short rosetted Bengal. Base is the decoded current-master body-2048.ktx2 from #57; fur length comes from current-master coat-2048.ktx2. Seed 477615. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "juniper/body-1024.jpg": {
@@ -540,11 +539,10 @@
         "sources/juniper__body-1024.jpg/004.json",
         "sources/juniper__body-1024.jpg/005.json",
         "sources/juniper__body-1024.jpg/006.json",
-        "sources/juniper__body-1024.jpg/007.json",
-        "sources/juniper__body-1024.jpg/008.json"
+        "sources/juniper__body-1024.jpg/007.json"
       ],
-      "bytes": 401483,
-      "sha256": "ead877432accc8d41da18204431f680918a6ce4cb283504c916440c3184ad535",
+      "bytes": 336029,
+      "sha256": "8c4f434bbf8d90735fc632fe4b0b5cb92834a1819eeda5f8da50c72c9cb3727c",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/jpeg",
@@ -552,7 +550,7 @@
       "provenance": {
         "tool": "NumPy and Pillow procedural fiber painting",
         "date": "2026-12-04",
-        "notes": "Juniper short rosetted Bengal. Seed 477615. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
+        "notes": "Juniper short rosetted Bengal. Base is the decoded current-master body-2048.ktx2 from #57; fur length comes from current-master coat-2048.ktx2. Seed 477615. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "juniper/coat.png": {
@@ -912,8 +910,8 @@
         "sources/juniper__body-2048.ktx2/010.json",
         "sources/juniper__body-2048.ktx2/011.json"
       ],
-      "bytes": 539123,
-      "sha256": "00e3181088cd0123b76fc0ed457a0a716ac8224d2a6f22fc0ed8c25f796ac0fd",
+      "bytes": 521892,
+      "sha256": "6f3297610343b0f8415cb7afd4679a77e5413bcd7b730324c37c1063007782c1",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/ktx2",
@@ -921,7 +919,7 @@
       "provenance": {
         "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
         "date": "2026-12-04",
-        "notes": "Juniper short rosetted Bengal. Seed 477615. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
+        "notes": "Juniper short rosetted Bengal. Base is the decoded current-master body-2048.ktx2 from #57; fur length comes from current-master coat-2048.ktx2. Seed 477615. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "juniper/body-1024.ktx2": {
@@ -931,8 +929,8 @@
         "sources/juniper__body-1024.ktx2/002.json",
         "sources/juniper__body-1024.ktx2/003.json"
       ],
-      "bytes": 163890,
-      "sha256": "2d43bbd81e20a301183585ae564474bfb2db792f29d990bba8ef14a4d219e540",
+      "bytes": 161433,
+      "sha256": "3d1296de8c1ead11f81bf9d470983b8833415fcdc5273c23020d61974ffb67ef",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
@@ -940,7 +938,7 @@
       "provenance": {
         "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
         "date": "2026-12-04",
-        "notes": "Juniper short rosetted Bengal. Seed 477615. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
+        "notes": "Juniper short rosetted Bengal. Base is the decoded current-master body-2048.ktx2 from #57; fur length comes from current-master coat-2048.ktx2. Seed 477615. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "juniper/coat-2048.ktx2": {
