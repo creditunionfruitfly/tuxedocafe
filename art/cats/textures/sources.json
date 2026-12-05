@@ -511,14 +511,25 @@
         "sources/juniper__body-2048.jpg/017.json",
         "sources/juniper__body-2048.jpg/018.json",
         "sources/juniper__body-2048.jpg/019.json",
-        "sources/juniper__body-2048.jpg/020.json"
+        "sources/juniper__body-2048.jpg/020.json",
+        "sources/juniper__body-2048.jpg/021.json",
+        "sources/juniper__body-2048.jpg/022.json",
+        "sources/juniper__body-2048.jpg/023.json",
+        "sources/juniper__body-2048.jpg/024.json",
+        "sources/juniper__body-2048.jpg/025.json",
+        "sources/juniper__body-2048.jpg/026.json"
       ],
-      "bytes": 909075,
-      "sha256": "9bf1103caf03ddee4e6cbf557495fe8eb4b9d8a156ab35e328818b3ab7379815",
+      "bytes": 1187733,
+      "sha256": "fa6c3f73070aa45e2fce2ebff27df438746e9666637cc09259a10a5478191cca",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/jpeg",
-      "colorSpace": "srgb"
+      "colorSpace": "srgb",
+      "provenance": {
+        "tool": "NumPy and Pillow procedural fiber painting",
+        "date": "2026-12-04",
+        "notes": "Juniper short rosetted Bengal. Seed 477615. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
+      }
     },
     "juniper/body-1024.jpg": {
       "chunks": [
@@ -528,14 +539,21 @@
         "sources/juniper__body-1024.jpg/003.json",
         "sources/juniper__body-1024.jpg/004.json",
         "sources/juniper__body-1024.jpg/005.json",
-        "sources/juniper__body-1024.jpg/006.json"
+        "sources/juniper__body-1024.jpg/006.json",
+        "sources/juniper__body-1024.jpg/007.json",
+        "sources/juniper__body-1024.jpg/008.json"
       ],
-      "bytes": 311109,
-      "sha256": "b91d50a1aeda2f60748ac714bf90fdc50cadf6d3d4b1a395c1ae7b63d212c4c6",
+      "bytes": 401483,
+      "sha256": "ead877432accc8d41da18204431f680918a6ce4cb283504c916440c3184ad535",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/jpeg",
-      "colorSpace": "srgb"
+      "colorSpace": "srgb",
+      "provenance": {
+        "tool": "NumPy and Pillow procedural fiber painting",
+        "date": "2026-12-04",
+        "notes": "Juniper short rosetted Bengal. Seed 477615. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
+      }
     },
     "juniper/coat.png": {
       "chunks": [
@@ -894,16 +912,16 @@
         "sources/juniper__body-2048.ktx2/010.json",
         "sources/juniper__body-2048.ktx2/011.json"
       ],
-      "bytes": 535925,
-      "sha256": "f8dec12706f6fd0941d1f62b3b1d6e625e3f74c02359b57ea49899c586fe00c7",
+      "bytes": 539123,
+      "sha256": "00e3181088cd0123b76fc0ed457a0a716ac8224d2a6f22fc0ed8c25f796ac0fd",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Khronos KTX-Software 4.4.2",
-        "date": "2026-11-12",
-        "notes": "sRGB ETC1S. Full chain of 12 mips. De-lit short tawny pelt with broken rosettes and directional guard-hair pigment. UV0 origin top left."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-04",
+        "notes": "Juniper short rosetted Bengal. Seed 477615. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "juniper/body-1024.ktx2": {
@@ -913,16 +931,16 @@
         "sources/juniper__body-1024.ktx2/002.json",
         "sources/juniper__body-1024.ktx2/003.json"
       ],
-      "bytes": 178514,
-      "sha256": "05004c31444fcd70869f047de14d271aeb6a5fa176e6fbc2a9d5afc0da250bfe",
+      "bytes": 163890,
+      "sha256": "2d43bbd81e20a301183585ae564474bfb2db792f29d990bba8ef14a4d219e540",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Khronos KTX-Software 4.4.2",
-        "date": "2026-11-12",
-        "notes": "sRGB ETC1S. Full chain of 11 mips. De-lit short tawny pelt with broken rosettes and directional guard-hair pigment. UV0 origin top left."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-04",
+        "notes": "Juniper short rosetted Bengal. Seed 477615. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "juniper/coat-2048.ktx2": {
@@ -1149,16 +1167,16 @@
         "sources/juniper__strand-256.ktx2/000.json",
         "sources/juniper__strand-256.ktx2/001.json"
       ],
-      "bytes": 79236,
-      "sha256": "681eb6efab7696c8d0182976e0445b6fe8e413815378a6e8fae3fe2a45a17fdd",
+      "bytes": 72370,
+      "sha256": "f7200d2912e6675d7088ff5d80515e15dbb3ff99e80616eb77e5c0e091e0ada9",
       "width": 256,
       "height": 256,
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Khronos KTX-Software 4.4.2",
-        "date": "2026-11-12",
-        "notes": "linear UASTC + Zstandard. Full chain of 9 mips. Linear tileable strand density with fibers aligned to V. Sample R."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-04",
+        "notes": "Original periodic +V tapered fibers with linear red opacity and wrapped mip filtering."
       }
     },
     "pixel/body-1024.ktx2": {
