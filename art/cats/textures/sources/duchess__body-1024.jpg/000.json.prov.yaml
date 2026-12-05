@@ -1,6 +1,6 @@
-source: art/cats/textures/paint-duchess.py
-tool: "Deterministic NumPy and Pillow rest-space painting"
-date: "2026-11-15"
-license: original
-author_role: artist
-notes: "Cream rest-space pigment with pale ruff, pink leather and tail-only ghost rings."
+source: "art/cats/textures/sources.json#duchess/body-1024.jpg"
+tool: "NumPy and Pillow procedural fiber painting"
+date: "2026-12-05"
+notes: "Duchess cream longhair. Base is the current-master ETC1S body with UASTC coat lengths. Seed 283530. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
+license: "original"
+author_role: "artist"

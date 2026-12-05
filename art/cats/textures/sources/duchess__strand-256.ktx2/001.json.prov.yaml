@@ -1,6 +1,6 @@
-source: art/cats/textures/paint-duchess.py
-tool: "Deterministic NumPy and Pillow rest-space painting and Basis Universal"
-date: "2026-11-15"
-license: original
-author_role: artist
-notes: "Tileable linear strand density with the fibers running in V. linear UASTC with full mip chain."
+source: "art/cats/textures/sources.json#duchess/strand-256.ktx2"
+tool: "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2"
+date: "2026-12-05"
+notes: "Original periodic +V tapered fibers with linear red opacity and wrapped mip filtering."
+license: "original"
+author_role: "artist"
