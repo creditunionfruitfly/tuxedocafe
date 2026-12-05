@@ -6,6 +6,7 @@ import { ASSET_TRIANGLE_CAPS } from './triangle-budgets.ts';
 import { makeCafe } from '../../art/env/cafe/generate.ts';
 import { makeHand } from '../../art/hand/generate.ts';
 import { makeCatTextures } from '../../art/cats/textures/generate.ts';
+import { buildResidentFurPhase } from './build-fur-phase.ts';
 
 await makePlaceholderCat();
 await makeCafe();
@@ -24,3 +25,4 @@ if (existsSync(sidewalk)) {
 }
 
 await makeCatTextures();
+await buildResidentFurPhase();

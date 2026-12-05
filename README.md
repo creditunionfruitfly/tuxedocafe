@@ -87,7 +87,7 @@ Each cat also carries hidden values for sociability, playfulness, boldness, touc
 | Render scale | 100% | Dynamic, 85–100% | Dynamic, 70–90% | Dynamic, 70–90% | Dynamic, 65–85% |
 | AA request | 8× | 8× | 2× | 2× | 1 sample |
 | Depth of field and chromatic aberration | On | On | On | Off | Off |
-| Fur shells on near cats | 24 | 16 | 8 | 8 | 4 |
+| Fur shells on near cats, M3 | 0 | 0 | 0 | 0 | 0 |
 | Near-cat mesh ceiling | 60k triangles | 60k | 24k | 24k | 24k |
 | Resident mesh selected | LOD0 | LOD0 | LOD1 | LOD1 | LOD2 |
 | Shadows | Shadow-mapped key light plus contact decals | Same | Contact decals | Contact decals | Contact decals |
@@ -112,7 +112,7 @@ Each decision was selected from the research knowledge sheet (Nintendogs techniq
 | D4 | Loop | Simulation at a fixed 30 Hz with interpolation; rendering at the display rate | Reproducible cat AI and economy; smooth motion |
 | D5 | Cat rig | One shared skeleton of about 60–70 bones; three mesh LODs (caps of 60k, 24k and 8k triangles), dense at the face, ears, eyes and paws | Nintendogs' budgeting rule: detail where the eye goes |
 | D6 | Animation | `AnimationMixer` with additive layers, analytic two-bone leg IK, `CCDIKSolver` for spine and neck, spring-chain tails | Paws plant on any surface; heads track the hand; tails react |
-| D7 | Fur | Instanced shell fur (24, 16, 8 or 4 shells) plus alpha-card tufts; alpha test with `alphaToCoverage` under MSAA | Soft, volumetric fur, Nintendogs' fluff at modern fidelity |
+| D7 | Fur | Flow-directed strand shading on the shared pelt, with silhouette cards on Duchess | All eight residents have close-range strand detail within the existing draw count. [M3 shell decision](docs/decisions/0005-resident-fur.md) |
 | D8 | Shading | Soft wrap-diffuse ramp, rim light, inverted-hull outlines that double as the hover highlight | Nintendogs' soft toon read without the low-poly look |
 | D9 | Lighting | Baked lightmaps in the café; one key light plus spherical-harmonic probes for cats, hand and props; contact-shadow decals | Gentle, cheap, stable on phones |
 | D10 | Outdoor scene | CC0 HDRI as background and PMREM environment; low-poly sidewalk; painted parallax backdrop | Skybox and envmap with a small download |
@@ -258,9 +258,9 @@ Perks are bought per use from the counter. If a perk needs a willing cat and non
 
 ## Rendering spec
 
-- **Fur shells:** N instanced copies of the skinned mesh pushed out along normals by `length × i / N`, in one draw that includes three.js skinning chunks and reads the shell index from `gl_InstanceID`. A tiling strand-noise texture, an alpha threshold that rises with i, darker roots, lighter tips, a flow map for combing, and gravity and velocity shear in the vertex shader. Draw shells inside-out with depth writes on so early depth tests reject hidden fragments.
-- **Fur cards:** alpha-card tufts at the ears, cheek ruff, chest and tail tip.
-- **Coats:** one RGBA mask per cat (R white spotting, G tabby markings such as stripes or Juniper's rosettes, B orange/black split for calicos and torties, A fur length) plus palette uniforms. Paint stripes along the body's flow; avoid straight high-contrast lines. Juniper's Bengal coat adds a glitter sparkle to the sheen; Pixel's close-lying Bombay coat uses short shells and a subtle sheen.
+- **Resident fur** uses a linear flow map and a repeating strand tile on the existing skinned surface. The coat mask sets the local length. Close views resolve dark roots, warm tips and a sheen aligned with hair growth. Pixel retains his black-coat rim treatment.
+- **Long hair** uses Duchess’s existing silhouette cards over the shaded pelt. A future shell pass starts at her ruff and tail once the full eight-resident café has room within its frame budgets. [M3 measurements and visual comparison](docs/decisions/0005-resident-fur.md)
+- **Coats** share the body UVs and preserve each resident’s RGBA mask. R stores white spotting, G tabby or rosette markings, B the orange/black split, and A the regional fur length in millimetres divided by 35.
 - **Eyes:** a separate mesh with a cornea dome, iris parallax and a sharp highlight; pupil size driven by light level and emotion; eye shine outdoors at dusk.
 - **Shading:** soft wrap-diffuse ramp and rim light via `onBeforeCompile` on `MeshStandardMaterial`; ear thickness maps so backlit ears glow; a Kajiya–Kay-style sheen along the fur flow on desktop.
 - **Outlines:** inverted hull with a constant pixel width, tinted from the fur color; hover swaps it to the UI accent color.
@@ -377,11 +377,13 @@ That is 31 prompts and 63 files, about 2.5 minutes of audio in all.
 | Budget | Desktop | Phone |
 | --- | --- | --- |
 | Frame time | 16.7 ms (60 fps) | 16.7 ms; 33.3 ms on low phones |
-| Draw calls | ≤ 150 | ≤ 80 |
+| Draw calls | ≤ 300 | ≤ 80 |
 | Tab memory | ≤ 1 GB | ≤ 500 MB |
 | First playable download | ≤ 20 MB | ≤ 20 MB |
 | Sidewalk pack | ≤ 15 MB | ≤ 15 MB |
 | SoundFont bank | ≤ 12 MB | ≤ 12 MB |
+
+The M3 shell budget also caps the full eight-resident Desktop frame at 300,000 submitted triangles, including shadow passes. [Full-cast measurements](docs/decisions/0005-resident-fur.md)
 
 ## Repository layout
 

@@ -20,6 +20,7 @@ One line per Codex session (AGENTS.md, Token budget). Shares come from `/status`
 | 2026-11-13 | M2-6 Pepper body UV review | artist and engine | Codex | A | Not reported | Painted Pepper’s shared-atlas albedo and coat mask and verified all three tiers in the offline viewer. |
 
 | 2026-11-13 | M2-6 Waffles tuxedo UV review | artist and engine | Codex | A | Not reported | Baked the coat, face and fur maps and wired the chunky build into the resident viewer. |
+| 2026-12-05 | M3 shader-based resident fur | engine and artist | Codex | A | Not reported | Wired the eight fur finishes, baked Pepper’s flow map and measured the full-cast shell budget. |
 
 ## Running totals
 

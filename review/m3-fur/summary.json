@@ -1,0 +1,363 @@
+{
+  "baseline": "9603852f6ab732be19b4a9a443b80c0103940411",
+  "candidate": "strand-fur-v8 integrated phase",
+  "seed": "cafe",
+  "hand": false,
+  "viewport": [
+    960,
+    720
+  ],
+  "pixelRatio": 1,
+  "pose": "rest: no simulation ticks",
+  "camera": {
+    "standard": {
+      "position": [
+        0,
+        1.6,
+        2.2
+      ],
+      "fov": 61
+    },
+    "wide": {
+      "position": [
+        0,
+        4.8,
+        6.5
+      ],
+      "fov": 70
+    }
+  },
+  "render": "production createRenderer; native shadows and composite included; no adaptation",
+  "rows": [
+    {
+      "tier": "desktop",
+      "view": "standard",
+      "castMode": "room",
+      "calls": 130,
+      "triangles": 287601,
+      "deltaCalls": 0,
+      "deltaTriangles": 0,
+      "baselineGL": 0,
+      "phase1GL": 0,
+      "errors": []
+    },
+    {
+      "tier": "desktop",
+      "view": "standard",
+      "castMode": "residents",
+      "calls": 339,
+      "triangles": 747673,
+      "deltaCalls": 0,
+      "deltaTriangles": 0,
+      "baselineGL": 0,
+      "phase1GL": 0,
+      "errors": []
+    },
+    {
+      "tier": "desktop",
+      "view": "wide",
+      "castMode": "room",
+      "calls": 133,
+      "triangles": 287753,
+      "deltaCalls": 0,
+      "deltaTriangles": 0,
+      "baselineGL": 0,
+      "phase1GL": 0,
+      "errors": []
+    },
+    {
+      "tier": "desktop",
+      "view": "wide",
+      "castMode": "residents",
+      "calls": 342,
+      "triangles": 747825,
+      "deltaCalls": 0,
+      "deltaTriangles": 0,
+      "baselineGL": 0,
+      "phase1GL": 0,
+      "errors": []
+    },
+    {
+      "tier": "high",
+      "view": "standard",
+      "castMode": "room",
+      "calls": 130,
+      "triangles": 287601,
+      "deltaCalls": 0,
+      "deltaTriangles": 0,
+      "baselineGL": 0,
+      "phase1GL": 0,
+      "errors": []
+    },
+    {
+      "tier": "high",
+      "view": "standard",
+      "castMode": "residents",
+      "calls": 339,
+      "triangles": 747673,
+      "deltaCalls": 0,
+      "deltaTriangles": 0,
+      "baselineGL": 0,
+      "phase1GL": 0,
+      "errors": []
+    },
+    {
+      "tier": "high",
+      "view": "wide",
+      "castMode": "room",
+      "calls": 133,
+      "triangles": 287753,
+      "deltaCalls": 0,
+      "deltaTriangles": 0,
+      "baselineGL": 0,
+      "phase1GL": 0,
+      "errors": []
+    },
+    {
+      "tier": "high",
+      "view": "wide",
+      "castMode": "residents",
+      "calls": 342,
+      "triangles": 747825,
+      "deltaCalls": 0,
+      "deltaTriangles": 0,
+      "baselineGL": 0,
+      "phase1GL": 0,
+      "errors": []
+    },
+    {
+      "tier": "phone",
+      "view": "standard",
+      "castMode": "room",
+      "calls": 64,
+      "triangles": 143725,
+      "deltaCalls": 0,
+      "deltaTriangles": 0,
+      "baselineGL": 0,
+      "phase1GL": 0,
+      "errors": []
+    },
+    {
+      "tier": "phone",
+      "view": "standard",
+      "castMode": "residents",
+      "calls": 137,
+      "triangles": 237465,
+      "deltaCalls": 0,
+      "deltaTriangles": 0,
+      "baselineGL": 0,
+      "phase1GL": 0,
+      "errors": []
+    },
+    {
+      "tier": "phone",
+      "view": "wide",
+      "castMode": "room",
+      "calls": 67,
+      "triangles": 143877,
+      "deltaCalls": 0,
+      "deltaTriangles": 0,
+      "baselineGL": 0,
+      "phase1GL": 0,
+      "errors": []
+    },
+    {
+      "tier": "phone",
+      "view": "wide",
+      "castMode": "residents",
+      "calls": 140,
+      "triangles": 237617,
+      "deltaCalls": 0,
+      "deltaTriangles": 0,
+      "baselineGL": 0,
+      "phase1GL": 0,
+      "errors": []
+    },
+    {
+      "tier": "mobile-high",
+      "view": "standard",
+      "castMode": "room",
+      "calls": 64,
+      "triangles": 143725,
+      "deltaCalls": 0,
+      "deltaTriangles": 0,
+      "baselineGL": 0,
+      "phase1GL": 0,
+      "errors": []
+    },
+    {
+      "tier": "mobile-high",
+      "view": "standard",
+      "castMode": "residents",
+      "calls": 137,
+      "triangles": 237465,
+      "deltaCalls": 0,
+      "deltaTriangles": 0,
+      "baselineGL": 0,
+      "phase1GL": 0,
+      "errors": []
+    },
+    {
+      "tier": "mobile-high",
+      "view": "wide",
+      "castMode": "room",
+      "calls": 67,
+      "triangles": 143877,
+      "deltaCalls": 0,
+      "deltaTriangles": 0,
+      "baselineGL": 0,
+      "phase1GL": 0,
+      "errors": []
+    },
+    {
+      "tier": "mobile-high",
+      "view": "wide",
+      "castMode": "residents",
+      "calls": 140,
+      "triangles": 237617,
+      "deltaCalls": 0,
+      "deltaTriangles": 0,
+      "baselineGL": 0,
+      "phase1GL": 0,
+      "errors": []
+    },
+    {
+      "tier": "low",
+      "view": "standard",
+      "castMode": "room",
+      "calls": 64,
+      "triangles": 143725,
+      "deltaCalls": 0,
+      "deltaTriangles": 0,
+      "baselineGL": 0,
+      "phase1GL": 0,
+      "errors": []
+    },
+    {
+      "tier": "low",
+      "view": "standard",
+      "castMode": "residents",
+      "calls": 81,
+      "triangles": 173861,
+      "deltaCalls": 0,
+      "deltaTriangles": 0,
+      "baselineGL": 0,
+      "phase1GL": 0,
+      "errors": []
+    },
+    {
+      "tier": "low",
+      "view": "wide",
+      "castMode": "room",
+      "calls": 67,
+      "triangles": 143877,
+      "deltaCalls": 0,
+      "deltaTriangles": 0,
+      "baselineGL": 0,
+      "phase1GL": 0,
+      "errors": []
+    },
+    {
+      "tier": "low",
+      "view": "wide",
+      "castMode": "residents",
+      "calls": 84,
+      "triangles": 174013,
+      "deltaCalls": 0,
+      "deltaTriangles": 0,
+      "baselineGL": 0,
+      "phase1GL": 0,
+      "errors": []
+    }
+  ],
+  "memory": [
+    {
+      "tier": "desktop",
+      "addedGeometryAttributes": [],
+      "chartBytes": 0,
+      "uniqueFurTextures": 32,
+      "residentPhaseTextures": 8,
+      "furMipBytes": 23069312,
+      "phaseDataBytes": 802816
+    },
+    {
+      "tier": "phone",
+      "addedGeometryAttributes": [],
+      "chartBytes": 0,
+      "uniqueFurTextures": 32,
+      "residentPhaseTextures": 8,
+      "furMipBytes": 23069312,
+      "phaseDataBytes": 376832
+    },
+    {
+      "tier": "low",
+      "addedGeometryAttributes": [],
+      "chartBytes": 0,
+      "uniqueFurTextures": 32,
+      "residentPhaseTextures": 8,
+      "furMipBytes": 23069312,
+      "phaseDataBytes": 163840
+    }
+  ],
+  "timing": {
+    "tier": "phone",
+    "renderer": "Chromium SwiftShader software WebGL2",
+    "method": "sequential baseline then candidate; 5 warmups, 20 frames; gl.finish and displayed 1x1 readPixels per frame",
+    "baseline": {
+      "samples": [
+        102.90000000596046,
+        103.5,
+        102.59999999403954,
+        104.40000000596046,
+        103.2000000178814,
+        101.5,
+        102.89999997615814,
+        104.2000000178814,
+        104.2999999821186,
+        104.90000000596046,
+        100.40000000596046,
+        110.5,
+        103.80000001192093,
+        103.69999998807907,
+        103.5,
+        105.40000000596046,
+        102.80000001192093,
+        104.59999999403954,
+        104.30000001192093,
+        103
+      ],
+      "median": 103.69999998807907,
+      "p95": 110.5,
+      "glError": 0
+    },
+    "candidate": {
+      "samples": [
+        121,
+        110,
+        107.80000001192093,
+        109.59999999403954,
+        108.09999999403954,
+        104.5,
+        104.5,
+        106.5,
+        105.5,
+        105.59999999403954,
+        103.90000000596046,
+        107.5,
+        103.80000001192093,
+        108.5,
+        104.40000000596046,
+        106.09999999403954,
+        107.80000001192093,
+        102.2999999821186,
+        106.80000001192093,
+        105.19999998807907
+      ],
+      "median": 106.5,
+      "p95": 121,
+      "glError": 0
+    },
+    "medianDeltaMs": 2.800000011920929,
+    "limitation": "Software rendering comparison, not physical-phone performance certification"
+  }
+}
