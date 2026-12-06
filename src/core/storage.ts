@@ -19,6 +19,7 @@ export function migrateSave(value: unknown, version: number, migrations: Migrati
 export class SaveStore<T extends SavedState> {
   #db: IDBDatabase | null = null;
   #memory = new Map<string, string>();
+  #revision = 0;
   readonly channel: string; readonly fallback: KeyStorage | null; readonly fresh: () => T; readonly migrations: Migrations; readonly notice: (text: string) => void;
   constructor(channel: string, fallback: KeyStorage | null, fresh: () => T, migrations: Migrations = {}, notice: (text: string) => void = () => {}) { this.channel = channel; this.fallback = fallback; this.fresh = fresh; this.migrations = migrations; this.notice = notice; }
   async open(): Promise<void> {
@@ -34,27 +35,45 @@ export class SaveStore<T extends SavedState> {
   }
   async load(name: string): Promise<T> {
     const key = storageKey(this.channel, name);
-    let raw: string | null = null;
+    let idbRaw: string | null = null;
     try {
-      if (this.#db) raw = await new Promise<string | null>((resolve, reject) => {
+      if (this.#db) idbRaw = await new Promise<string | null>((resolve, reject) => {
         const request = this.#db!.transaction('saves').objectStore('saves').get(name);
         request.onsuccess = () => resolve(typeof request.result === 'string' ? request.result : null);
         request.onerror = () => reject(request.error);
       });
     } catch { /* A local copy is kept below. */ }
-    try { raw ??= this.fallback?.getItem(key) ?? this.#memory.get(key) ?? null; } catch { raw ??= this.#memory.get(key) ?? null; }
-    if (raw === null) return this.fresh();
-    try { return migrateSave(JSON.parse(raw), this.fresh().schemaVersion, this.migrations) as T; }
-    catch {
-      this.#memory.set(`${key}:backup`, raw);
-      try { this.fallback?.setItem(`${key}:backup`, raw); } catch { /* The memory backup is retained. */ }
-      try { if (this.#db) this.#db.transaction('saves', 'readwrite').objectStore('saves').put(raw, `${name}:backup`); } catch { /* Backups also remain in memory. */ }
-      this.notice('Your previous save was kept as a backup. A fresh visit is ready.');
-      const fresh = this.fresh(); await this.save(name, fresh); return fresh;
+    let localRaw: string | null;
+    try { localRaw = this.fallback?.getItem(key) ?? this.#memory.get(key) ?? null; }
+    catch { localRaw = this.#memory.get(key) ?? null; }
+    const parse = (raw: string | null): { value: T; revision: number } | null => {
+      if (raw === null) return null;
+      try {
+        const parsed = JSON.parse(raw) as SavedState;
+        const value = migrateSave(parsed, this.fresh().schemaVersion, this.migrations) as T;
+        const revision = Number.isSafeInteger(parsed.__tuxStorageRevision) && Number(parsed.__tuxStorageRevision) >= 0
+          ? Number(parsed.__tuxStorageRevision) : 0;
+        return { value, revision };
+      } catch { return null; }
+    };
+    const idb = parse(idbRaw), local = parse(localRaw);
+    // Older saves have revision zero. IDB wins a tie, while a newer synchronous
+    // local write survives an interrupted IDB transaction on immediate reload.
+    const selected = local && (!idb || local.revision > idb.revision) ? local : idb;
+    if (selected) {
+      this.#revision = Math.max(this.#revision, selected.revision);
+      return selected.value;
     }
+    const raw = idbRaw ?? localRaw;
+    if (raw === null) return this.fresh();
+    this.#memory.set(`${key}:backup`, raw);
+    try { this.fallback?.setItem(`${key}:backup`, raw); } catch { /* The memory backup is retained. */ }
+    try { if (this.#db) this.#db.transaction('saves', 'readwrite').objectStore('saves').put(raw, `${name}:backup`); } catch { /* Backups also remain in memory. */ }
+    this.notice('Your previous save was kept as a backup. A fresh visit is ready.');
+    const fresh = this.fresh(); await this.save(name, fresh); return fresh;
   }
   async save(name: string, value: T): Promise<void> {
-    const raw = JSON.stringify(value); const key = storageKey(this.channel, name);
+    const raw = JSON.stringify({ ...value, __tuxStorageRevision: ++this.#revision }); const key = storageKey(this.channel, name);
     this.#memory.set(key, raw);
     try { this.fallback?.setItem(key, raw); } catch { /* Memory works for this visit. */ }
     try {

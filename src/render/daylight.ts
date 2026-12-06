@@ -25,9 +25,9 @@ function hash(n: number): number {
  * Clouds are a continuous authored weather schedule, never a real forecast.
  * Call only when rendering needs a new clock sample; it does not drive cat AI.
  */
-export function sampleDaylight(date: Date, cloudOverride?: number): DaylightState {
+export function sampleDaylight(date: Date, cloudOverride?: number, civilHour?: number): DaylightState {
   if (!Number.isFinite(date.getTime())) throw new Error('The café daylight requires a valid local date.');
-  const localHour = date.getHours() + date.getMinutes() / 60 + date.getSeconds() / 3600 + date.getMilliseconds() / 3600000;
+  const localHour = civilHour ?? date.getHours() + date.getMinutes() / 60 + date.getSeconds() / 3600 + date.getMilliseconds() / 3600000;
   const civilDay = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000;
   const weatherTime = civilDay * 8 + localHour / 3, slot = Math.floor(weatherTime), fraction = weatherTime - slot;
   const weatherBlend = fraction * fraction * (3 - 2 * fraction);

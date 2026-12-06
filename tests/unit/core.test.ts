@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { EventBus } from '../../src/core/events.ts';
 import { FixedLoop } from '../../src/core/loop.ts';
@@ -25,5 +25,37 @@ describe('engine core', () => {
     const store = new SaveStore('m1', storage, () => ({ schemaVersion: 1, ok: true })); expect(await store.load('visit')).toMatchObject({ ok: true }); expect(memory.get(storageKey('m1', 'visit:backup'))).toBe(corrupt);
     expect(storageKey('main', 'visit')).not.toBe(storageKey('m1', 'visit'));
     const blocked = new SaveStore('pr', { getItem: () => { throw 0; }, setItem: () => { throw 0; } }, () => ({ schemaVersion: 1, ok: false })); await blocked.save('visit', { schemaVersion: 1, ok: true }); expect(await blocked.load('visit')).toMatchObject({ ok: true });
+  });
+  it('keeps healthy IDB authoritative except for a valid newer local write', async () => {
+    const key = storageKey('clock-test', 'visit');
+    const local = new Map<string, string>();
+    const storage = { getItem: (name: string) => local.get(name) ?? null, setItem: (name: string, raw: string) => { local.set(name, raw); } };
+    const idbRaw = JSON.stringify({ schemaVersion: 1, choice: 'idb', __tuxStorageRevision: 2 });
+    const db = { transaction: () => ({ objectStore: () => ({ get: () => {
+      const request = { result: idbRaw, onsuccess: null as (() => void) | null };
+      queueMicrotask(() => request.onsuccess?.());
+      return request;
+    } }) }) };
+    vi.stubGlobal('indexedDB', { open: () => {
+      const request = { result: db, onsuccess: null as (() => void) | null };
+      queueMicrotask(() => request.onsuccess?.());
+      return request;
+    } });
+    try {
+      const store = new SaveStore('clock-test', storage, () => ({ schemaVersion: 1, choice: 'fresh' }));
+      await store.open();
+      local.set(key, JSON.stringify({ schemaVersion: 1, choice: 'stale local', __tuxStorageRevision: 1 }));
+      expect((await store.load('visit')).choice).toBe('idb');
+      local.set(key, JSON.stringify({ schemaVersion: 1, choice: 'legacy local' }));
+      expect((await store.load('visit')).choice).toBe('idb');
+      local.set(key, '{corrupt');
+      expect((await store.load('visit')).choice).toBe('idb');
+      local.set(key, JSON.stringify({ schemaVersion: 1, choice: 'newer local', __tuxStorageRevision: 3 }));
+      expect((await store.load('visit')).choice).toBe('newer local');
+      local.set(key, JSON.stringify({ schemaVersion: 2, choice: 'unsupported', __tuxStorageRevision: 4 }));
+      expect((await store.load('visit')).choice).toBe('idb');
+      local.set(key, '{corrupt');
+      expect((await store.load('visit')).choice).toBe('idb');
+    } finally { vi.unstubAllGlobals(); }
   });
 });

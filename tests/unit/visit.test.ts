@@ -23,3 +23,11 @@ it('defaults older visits to Aero and retains a saved C64 choice', () => {
   visit.settings.soundfont = 'c64';
   expect(cleanVisit(visit).settings.soundfont).toBe('c64');
 });
+it('migrates clock choice to device time and cleans invalid manual minutes', () => {
+  const migrated = migrateSave({ schemaVersion: 4, settings: { tier: 'auto' } }, freshVisit().schemaVersion, visitMigrations) as Visit;
+  expect(cleanVisit(migrated).settings.timeMinutes).toBeNull();
+  const visit = freshVisit(); visit.settings.timeMinutes = 1439;
+  expect(cleanVisit(visit).settings.timeMinutes).toBe(1439);
+  visit.settings.timeMinutes = 1440;
+  expect(cleanVisit(visit).settings.timeMinutes).toBeNull();
+});
