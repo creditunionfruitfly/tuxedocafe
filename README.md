@@ -82,21 +82,23 @@ Each cat also carries hidden values for sociability, playfulness, boldness, touc
 
 ## Platforms and tiers
 
-| Setting | Desktop high | Desktop default | Mobile high | Mobile medium | Mobile low |
-| --- | --- | --- | --- | --- | --- |
-| Render scale | 100% | Dynamic, 85–100% | Dynamic, 70–90% | Dynamic, 70–90% | Dynamic, 65–85% |
-| AA request | 8× | 8× | 2× | 2× | 1 sample |
-| Depth of field and chromatic aberration | On | On | On | Off | Off |
-| Fur shells on near cats, M3 | 0 | 0 | 0 | 0 | 0 |
-| Near-cat mesh ceiling | 60k triangles | 60k | 24k | 24k | 24k |
-| Resident mesh selected | LOD0 | LOD0 | LOD1 | LOD1 | LOD2 |
-| Shadows | Shadow-mapped key light plus contact decals | Same | Contact decals | Contact decals | Contact decals |
-| Frame target | 60 fps or higher | 60 fps | 60 fps | 60 fps | 30 fps |
-| MIDI polyphony | 64 voices | 64 | 32 | 32 | 24 |
-| UI glass blur | On | On | On | On | Off |
+| Setting | Desktop Ultra | Desktop high | Desktop default | Mobile high | Mobile medium | Mobile low |
+| --- | --- | --- | --- | --- | --- | --- |
+| Render scale | Dynamic, 85–100% | 100% | Dynamic, 85–100% | Dynamic, 70–90% | Dynamic, 70–90% | Dynamic, 65–85% |
+| AA request | 8× | 8× | 8× | 2× | 2× | 1 sample |
+| Depth of field and chromatic aberration | On | On | On | On | Off | Off |
+| Fur shells on near cats, M3 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Near-cat mesh ceiling | 60k triangles | 60k | 60k | 24k | 24k | 24k |
+| Resident mesh selected | LOD0 | LOD0 | LOD0 | LOD1 | LOD1 | LOD2 |
+| Café diffuse lighting | Raycast GI | Baked | Baked | Baked | Baked | Baked |
+| Cat shadows | Skinned shadow map | Posed projection | Posed projection | Posed projection | Posed projection | Off |
+| Frame target | 60 fps | 60 fps or higher | 60 fps | 60 fps | 60 fps | 30 fps |
+| MIDI polyphony | 64 voices | 64 | 64 | 32 | 32 | 24 |
+| UI glass blur | On | On | On | On | On | Off |
 
 - **Tier choice at boot:** probe WebGL 2, MSAA support, `deviceMemory` (Chromium only) and `hardwareConcurrency`, then run a 2-second benchmark scene and pick the highest tier that holds its frame target. Dynamic resolution keeps it there. Players can override the tier in Settings.
 - **Mobile high is opt-in.** Select it in Visual quality or use `?tier=mobile-high`. It shares the Mobile medium resolution, DPR cap and assets. The café camera uses a 61° vertical field of view across all tiers.
+- **Desktop Ultra is opt-in.** Select it in Visual quality or use `?tier=ultra`. It traces diffuse light through the café window and around the room. The automatic benchmark still tops out at Desktop high.
 - **Phones must be landscape.** After the first tap, request fullscreen and call `screen.orientation.lock('landscape')` where supported. Safari supports locking only on mobile, only in fullscreen, and not during iPad multitasking, so every platform also pauses and shows a "rotate your device" overlay in portrait.
 - WebGL 2 is required. Browsers without it get a friendly "unsupported" page.
 
@@ -114,7 +116,7 @@ Each decision was selected from the research knowledge sheet (Nintendogs techniq
 | D6 | Animation | `AnimationMixer` with additive layers, analytic two-bone leg IK, `CCDIKSolver` for spine and neck, spring-chain tails | Paws plant on any surface; heads track the hand; tails react |
 | D7 | Fur | Flow-directed strand shading on the shared pelt, with silhouette cards on Duchess | All eight residents have close-range strand detail within the existing draw count. [M3 shell decision](docs/decisions/0005-resident-fur.md) |
 | D8 | Shading | Soft wrap-diffuse ramp, rim light, inverted-hull outlines that double as the hover highlight | Nintendogs' soft toon read without the low-poly look |
-| D9 | Lighting | Baked lightmaps in the café; one key light plus spherical-harmonic probes for cats, hand and props; contact-shadow decals | Gentle, cheap, stable on phones |
+| D9 | Lighting | Runtime raycast GI on Desktop Ultra. The other tiers use baked diffuse and room probes, with posed cat shadows above Low. | Desktop can solve indirect light as the sky changes. Phones can project an articulated shadow without an extra draw. [Lighting decision](docs/decisions/0006-ultra-cafe-lighting.md) |
 | D10 | Outdoor scene | CC0 HDRI as background and PMREM environment; low-poly sidewalk; painted parallax backdrop | Skybox and envmap with a small download |
 | D11 | Cat AI | Needs plus a utility scorer that picks goals, small behavior trees that carry them out, a hidden affinity cap and an overstimulation meter | Independent cats who choose their own business |
 | D12 | Interaction | The hand rides the surface under the pointer; rays test bone-attached capsules per body region; DOM hover menus; hold-and-drag chores | Cheap, precise, and the region drives the cat's reaction |
@@ -264,8 +266,9 @@ Perks are bought per use from the counter. If a perk needs a willing cat and non
 - **Eyes:** a separate mesh with a cornea dome, iris parallax and a sharp highlight; pupil size driven by light level and emotion; eye shine outdoors at dusk.
 - **Shading:** soft wrap-diffuse ramp and rim light via `onBeforeCompile` on `MeshStandardMaterial`; ear thickness maps so backlit ears glow; a Kajiya–Kay-style sheen along the fur flow on desktop.
 - **Outlines:** inverted hull with a constant pixel width, tinted from the fur color; hover swaps it to the UI accent color.
-- **Café lighting:** Blender-baked lightmaps on the second UV set; one directional key light (shadowed on desktop) and spherical-harmonic probes for dynamic objects; animated sunbeam patches that cats seek for naps; a warm grading LUT, gentle bloom and a vignette.
-- **Contact shadows:** a soft decal under each cat driven by paw and body bones, on every tier.
+- **Café lighting.** Desktop Ultra traces three diffuse bounces against a spatial index of the room and outdoor geometry. Walls, furnishings, cats and the hand sample the resulting directional irradiance in world space. Other tiers use the second-UV lightmap and calibrated room probes.
+- **Local daylight.** The café reads the device’s local civil time. The sun crosses the window, clouds soften the key light, and the sky passes through sunset into moonlight. The outdoor scenery follows the same clock. For review, open `?lookdev=cafe&view=window` or `?lookdev=cafe&view=outdoor` and optionally add `&time=18:00&weather=clear`. [Clock and weather model](docs/decisions/0007-local-daylight.md)
+- **Cat shadows.** Ultra uses the posed meshes in its key-light shadow map. Other tiers above Low project the moving body, ears, paws and tail onto upward-facing surfaces. Low skips the cat shadow pass.
 - **Sidewalk:** an HDR panorama as `scene.background`, prefiltered with `PMREMGenerator` into `scene.environment`; about 40 m of sidewalk, low-poly storefronts, alpha-card trees, parked cars and a painted parallax backdrop; a sun aligned with the HDRI.
 
 ## Animation spec
@@ -377,13 +380,13 @@ That is 31 prompts and 63 files, about 2.5 minutes of audio in all.
 | Budget | Desktop | Phone |
 | --- | --- | --- |
 | Frame time | 16.7 ms (60 fps) | 16.7 ms; 33.3 ms on low phones |
-| Draw calls | ≤ 300 | ≤ 80 |
+| Draw calls | ≤ 400 Ultra, ≤ 300 High and Default | ≤ 80 |
 | Tab memory | ≤ 1 GB | ≤ 500 MB |
 | First playable download | ≤ 20 MB | ≤ 20 MB |
 | Sidewalk pack | ≤ 15 MB | ≤ 15 MB |
 | SoundFont bank | ≤ 12 MB | ≤ 12 MB |
 
-The M3 shell budget also caps the full eight-resident Desktop frame at 300,000 submitted triangles, including shadow passes. [Full-cast measurements](docs/decisions/0005-resident-fur.md)
+The global full-frame ceiling is **900,000 submitted triangles and 400 draws**, including shadow and output passes. Desktop Ultra uses that allowance for the eight residents and their moving shadows. Desktop High and Default retain a 300,000-triangle target. The lower-tier draw targets and per-asset limits continue to apply. [Frame budget decision and measurements](docs/decisions/0008-full-frame-ceiling.md)
 
 ## Repository layout
 
@@ -617,7 +620,7 @@ Every milestone exits on the live Pages build: its criteria are checked there, t
 | M0 Bootstrap | A | 7% | Repo, CI/CD and tier probe; the empty café scene at 60 fps on desktop and phone, live on Pages with `/m0/` frozen |
 | M1 Café, hand and input | A | 13% | Walk, look, hover, hold-and-drag on placeholder objects; landscape guard works |
 | M2 Cat v1 | A | 30% | One rigged cat walks, sits, sleeps, eats and reacts to strokes by zone, with IK on steps and look-at on the hand; needs and utility AI running |
-| M3 Fur, shading and MIDI | A | 20% | Shell fur on every tier, outlines, baked café light, a MIDI cue looping live with a fallback render |
+| M3 Fur, shading and MIDI | A | 20% | Flow-directed fur, Ultra GI and cat shadows, local-time window and outdoor lighting, a final photo-referenced facial detail pass, outlines, and a MIDI cue looping live with a fallback render |
 | M4 Chores, C$ and coffee | A | 10% | All three chores pay out; the coffee perk with lap visits works; saves persist and survive new deploys |
 | Reserve | A | 20% | Fixes and spill-over |
 | M5 Catnip, laser, feather | B | 25% | All three perks with full cat reactions, ending rules and audio cues |

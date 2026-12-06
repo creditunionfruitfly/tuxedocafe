@@ -76,7 +76,7 @@ export async function exportCat(atlas:UVResult,cat:Anatomy,rig:Rig,lod:number,pa
   for(const target of targets)prim.addTarget(doc.createPrimitiveTarget(target.name).setAttribute('POSITION',target.p).setAttribute('NORMAL',target.n));mesh.addPrimitive(prim);
  }
  scene.addChild(doc.createNode('cat_body').setMesh(mesh).setSkin(skin));
- const parts=details(cat,rig,lod).filter(p=>lod<2||p.name.startsWith('cat_eye_'));const groups=new Map<string,Detail[]>();
+ const parts=details(cat,rig,lod,{positions,indices:atlas.indices}).filter(p=>lod<2||p.name.startsWith('cat_eye_'));const groups=new Map<string,Detail[]>();
  for(const part of parts){const key=lod===2&&part.name.startsWith('cat_eye')?'cat_eyes':part.name.startsWith('cat_eye')||part.name.startsWith('cat_cornea')?part.name:part.material;if(!groups.has(key))groups.set(key,[]);groups.get(key)!.push(part);}
  for(const [name,ds] of groups){const count=ds.reduce((s,d)=>s+d.positions.length/3,0),P=new Float64Array(count*3),UV=new Float32Array(count*2),J=new Uint16Array(count*4),W=new Float32Array(count*4),I:number[]=[];let off=0;
   for(const d of ds){P.set(d.positions,off*3);UV.set(d.uv,off*2);for(let v=0;v<d.positions.length/3;v++){J[(off+v)*4]=rig.index.get(d.bone)!;W[(off+v)*4]=1;}for(const v of d.indices)I.push(v+off);off+=d.positions.length/3;}

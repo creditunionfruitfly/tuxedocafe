@@ -42,3 +42,10 @@ it('interpolates actual room radiance probes with bounded finite weights', () =>
   room.update(100, 1.3, 0);
   for (const c of room.light.sh.coefficients) expect(c.toArray().every(Number.isFinite)).toBe(true);
 });
+it('retints a stationary probe as the sky changes without compounding the tint', () => {
+  const room = makeRoomProbe([sample(-1, 1), sample(1, 3)]);
+  room.update(0, 1.3, 0); room.setTint(.25, .5, 1);
+  expect(room.light.sh.coefficients[0]!.x).toBeCloseTo(.5);
+  room.update(0, 1.3, 0); expect(room.light.sh.coefficients[0]!.x).toBeCloseTo(.5);
+  room.setTint(1, 1, 1); expect(room.light.sh.coefficients[0]!.x).toBeCloseTo(2);
+});

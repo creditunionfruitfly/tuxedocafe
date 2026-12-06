@@ -1,0 +1,23 @@
+[
+  {
+    "lod": 0,
+    "changed": 236,
+    "maxMm": 2.7934013824365054,
+    "protectedVertices": 555,
+    "whiskerVertices": 288
+  },
+  {
+    "lod": 1,
+    "changed": 99,
+    "maxMm": 2.6633387603488363,
+    "protectedVertices": 200,
+    "whiskerVertices": 216
+  },
+  {
+    "lod": 2,
+    "changed": 46,
+    "maxMm": 2.6502152036874818,
+    "protectedVertices": 97,
+    "whiskerVertices": 0
+  }
+]

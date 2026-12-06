@@ -5,13 +5,12 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { Vector3 } from 'three';
 import { formatStamp } from './core/build-info.ts';
 import { assetUrl } from './core/assets.ts';
-import { useRoomProbe } from './render/baked-lighting.ts';
 import { FixedLoop,FIXED_STEP } from './core/loop.ts';
 import { EventBus } from './core/events.ts';
 import { parseFlags } from './core/flags.ts';
 import { watchUpdates } from './core/update-check.ts';
 import { SaveStore,browserStorage } from './core/storage.ts';
-import { TierBenchmark,chooseTier,needsTierReload,parseTier,probeDevice,TIER_CONFIG } from './core/tiers.ts';
+import { TierBenchmark,chooseTier,parseTier,probeDevice,residentLod } from './core/tiers.ts';
 import { createRenderer } from './render/renderer.ts';
 import { waitForGpu } from './render/warmup.ts';
 import { mountLookdev } from './scenes/lookdev.ts';
@@ -50,23 +49,24 @@ const failBoot=(error:unknown):void=>{
   document.querySelector<HTMLElement>('#unsupported')?.removeAttribute('hidden');body.dataset.ready='unsupported';console.warn('Café loading failed',error);if(rendererReady)window.dispatchEvent(new Event('cafe:asset-error'));
 };
 try {
-  const canvas=document.querySelector<HTMLCanvasElement>('#view')!,display=createRenderer(canvas),cafe=createCafe(display.renderer),{scene,camera}=cafe;
+  let redraw=true;
+  const canvas=document.querySelector<HTMLCanvasElement>('#view')!,display=createRenderer(canvas),cafe=createCafe(display.renderer,{invalidate:()=>{redraw=true;}}),{scene,camera}=cafe;
   rendererReady=true;const player=new Player(),holding=new HoldDrag(),water=new TapFill();water.completed=visit.waterDone;
   const targets=[makeProxy('water-bowl',[1.4,.13,-.7],[.5,.26,.5],['Pick up','Fill']),makeProxy('food-bowl',[1.9,.13,-.7],[.45,.26,.45],['Pick up','Fill']),makeProxy('tap',[-2,1.2,-3.55],[.9,.65,.75],['Fill']),makeProxy('litter-1',[4.25,.2,-3.6],[.8,.4,.55],['Clean']),makeProxy('litter-2',[4.25,.2,-4.3],[.8,.4,.55],['Clean']),makeProxy('scoop',[4.65,.4,-3.9],[.35,.25,.5],['Pick up']),makeProxy('table-1',[-2,.75,-.6],[1.3,.12,1.3],['Place']),makeProxy('table-2',[.5,.75,-3.1],[1.3,.12,1.3],['Place'])];
   const targetMap=new Map(targets.map(target=>[target.id,target]));
   const catView=new CatView(camera),updateLids=mountCatView(bus);
   const menu=mountHoverMenu(bus),radial=mountRadialMenu(bus,()=>visit.settings.holdToggle),keyboard=installKeys(index=>radial.open?radial.select(index):menu.select(index),()=>!!catView.target);
-  const closeup=new CloseUp(bus,()=>visit.settings.reducedMotion,()=>visit.settings.leftHanded,()=>visit.settings.catMode);let cast:Cast|undefined;
+  const closeup=new CloseUp(bus,()=>visit.settings.reducedMotion,()=>visit.settings.leftHanded,()=>visit.settings.catMode);let cast:Cast|null=null;
   // Any tap on a cat opens its close-up; a tap elsewhere during one steps back out.
   const tapCat=(ray:Parameters<CloseUp['pick']>[0]):boolean=>{if(closeup.target){closeup.exit();return true;}const cat=cast&&closeup.pick(ray,cast.residents);if(!cat)return false;closeup.enter(cat,{x:player.x,z:player.z});return true;};
   const pointer=installPointer(canvas,camera,player,targets,bus,holding,water,visit.settings,tapCat,ray=>{
     const cat=cast&&closeup.pick(ray,cast.residents,Infinity);if(cat)enterCatView(cat);
   }),hand=createHand(camera);
   const gl=display.renderer.getContext() as WebGL2RenderingContext,probe=probeDevice(gl),benchmark=new TierBenchmark();
-  const override=parseTier(new URLSearchParams(location.search).get('tier')),requestedTier=parseTier(visit.settings.tier)??override;
+  const override=parseTier(new URLSearchParams(location.search).get('tier')),requestedTier=override??parseTier(visit.settings.tier);
   let tier=requestedTier??(probe.mobile?'phone':'desktop');
   if(requestedTier)display.configure(tier);
-  let playing=false,paused=false,benchmarkDone=!!requestedTier,tierReloadPending=false,redraw=true,waitForFinalFrame=false,tierPreference=visit.settings.tier;
+  let playing=false,paused=false,benchmarkDone=!!requestedTier,tierReloadPending=false,waitForFinalFrame=false,tierPreference=visit.settings.tier;
   let frameTime=0,frameDelta=0,previousDraw=0,drawFrames=0,frameSum=0,continuous=false,contextLost=false;
   let submittedView=false,presentedView=false;
   const syncInput=():void=>{pointer.active(playing&&!paused&&!catView.target);keyboard.keys.clear();redraw=true;};
@@ -138,7 +138,7 @@ try {
         const selected=chooseTier(probe,result);
         body.dataset.benchmarkMs=result.toFixed(1);
         // Only the loaded cat assets still require a page reload to change profiles.
-        if(cast&&needsTierReload(TIER_CONFIG[tier].desktop,selected)){
+        if(cast&&residentLod(tier)!==residentLod(selected)){
           tierReloadPending=true;const url=new URL(location.href);url.searchParams.set('tier',selected);location.replace(url.href);return;
         }
         benchmarkDone=true;continuous=playing||!!cast?.residents.length;
@@ -148,6 +148,7 @@ try {
     const elapsed=previousDraw&&continuous?frameTime-previousDraw:0;
     if(elapsed>0)display.adapt(elapsed);
     previousDraw=frameTime;
+    cafe.updateShadows();
     display.render(scene,watched?catView.camera:camera,watched?1.8:subject?-focusPoint.z:undefined);
     if(watched)submittedView=true;
     // Keep the cast (including its title-screen idle) from queuing draws ahead of input.
@@ -196,9 +197,21 @@ try {
       void save();bus.emit('notice',{text:'That SoundFont could not load. Please try again.'});
     });
   });
-  await cafe.load();const handLoader=new GLTFLoader();handLoader.setMeshoptDecoder(MeshoptDecoder);const gltf=await handLoader.loadAsync(assetUrl('art/hand.glb'));useRoomProbe(gltf.scene);hand.setModel(gltf.scene,gltf.animations);if(visit.profile)hand.customize(visit.profile.skin,visit.profile.sleeve);
-  // M2: the resident cast strolls the café behind ?flags=cats until the behavior engine lands.
-  if(flags.has('cats'))try{cast=await loadCast(tier,createRng('cafe'),display.renderer);for(const cat of cast.residents){scene.add(cat.root);cat.render(0);}body.dataset.cats=cast.residents.map(cat=>cat.id).join(',');}catch(error){console.warn('The cats could not load',error);}
+  const roomReady=cafe.load(tier),handLoader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const loadResidents=async():Promise<Cast|undefined>=>{
+    if(!flags.has('cats'))return;
+    try{return await loadCast(tier,createRng('cafe'),display.renderer);}
+    catch(error){console.warn('The cats could not load',error);return;}
+  };
+  // Ultra can decode the cast while its independent room-lighting worker traces.
+  const [,gltf,loadedCast]=await Promise.all([roomReady,handLoader.loadAsync(assetUrl('art/hand.glb')),tier==='ultra'?loadResidents():roomReady.then(loadResidents)]);
+  if(body.dataset.lighting==='baked-fallback')bus.emit('notice',{text:'Ultra lighting could not start. The café is using baked lighting.'});
+  cafe.lightHand(gltf.scene);hand.setModel(gltf.scene,gltf.animations);if(visit.profile)hand.customize(visit.profile.skin,visit.profile.sleeve);
+  cast=loadedCast??null;
+  if(cast){
+    for(const cat of cast.residents){scene.add(cat.root);cat.render(0);}
+    cafe.setResidents(cast.residents);cafe.updateShadows();body.dataset.cats=cast.residents.map(cat=>cat.id).join(',');
+  }
   // The first render skips the hidden hand. Compile every scene material before
   // input starts so the first reach cannot stall hover dwell or a floor tap.
   await display.compileAsync(scene,camera);
@@ -212,7 +225,7 @@ try {
     if(!continuous&&!redraw){if(previousDraw){previousDraw=0;loop.reset();}return;}
     redraw=false;frameDelta=frameTime&&!paused?Math.min(.1,Math.max(0,(time-frameTime)/1000)):0;frameTime=time;loop.frame(time);
   });
-  window.addEventListener('pagehide',()=>{releaseFrame();void save();});
+  window.addEventListener('pagehide',event=>{releaseFrame();void save();if(!event.persisted)cafe.dispose();});
 } catch(error) {
   failBoot(error);
 }

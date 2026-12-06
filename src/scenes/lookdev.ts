@@ -29,8 +29,19 @@ export async function mountLookdev(value:string):Promise<void>{
  const duchess=resident==='duchess';
  const studio=resident!==null&&resident!=='juniper';
  const display=createRenderer(document.querySelector<HTMLCanvasElement>('#view')!);display.configure(tier);
- let scene:Scene,camera:PerspectiveCamera,bones=0,orbit:OrbitControls|undefined;
- if(asset==='cafe'){const cafe=createCafe(display.renderer);await cafe.load();scene=cafe.scene;camera=cafe.camera;}
+ let scene:Scene,camera:PerspectiveCamera,bones=0,orbit:OrbitControls|undefined,framePending=false;
+ if(asset==='cafe'){
+  const view=params.get('view'),exterior=view==='outdoor';
+  const cafe=createCafe(display.renderer,{invalidate:redraw});await cafe.load(tier);scene=cafe.scene;camera=cafe.camera;
+  if(view==='window'||exterior){
+   if(exterior)camera.position.set(1.55,1.18,-5.52);
+   else camera.position.set(-.6,1.44,-1.28);
+   const target=exterior?new Vector3(1.98,2.48,-8.12):new Vector3(1.6,1.52,-5);
+   camera.lookAt(target);orbit=new OrbitControls(camera,display.renderer.domElement);orbit.target.copy(target);orbit.update();
+   cafe.updateLighting(camera.position.x,camera.position.y,camera.position.z);
+  }
+  window.addEventListener('pagehide',event=>{if(!event.persisted)cafe.dispose();});
+ }
  else{
   scene=new Scene();scene.background=new Color('#d7e5df');camera=new PerspectiveCamera(45,1,.01,30);
   scene.add(new HemisphereLight(0xffffff,0x8c7d6a,1.8));const key=new DirectionalLight(0xffefda,2.3);key.position.set(2,4,3);scene.add(key);
@@ -57,7 +68,7 @@ export async function mountLookdev(value:string):Promise<void>{
    resident?loadResidentTextures([resident],tier,display.renderer):[],
    walkPose?loader.loadAsync(assetUrl('art/cats/cat_anims.glb')):undefined,
   ]);
-  if(studio)applyResidentBuild(gltf.scene,resident);
+  if(resident)applyResidentBuild(gltf.scene,resident);
   const walk=clips?.animations.find(clip=>clip.name==='cat.loco.walk');
   if(walk){
    const mixer=new AnimationMixer(gltf.scene);
@@ -136,9 +147,8 @@ export async function mountLookdev(value:string):Promise<void>{
  const label=document.createElement('aside');label.id='lookdev-status';label.className='glass hud-card';label.style.top='100px';label.textContent=`${subject} · ${document.body.dataset.tier} · drag to inspect`;
  const links=document.createElement('p');for(const name of Object.keys(ASSETS)){const link=document.createElement('a');link.href=siteUrl(`?lookdev=${name}&tier=${document.body.dataset.tier}`);link.textContent=`${name}  `;links.append(link);}label.append(links);document.body.append(label);document.body.dataset.bones=String(bones);
  installOrientation(()=>{});
- let framePending=false;
- const redraw=():void=>{
-  if(framePending)return;
+ function redraw():void{
+  if(!scene||!camera||framePending)return;
   framePending=true;
   requestAnimationFrame(()=>{
    framePending=false;
@@ -148,7 +158,7 @@ export async function mountLookdev(value:string):Promise<void>{
    document.body.dataset.drawCalls=String(display.renderer.info.render.calls);
    document.body.dataset.triangles=String(display.renderer.info.render.triangles);
   });
- };
+ }
  window.addEventListener('resize',redraw);
  orbit?.addEventListener('change',redraw);
  display.renderer.domElement.addEventListener('webglcontextrestored',redraw);
