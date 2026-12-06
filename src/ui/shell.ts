@@ -1,6 +1,7 @@
 import type { EventBus } from '../core/events.ts';
 import type { Visit,Profile } from '../save/visit.ts';
 import { cleanSettings } from '../input/settings.ts';
+import { queryTimeMinutes } from '../render/cafe-clock.ts';
 export function mountShell(bus: EventBus,visit: Visit,save:()=>Promise<void>): void {
   const body=document.body, title=document.querySelector<HTMLElement>('#title-screen')!,creator=document.querySelector<HTMLElement>('#creator')!,hud=document.querySelector<HTMLElement>('#play-hud')!,form=document.querySelector<HTMLFormElement>('#patron-form')!,settings=document.querySelector<HTMLDialogElement>('#settings-dialog')!,settingsForm=document.querySelector<HTMLFormElement>('#settings-form')!;
   let playing=false;
@@ -18,9 +19,86 @@ export function mountShell(bus: EventBus,visit: Visit,save:()=>Promise<void>): v
   for(const [name,value] of Object.entries(visit.settings)){
     const input=settingsForm.elements.namedItem(name);if(input instanceof HTMLInputElement){if(input.type==='checkbox')input.checked=Boolean(value);else input.value=String(value);}else if(input instanceof HTMLSelectElement)input.value=String(value);
   }
-  settingsForm.addEventListener('input',()=>{const data=new FormData(settingsForm);Object.assign(visit.settings,cleanSettings({reducedMotion:data.has('reducedMotion'),catMode:data.has('catMode'),leftHanded:data.has('leftHanded'),holdToggle:data.has('holdToggle'),captions:data.has('captions'),holdMs:Number(data.get('holdMs')),tier:String(data.get('tier')),soundfont:data.get('soundfont')==='c64'?'c64':'aero',master:Number(data.get('master')),music:Number(data.get('music')),effects:Number(data.get('effects'))}));applySettings();void save();});
-  document.querySelectorAll<HTMLButtonElement>('[data-settings]').forEach(button=>{button.onclick=()=>{bus.emit('session',{playing:false});settings.showModal();};});
-  document.querySelector<HTMLButtonElement>('#close-settings')!.onclick=()=>settings.close();settings.addEventListener('close',()=>bus.emit('session',{playing}));
+  const timeSlider = document.querySelector<HTMLInputElement>('#time-slider')!;
+  const timeReadout = document.querySelector<HTMLOutputElement>('#time-readout')!;
+  const timeFormatter = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });
+  const timeNow = (): number => {
+    const now = new Date();
+    return now.getHours() * 60 + now.getMinutes();
+  };
+  const formatTime = (minutes: number): string => timeFormatter.format(
+    new Date(Date.UTC(2026, 0, 1, Math.floor(minutes / 60), minutes % 60)),
+  );
+  // The left edge is sunrise (06:00), and the right edge is 05:59.
+  const toSlider = (minutes: number): number => (minutes + 1080) % 1440;
+  const fromSlider = (position: number): number => (position + 360) % 1440;
+  const syncTime = (): void => {
+    const fixed = queryTimeMinutes(new URLSearchParams(location.search));
+    const chosen = fixed ?? visit.settings.timeMinutes;
+    const minutes = chosen ?? timeNow();
+    const label = formatTime(minutes);
+    timeSlider.value = String(toSlider(minutes));
+    timeSlider.setAttribute('aria-valuetext', label);
+    timeReadout.textContent = `${label} · ${chosen === null ? 'Device time' : 'Manual time'}`;
+  };
+  let timeTimer = 0, saveTimer = 0;
+  const scheduleTime = (): void => {
+    clearTimeout(timeTimer);
+    if (!settings.open) return;
+    syncTime();
+    const now = new Date();
+    timeTimer = window.setTimeout(scheduleTime, 60_000 - now.getSeconds() * 1000 - now.getMilliseconds());
+  };
+  const clearDiagnosticTime = (): void => {
+    const url = new URL(location.href);
+    if (!url.searchParams.has('time')) return;
+    url.searchParams.delete('time');
+    history.replaceState(history.state, '', url);
+  };
+  settingsForm.addEventListener('input', event => {
+    if (event.target === timeSlider) {
+      visit.settings.timeMinutes = fromSlider(Number(timeSlider.value));
+      clearDiagnosticTime();
+      syncTime();
+      bus.emit('clock:change', undefined);
+      clearTimeout(saveTimer);
+      saveTimer = window.setTimeout(() => { void save(); }, 180);
+      return;
+    }
+    const data=new FormData(settingsForm);Object.assign(visit.settings,cleanSettings({reducedMotion:data.has('reducedMotion'),catMode:data.has('catMode'),leftHanded:data.has('leftHanded'),holdToggle:data.has('holdToggle'),captions:data.has('captions'),holdMs:Number(data.get('holdMs')),tier:String(data.get('tier')),soundfont:data.get('soundfont')==='c64'?'c64':'aero',master:Number(data.get('master')),music:Number(data.get('music')),effects:Number(data.get('effects')),timeMinutes:visit.settings.timeMinutes}));applySettings();void save();
+  });
+  timeSlider.addEventListener('change', () => {
+    clearTimeout(saveTimer);
+    void save();
+  });
+  document.querySelector<HTMLButtonElement>('#time-system')!.onclick = () => {
+    clearTimeout(saveTimer);
+    visit.settings.timeMinutes = null;
+    clearDiagnosticTime();
+    syncTime();
+    bus.emit('clock:change', undefined);
+    void save();
+  };
+  document.querySelectorAll<HTMLButtonElement>('[data-settings]').forEach(button => {
+    button.onclick = () => {
+      bus.emit('session', { playing: false });
+      settings.showModal();
+      scheduleTime();
+    };
+  });
+  document.querySelector<HTMLButtonElement>('#close-settings')!.onclick = () => settings.close();
+  settings.addEventListener('close', () => {
+    clearTimeout(timeTimer);
+    clearTimeout(saveTimer);
+    void save();
+    bus.emit('session', { playing });
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && settings.open) scheduleTime();
+  });
+  window.addEventListener('pageshow', () => {
+    if (settings.open) scheduleTime();
+  });
   document.querySelector<HTMLButtonElement>('#leave')!.onclick=()=>{void save();setPlaying(false);document.querySelector('#start')!.textContent='Continue your visit';};
   document.querySelector<HTMLButtonElement>('#help')!.onclick=()=>{const help=document.querySelector<HTMLElement>('#controls')!;help.hidden=!help.hidden;};
   bus.on('chore:progress',({progress})=>{const meter=document.querySelector<HTMLProgressElement>('#water-progress')!;meter.hidden=false;meter.value=progress;document.querySelector('#task-copy')!.textContent=progress>=1?'Fresh water! Bring the bowl back to its mat.':`Filling the water bowl · ${Math.round(progress*100)}%`;});

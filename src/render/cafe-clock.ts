@@ -20,30 +20,30 @@ export function clockGi(state: DaylightState): GiLight {
     exteriorEmissionScale: .55 + 1.45 * state.practicalStrength };
 }
 
-/** Art review can pin a local clock time and sky independently. The game reads the device clock by default. */
-export function cafeClockSample(now: Date, query: URLSearchParams): DaylightState {
+/** A review URL takes precedence; Settings can pin a time when no diagnostic is present. */
+export function queryTimeMinutes(query: URLSearchParams): number | null {
   const fixed = query.get('time');
-  let clock = now;
-  if (fixed && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(fixed)) {
-    clock = new Date(now); clock.setHours(Number(fixed.slice(0, 2)), Number(fixed.slice(3)), 0, 0);
-  }
+  return fixed && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(fixed) ? Number(fixed.slice(0, 2)) * 60 + Number(fixed.slice(3)) : null;
+}
+export function cafeClockSample(now: Date, query: URLSearchParams, manualMinutes: number | null = null): DaylightState {
+  const minutes = queryTimeMinutes(query) ?? manualMinutes;
   const weather = query.get('weather');
-  return sampleDaylight(clock, weather === 'clear' ? 0 : weather === 'overcast' ? 1 : undefined);
+  return sampleDaylight(now, weather === 'clear' ? 0 : weather === 'overcast' ? 1 : undefined, minutes === null ? undefined : minutes / 60);
 }
 
 /** The render clock wakes a parked title/lookdev scene and catches up after a hidden tab resumes. */
-export function watchCafeClock(query: URLSearchParams, update: (state: DaylightState) => void): () => void {
+export function watchCafeClock(query: () => URLSearchParams, update: (state: DaylightState) => void, manualTime: () => number | null = () => null): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined;
   function refresh(): void {
     clearTimeout(timer);
     if (document.hidden) return;
-    const now = new Date(); update(cafeClockSample(now, query));
+    const now = new Date(); update(cafeClockSample(now, query(), manualTime()));
     const delay = 60_000 - now.getSeconds() * 1000 - now.getMilliseconds();
     timer = setTimeout(refresh, delay);
   }
   document.addEventListener('visibilitychange', refresh);
   window.addEventListener('pageshow', refresh);
-  if (document.hidden) update(cafeClockSample(new Date(), query));
+  if (document.hidden) update(cafeClockSample(new Date(), query(), manualTime()));
   else refresh();
   return () => { clearTimeout(timer); document.removeEventListener('visibilitychange', refresh); window.removeEventListener('pageshow', refresh); };
 }
