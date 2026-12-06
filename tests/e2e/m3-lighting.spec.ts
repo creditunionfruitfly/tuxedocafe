@@ -1,9 +1,12 @@
 import { expect, test } from '@playwright/test';
+import budgets from '../../data/render-budgets.json' with { type: 'json' };
+import { TIER_CONFIG, type Tier } from '../../src/core/tiers.ts';
 import { STARTUP_TIMEOUT } from './config.ts';
 
-for (const tier of ['ultra', 'desktop', 'phone', 'low'] as const) {
+for (const tier of Object.keys(TIER_CONFIG) as Tier[]) {
   test(`${tier} café lighting loads the full cast without shader errors`, async ({ page, isMobile }, info) => {
-    test.skip(isMobile !== (tier === 'phone' || tier === 'low'));
+    const mobileTier = !TIER_CONFIG[tier].desktop;
+    test.skip(isMobile !== mobileTier);
     const errors: string[] = [], bake: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
@@ -13,6 +16,13 @@ for (const tier of ['ultra', 'desktop', 'phone', 'low'] as const) {
     await expect(page.locator('body')).toHaveAttribute('data-cats', 'mochi,waffles,pepper,biscuit,clementine,juniper,pixel,duchess');
     await expect(page.locator('body')).toHaveAttribute('data-lighting', tier === 'ultra' ? 'raycast' : 'baked');
     await expect(page.locator('body')).toHaveAttribute('data-cat-shadows', tier === 'ultra' ? 'shadow-map' : tier === 'low' ? 'off' : 'posed-atlas');
+    const frame = await page.locator('body').evaluate(body => ({
+      draws: Number(body.dataset.drawCalls), triangles: Number(body.dataset.triangles),
+    }));
+    expect(frame.draws).toBeGreaterThan(0);
+    expect(frame.draws).toBeLessThanOrEqual(budgets.fullFrame.drawCalls);
+    expect(frame.triangles).toBeGreaterThan(0);
+    expect(frame.triangles).toBeLessThanOrEqual(budgets.fullFrame.submittedTriangles);
     if (tier === 'ultra') {
       expect(bake).toEqual([]);
       expect(Number(await page.locator('body').getAttribute('data-gi-probes'))).toBeGreaterThan(0);

@@ -22,6 +22,7 @@ One line per Codex session (AGENTS.md, Token budget). Shares come from `/status`
 | 2026-11-13 | M2-6 Waffles tuxedo UV review | artist and engine | Codex | A | Not reported | Baked the coat, face and fur maps and wired the chunky build into the resident viewer. |
 | 2026-12-05 | M3 shader-based resident fur | engine and artist | Codex | A | Not reported | Wired the eight fur finishes, baked Pepper’s flow map and measured the full-cast shell budget. |
 | 2026-12-05 | M3 café lighting and resident faces | master, engine and artist | Codex / GPT-6.1 Sol | A | Not reported | Runtime raycast lighting, posed cat shadows, a local-time sky and photo-referenced facial details. |
+| 2026-12-05 | M3 graphics follow-up | master and engine | Codex / GPT-6.1 Sol / GPT-6 Sol | A | Not reported | Full-frame ceiling, incandescent night lighting and a manual café clock. |
 
 ## Running totals
 

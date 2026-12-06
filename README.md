@@ -380,13 +380,13 @@ That is 31 prompts and 63 files, about 2.5 minutes of audio in all.
 | Budget | Desktop | Phone |
 | --- | --- | --- |
 | Frame time | 16.7 ms (60 fps) | 16.7 ms; 33.3 ms on low phones |
-| Draw calls | ≤ 300 | ≤ 80 |
+| Draw calls | ≤ 400 Ultra, ≤ 300 High and Default | ≤ 80 |
 | Tab memory | ≤ 1 GB | ≤ 500 MB |
 | First playable download | ≤ 20 MB | ≤ 20 MB |
 | Sidewalk pack | ≤ 15 MB | ≤ 15 MB |
 | SoundFont bank | ≤ 12 MB | ≤ 12 MB |
 
-The M3 shell budget also caps the full eight-resident Desktop frame at 300,000 submitted triangles, including shadow passes. [Full-cast measurements](docs/decisions/0005-resident-fur.md)
+The global full-frame ceiling is **900,000 submitted triangles and 400 draws**, including shadow and output passes. Desktop Ultra uses that allowance for the eight residents and their moving shadows. Desktop High and Default retain a 300,000-triangle target. The lower-tier draw targets and per-asset limits continue to apply. [Frame budget decision and measurements](docs/decisions/0008-full-frame-ceiling.md)
 
 ## Repository layout
 
