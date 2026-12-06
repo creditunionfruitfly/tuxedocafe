@@ -68,7 +68,7 @@ export async function mountLookdev(value:string):Promise<void>{
    resident?loadResidentTextures([resident],tier,display.renderer):[],
    walkPose?loader.loadAsync(assetUrl('art/cats/cat_anims.glb')):undefined,
   ]);
-  if(studio)applyResidentBuild(gltf.scene,resident);
+  if(resident)applyResidentBuild(gltf.scene,resident);
   const walk=clips?.animations.find(clip=>clip.name==='cat.loco.walk');
   if(walk){
    const mixer=new AnimationMixer(gltf.scene);
