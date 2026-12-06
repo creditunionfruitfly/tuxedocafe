@@ -1,0 +1,6 @@
+source: tools/art/resident-faces/check.mjs
+tool: "Deterministic local production-render comparison and decoded asset checks"
+date: '2026-12-05'
+license: original
+author_role: artist
+notes: "Original Tuxedo Cafe render or numeric comparison; no photograph pixels included."

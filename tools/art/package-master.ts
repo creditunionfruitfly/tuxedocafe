@@ -29,8 +29,8 @@ for (const asset of manifest.assets) {
   });
 }
 if (selected.size) throw new Error('Missing checkpoint targets: ' + [...selected].join(', '));
-manifest.sourceRevisions.mesh = 'art/cats/master/generate.ts and registered-rest.json.gz; original authored source 5f5090220aa3e94df18b96f11cfa0d311a0d9959; refined 2026-12-05';
-manifest.status = 'Local shared cat mesh refinement. Archived screenshots document the earlier 70b2dfc mesh.';
+manifest.sourceRevisions.mesh = 'art/cats/master/generate.ts with registered-rest.json.gz, refine-form.ts and details.ts. Original authored source 5f5090220aa3e94df18b96f11cfa0d311a0d9959.';
+manifest.status = 'M3 resident facial refinement. Matched renders and photo credits are in review/m3-resident-faces.';
 for (const asset of updates) {
   writeFileSync(asset.file, asset.archive);
   writeFileSync(asset.file + '.prov.yaml', asset.sidecar);

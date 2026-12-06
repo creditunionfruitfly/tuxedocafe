@@ -1,4 +1,5 @@
 import type {Anatomy} from './anatomy.ts';
+import {eyeAngles} from './anatomy.ts';
 import {smoothstep} from './sdf.ts';
 
 // Compact falloff: exactly stationary at and beyond the support boundary.
@@ -13,6 +14,30 @@ export function refineForm(reference: Float64Array, cat: Anatomy, lod: number) {
   for (let i = 0; i < reference.length; i += 3) {
     const x = reference[i]!, y = reference[i+1]!, z = reference[i+2]!;
     const side = Math.abs(x);
+    // Photo study: a feline cheek has a shallow zygomatic shelf below the
+    // orbit, then a hollow as it turns into the maxilla. Keep the actual lid
+    // margin/socket, leather and approved lower muzzle exactly stationary.
+    const leatherClearance = smoothstep(.001, .003, cat.labels.noseLeather!.eval(x,y,z));
+    const upperFace = smoothstep(.297,.301,y)*smoothstep(.195,.207,z)*leatherClearance;
+    let orbitalClearance = 1;
+    for (const eye of cat.eyes) {
+      const a = eyeAngles(eye,x,y,z);
+      orbitalClearance *= smoothstep(.0145,.0200,a.r);
+    }
+    const faceDetail = upperFace*orbitalClearance;
+    const arch = lobe((side-.028)/.019,(y-.306)/.015,(z-.218)/.029);
+    const hollow = lobe((side-.017)/.010,(y-.305)/.013,(z-.239)/.020);
+    const bridge = lobe(x/.010,(y-.318)/.021,(z-.238)/.023);
+    // Broad planes survive all LODs; the small alar transition fades out.
+    const fineFace = lod === 0 ? 1 : lod === 1 ? .55 : 0;
+    result[i] = result[i]! + Math.sign(x)*faceDetail*(.0028*arch-.00115*hollow);
+    result[i+2] = result[i+2]! + faceDetail*(.0011*arch-.0015*hollow+.00125*bridge);
+    const alar = lobe((side-.009)/.004,(y-.302)/.006,(z-.246)/.009);
+    result[i+2] = result[i+2]! - fineFace*faceDetail*.00075*alar;
+    // Lift the adjacent outer brow plane; leave the contact rim fully fixed.
+    const brow = lobe((side-.028)/.013,(y-.335)/.009,(z-.226)/.019);
+    result[i+1] = result[i+1]! + faceDetail*.00085*brow;
+    result[i+2] = result[i+2]! + faceDetail*.00065*brow;
     // Redistribute the proud dewlap into the keel and the lateral pectorals.
     const throat = lobe(x/.048, (y-.211)/.061, (z-.181)/.045);
     const sternum = lobe(x/.037, (y-.185)/.043, (z-.152)/.041);
@@ -33,7 +58,6 @@ export function refineForm(reference: Float64Array, cat: Anatomy, lod: number) {
 
     // The original nose leather, sockets and lower chin stay stationary.
     // Give both halves of the closed lip the same shallow front/back relief.
-    const leatherClearance = smoothstep(.001, .003, cat.labels.noseLeather!.eval(x,y,z));
     const face = smoothstep(.230, .242, z)*leatherClearance;
     if (face === 0) continue;
     const lip = cat.mouth.slitY(x,z);

@@ -8,8 +8,10 @@ import { Vector3 } from 'three';
 import { io } from '../../art/gltf.ts';
 import { ASSET_TRIANGLE_CAPS } from '../../art/triangle-budgets.ts';
 
-const [baseline, candidate] = process.argv.slice(2);
-if (!baseline || !candidate) throw new Error('Usage: node check-contracts.mjs BASELINE_GLB_DIR CANDIDATE_GLB_DIR');
+const [baseline, candidate, mode] = process.argv.slice(2);
+if (!baseline || !candidate || (mode && mode !== '--faces')) {
+  throw new Error('Usage: node check-contracts.mjs BASELINE_GLB_DIR CANDIDATE_GLB_DIR [--faces]');
+}
 await MeshoptDecoder.ready;
 
 async function readModel(directory, lod) {
@@ -49,7 +51,8 @@ function checkSurface(before, after) {
   }
 }
 
-const sculptedAttributes = new Set(['POSITION', 'NORMAL', 'JOINTS_0', 'WEIGHTS_0']);
+const surfaceAttributes = new Set(['POSITION', 'NORMAL']);
+const bodyAttributes = mode === '--faces' ? surfaceAttributes : new Set([...surfaceAttributes, 'JOINTS_0', 'WEIGHTS_0']);
 for (let lod = 0; lod <= 2; lod++) {
   const a = await readModel(baseline, lod), b = await readModel(candidate, lod);
   for (const key of ['scenes', 'nodes', 'materials', 'samplers', 'textures', 'skins', 'extensionsRequired']) {
@@ -73,7 +76,9 @@ for (let lod = 0; lod <= 2; lod++) {
       equalAccessor(old.getIndices(), current.getIndices(), 'indexed topology');
       assert.deepEqual(current.listSemantics().sort(), old.listSemantics().sort());
       for (const key of current.listSemantics()) {
-        if (mesh.getName() !== 'cat_body' || !sculptedAttributes.has(key)) {
+        const bodyEdit = mesh.getName() === 'cat_body' && bodyAttributes.has(key);
+        const whiskerEdit = mode === '--faces' && mesh.getName() === 'cat_whisker' && surfaceAttributes.has(key);
+        if (!bodyEdit && !whiskerEdit) {
           equalAccessor(old.getAttribute(key), current.getAttribute(key), key);
         }
       }
