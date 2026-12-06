@@ -164,6 +164,7 @@ if ( cafeClockActive > 0.5 ) {
                 + 0.75 * max( 0.0, dot( receiver, -normalize( d2 ) ) ) / ( 1.0 + 0.35 * dot( d2, d2 ) );
       float scattered = 0.12 + warm * 0.65;
       practicalLight = mix( practicalLight, cafeLampColor * ( scattered + 0.75 * pools ), cafeNight );
+      practicalLight += cafeNight * vec3( 1.0, 0.84, 0.68 ) * 0.065;
     }
     reflectedLight.indirectDiffuse += diffuseColor.rgb * practicalLight * cafePractical;
   }

@@ -1,7 +1,7 @@
 /** Deterministic, bounded diffuse transport; no renderer dependency (runs in a worker). */
 export type Vec3 = [number, number, number];
 /** Full edge vectors, outward normal u×v; power is radiant W, color is linear RGB. */
-export interface GiAreaLight { center: Vec3; u: Vec3; v: Vec3; color: Vec3; power: number }
+export interface GiAreaLight { center: Vec3; u: Vec3; v: Vec3; color: Vec3; power: number; interiorOnly?: boolean }
 /** emissionColor is a linear RGB chromaticity with unit luminance; blending
  * preserves the geometry's calibrated power and its importance-sampling PDF. */
 export interface GiLight { skyTop: Vec3; skyHorizon: Vec3; skyGround: Vec3; direction: Vec3; color: Vec3; intensity: number; areaLights?: readonly GiAreaLight[]; emissionScale?: number; emissionColor?: Vec3; emissionColorMix?: number; exteriorEmissionScale?: number }
@@ -361,6 +361,7 @@ export function solveGiFields(bvh: TriangleBvh, grid: GiGrid, light: GiLight) {
   // Every exterior receiver remains beyond at least one grid edge even after
   // its 8 cm normal offset. Only boundary texels can contribute to its taps.
   const exteriorCoefficients = same ? coefficients : solveGi(bvh, grid,
-    { ...light, emissionScale: light.exteriorEmissionScale, emissionColorMix: 0 }, true);
+    { ...light, emissionScale: light.exteriorEmissionScale, emissionColorMix: 0,
+      areaLights: light.areaLights?.filter(source => !source.interiorOnly) }, true);
   return { coefficients, exteriorCoefficients };
 }
