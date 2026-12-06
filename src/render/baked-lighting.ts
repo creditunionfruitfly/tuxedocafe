@@ -84,9 +84,11 @@ export function bindCafeBake(root: Object3D, lightMap: Texture, bake: CafeBake):
 }
 
 /** Reuses coefficients and weights; moving the player allocates no new objects. */
-export function makeRoomProbe(samples: RoomProbe[]): { light: LightProbe; update(x: number, y: number, z: number): void } {
+export function makeRoomProbe(samples: RoomProbe[]) {
   const light = new LightProbe(), weights = new Float64Array(samples.length);
-  return { light, update(x, y, z) {
+  const tint: RGB = [1, 1, 1], position: RGB = [0, 1.3, 2.2];
+  function update(x: number, y: number, z: number): void {
+    position[0] = x; position[1] = y; position[2] = z;
     let sum = 0;
     for (let i = 0; i < samples.length; i++) {
       const p = samples[i]!.position, d = (x - p[0]) ** 2 + (y - p[1]) ** 2 + (z - p[2]) ** 2;
@@ -98,7 +100,11 @@ export function makeRoomProbe(samples: RoomProbe[]): { light: LightProbe; update
         const c = samples[i]!.sh[coefficient]!, w = weights[i]! / sum;
         v.x += c[0] * w; v.y += c[1] * w; v.z += c[2] * w;
       }
+      v.x *= tint[0]; v.y *= tint[1]; v.z *= tint[2];
     }
+  }
+  return { light, update, setTint(r: number, g: number, b: number): void {
+    tint[0] = r; tint[1] = g; tint[2] = b; update(...position);
   } };
 }
 

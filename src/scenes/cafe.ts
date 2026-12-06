@@ -6,8 +6,10 @@ import { assetUrl } from '../core/assets.ts';
 import { parseTier, type Tier } from '../core/tiers.ts';
 import { loadCafeBake, useRoomProbe } from '../render/baked-lighting.ts';
 import { createCatShadows, type CatShadows } from '../render/cat-shadows.ts';
-import type { createCafeGi, GiLight } from '../render/gi/cafe-gi.ts';
-import { withWindowLight } from '../render/gi/window-source.ts';
+import { cafeClockSample, clockGi, watchCafeClock } from '../render/cafe-clock.ts';
+import { bindCafeSky } from '../render/cafe-sky.ts';
+import type { DaylightState } from '../render/daylight.ts';
+import type { createCafeGi } from '../render/gi/cafe-gi.ts';
 import { supportsHdrTarget } from '../render/scene-output.ts';
 
 type Caster = { readonly root: Object3D };
@@ -36,7 +38,7 @@ function disposeMeshes(root: Object3D): void {
   for (const texture of textures) texture.dispose();
 }
 
-export function createCafe(renderer: WebGLRenderer): Cafe {
+export function createCafe(renderer: WebGLRenderer, options: { invalidate?: () => void } = {}): Cafe {
   const scene = new Scene();
   scene.background = new Color('#d6e9e2');
   const camera = new PerspectiveCamera(61, 1, .04, 60);
@@ -52,13 +54,29 @@ export function createCafe(renderer: WebGLRenderer): Cafe {
   sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, far: 36 });
   sun.shadow.normalBias = .016; scene.add(sun, sun.target);
-  const direction = new Vector3().subVectors(sun.position, sun.target.position).normalize();
-  const daylight: GiLight = { skyTop: [.65, .95, 1.4], skyHorizon: [1.1, 1.16, 1.2], skyGround: [.23, .21, .18], direction: direction.toArray(), color: [sun.color.r, sun.color.g, sun.color.b], intensity: sun.intensity };
+  const query = new URLSearchParams(location.search), direction = new Vector3();
+  let daylight = cafeClockSample(new Date(), query), solvedBucket = daylight.bucket;
+  let sky: ReturnType<typeof bindCafeSky> | undefined;
+  let stopClock: (() => void) | undefined;
   let environmentMap: ReturnType<PMREMGenerator['fromScene']> | undefined;
   let bake: Awaited<ReturnType<typeof loadCafeBake>> | undefined, gi: ReturnType<typeof createCafeGi> | undefined;
   let room: Object3D | undefined, tier: Tier = 'desktop', residents: readonly Caster[] = [], shadows: CatShadows | undefined;
   const objects = new Map<string, Object3D>();
   const stats = document.body.dataset;
+
+  function updateSky(state: DaylightState): void {
+    daylight = state;
+    direction.fromArray(state.direction);
+    sun.position.copy(sun.target.position).addScaledVector(direction, 12);
+    sun.color.fromArray(state.color); sun.intensity = state.intensity;
+    sky?.update(state);
+    if (scene.background instanceof Color) scene.background.fromArray(state.skyHorizon);
+    bake?.probe.setTint(...state.probeTint);
+    if (gi && state.bucket !== solvedBucket) { solvedBucket = state.bucket; gi.setLight(clockGi(state)); }
+    stats.localHour = state.localHour.toFixed(3); stats.cloudCover = state.cloudCover.toFixed(3);
+    stats.celestialLight = state.sunVisibility >= state.moonVisibility ? 'sun' : 'moon';
+    options.invalidate?.();
+  }
 
   async function loadBaked(root: Object3D): Promise<void> {
     if (supportsHdrTarget(renderer)) {
@@ -71,11 +89,12 @@ export function createCafe(renderer: WebGLRenderer): Cafe {
   return {
     scene, camera, object: id => objects.get(id),
     updateLighting(x, y, z) { bake?.probe.update(x, y, z); },
-    lightHand(root) { if (gi) gi.attach(root); else useRoomProbe(root); },
+    lightHand(root) { if (gi) gi.attach(root); else useRoomProbe(root); sky?.attachSubject(root); },
     setResidents(cast) {
       residents = cast;
       for (const { root } of cast) {
-        gi?.attach(root);
+        if (gi) gi.attach(root); else useRoomProbe(root);
+        sky?.attachSubject(root);
         root.traverse(node => {
           if (node instanceof Mesh) { node.castShadow = !!gi && node.castShadow; node.receiveShadow = !!gi; }
         });
@@ -83,7 +102,7 @@ export function createCafe(renderer: WebGLRenderer): Cafe {
       if (room && cast.length && !gi && tier !== 'low') shadows ??= createCatShadows(room, tier === 'ultra' ? 'high' : tier);
       stats.catShadows = cast.length ? gi ? 'shadow-map' : shadows ? 'posed-atlas' : 'off' : 'off';
     },
-    updateShadows() { shadows?.update(residents, direction); },
+    updateShadows() { shadows?.update(residents, direction, daylight.shadowStrength); },
     async load(selected = parseTier(stats.tier ?? null) ?? 'desktop') {
       tier = selected;
       const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -101,19 +120,22 @@ export function createCafe(renderer: WebGLRenderer): Cafe {
       if (tier === 'ultra') {
         try {
           const { createCafeGi } = await import('../render/gi/cafe-gi.ts');
-          gi = createCafeGi(room, withWindowLight(daylight), status => {
+          gi = createCafeGi(room, clockGi(daylight), status => {
             stats.giTriangles = String(status.triangles); stats.giProbes = String(status.probes);
             stats.giUpdates = String(status.updates); stats.giMs = String(Math.round(status.milliseconds));
+            stats.giState = status.state; options.invalidate?.();
           });
-          await gi.ready; stats.lighting = 'raycast'; return;
+          await gi.ready; stats.lighting = 'raycast';
         } catch (error) {
           gi?.dispose(); gi = undefined;
           console.warn('Ultra lighting could not start. Loading the café lightmap.', error);
           stats.lighting = 'baked-fallback';
         }
       } else stats.lighting = 'baked';
-      await loadBaked(room);
+      if (!gi) await loadBaked(room);
+      sky = bindCafeSky(room, { baked: !gi });
+      stopClock = watchCafeClock(query, updateSky);
     },
-    dispose() { shadows?.dispose(); gi?.dispose(); bake?.dispose(); if (room) disposeMeshes(room); sun.dispose(); environmentMap?.dispose(); },
+    dispose() { stopClock?.(); sky?.dispose(); shadows?.dispose(); gi?.dispose(); bake?.dispose(); if (room) disposeMeshes(room); sun.dispose(); environmentMap?.dispose(); },
   };
 }

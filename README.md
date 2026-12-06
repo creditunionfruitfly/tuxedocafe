@@ -267,6 +267,7 @@ Perks are bought per use from the counter. If a perk needs a willing cat and non
 - **Shading:** soft wrap-diffuse ramp and rim light via `onBeforeCompile` on `MeshStandardMaterial`; ear thickness maps so backlit ears glow; a Kajiya–Kay-style sheen along the fur flow on desktop.
 - **Outlines:** inverted hull with a constant pixel width, tinted from the fur color; hover swaps it to the UI accent color.
 - **Café lighting.** Desktop Ultra traces three diffuse bounces against a spatial index of the room and outdoor geometry. Walls, furnishings, cats and the hand sample the resulting directional irradiance in world space. Other tiers use the second-UV lightmap and calibrated room probes.
+- **Local daylight.** The café reads the device’s local civil time. The sun crosses the window, clouds soften the key light, and the sky passes through sunset into moonlight. The outdoor scenery follows the same clock. For review, open `?lookdev=cafe&view=window` or `?lookdev=cafe&view=outdoor` and optionally add `&time=18:00&weather=clear`. [Clock and weather model](docs/decisions/0007-local-daylight.md)
 - **Cat shadows.** Ultra uses the posed meshes in its key-light shadow map. Other tiers above Low project the moving body, ears, paws and tail onto upward-facing surfaces. Low skips the cat shadow pass.
 - **Sidewalk:** an HDR panorama as `scene.background`, prefiltered with `PMREMGenerator` into `scene.environment`; about 40 m of sidewalk, low-poly storefronts, alpha-card trees, parked cars and a painted parallax backdrop; a sun aligned with the HDRI.
 
