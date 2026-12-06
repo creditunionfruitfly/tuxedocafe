@@ -1,6 +1,7 @@
-import { BackSide, Box3, Float32BufferAttribute, LessEqualDepth, Mesh, MeshStandardMaterial, Vector3, type Object3D } from 'three';
+import { BackSide, Box3, Color, Float32BufferAttribute, LessEqualDepth, Mesh, MeshStandardMaterial, Vector3, type Object3D } from 'three';
 import type { DaylightState } from './daylight.ts';
 import { addMaterialPatch } from './shaders/material-patches.ts';
+import { INCANDESCENT_RGB, pendantEmissionScale } from './pendant-light.ts';
 
 const OUTGOING = 'vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRadiance;';
 const SKY_FRAGMENT = `
@@ -98,8 +99,9 @@ export function bindCafeSky(room: Object3D, { baked = true }: { baked?: boolean 
   const sun = { value: new Vector3() }, moon = { value: new Vector3() };
   const cloud = { value: 0 }, phase = { value: 0 }, daylight = { value: 1 };
   const sunVisible = { value: 1 }, moonVisible = { value: 0 }, active = { value: 1 };
-  const tint = { value: new Vector3(1, 1, 1) }, practical = { value: 0 };
-  const seen = new Set<MeshStandardMaterial>(), lamps = new Map<MeshStandardMaterial, number>();
+  const tint = { value: new Vector3(1, 1, 1) }, practical = { value: 0 }, night = { value: 0 };
+  const lampColor = { value: new Vector3(...INCANDESCENT_RGB) }, incandescent = new Color(...INCANDESCENT_RGB);
+  const seen = new Set<MeshStandardMaterial>(), lamps = new Map<MeshStandardMaterial, { intensity: number; color: Color }>();
   const restoreCubes: (() => void)[] = [], cubeMeshes = new Set<Mesh>();
   const skyMaterials = new Map<MeshStandardMaterial, { side: MeshStandardMaterial['side']; depthWrite: boolean; depthTest: boolean; depthFunc: MeshStandardMaterial['depthFunc']; fog: boolean; giSky: unknown }>();
   let disposed = false;
@@ -111,7 +113,7 @@ export function bindCafeSky(room: Object3D, { baked = true }: { baked?: boolean 
     for (const material of Array.isArray(node.material) ? node.material : [node.material]) {
       if (!(material instanceof MeshStandardMaterial) || seen.has(material)) continue;
       seen.add(material);
-      if (material.name === 'light') lamps.set(material, material.emissiveIntensity);
+      if (material.name === 'light') lamps.set(material, { intensity: material.emissiveIntensity, color: material.emissive.clone() });
       if (material.name === 'sky') {
         skyMaterials.set(material, { side: material.side, depthWrite: material.depthWrite, depthTest: material.depthTest, depthFunc: material.depthFunc, fog: material.fog, giSky: material.userData.giSky });
         material.side = BackSide; material.depthWrite = false; material.depthTest = true; material.depthFunc = LessEqualDepth; material.fog = false;
@@ -137,10 +139,10 @@ if ( cafeSkyActive > 0.5 ) {
       if (!baked) continue;
       const diffuse = !subject && node.geometry.userData.bakedDaylight === true;
       addMaterialPatch(material, { key: `cafe-clock-room-${Number(diffuse)}`, apply(shader) {
-        Object.assign(shader.uniforms, { cafeBakeTint: tint, cafePractical: practical, cafeClockActive: active });
+        Object.assign(shader.uniforms, { cafeBakeTint: tint, cafePractical: practical, cafeNight: night, cafeLampColor: lampColor, cafeClockActive: active });
         shader.vertexShader = `varying vec3 vCafeClockWorld;\n${shader.vertexShader}`
           .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvCafeClockWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
-        shader.fragmentShader = `uniform vec3 cafeBakeTint; uniform float cafePractical; uniform float cafeClockActive; varying vec3 vCafeClockWorld;\n${shader.fragmentShader}`
+        shader.fragmentShader = `uniform vec3 cafeBakeTint; uniform vec3 cafeLampColor; uniform float cafePractical; uniform float cafeNight; uniform float cafeClockActive; varying vec3 vCafeClockWorld;\n${shader.fragmentShader}`
           .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
 if ( cafeClockActive > 0.5 ) {
   reflectedLight.indirectSpecular *= cafeBakeTint;
@@ -152,7 +154,19 @@ if ( cafeClockActive > 0.5 ) {
     vec3 d1 = vCafeClockWorld - vec3( 0.5, 2.5, -3.1 );
     vec3 d2 = vCafeClockWorld - vec3( -3.5, 2.5, -3.6 );
     float warm = 0.035 + 0.48 / ( 1.0 + 0.35 * dot( d0, d0 ) ) + 0.48 / ( 1.0 + 0.35 * dot( d1, d1 ) ) + 0.36 / ( 1.0 + 0.35 * dot( d2, d2 ) );
-    reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3( 1.0, 0.56, 0.24 ) * warm * cafePractical;
+    vec3 practicalLight = vec3( 1.0, 0.56, 0.24 ) * warm;
+    // Low tiers approximate the same pendant transport: broad room-surface
+    // bounce plus receiver-facing overhead pools. Existing AO runs afterward.
+    if ( cafeNight > 0.0 ) {
+      vec3 receiver = inverseTransformDirection( normal, viewMatrix );
+      float pools = max( 0.0, dot( receiver, -normalize( d0 ) ) ) / ( 1.0 + 0.35 * dot( d0, d0 ) )
+                + max( 0.0, dot( receiver, -normalize( d1 ) ) ) / ( 1.0 + 0.35 * dot( d1, d1 ) )
+                + 0.75 * max( 0.0, dot( receiver, -normalize( d2 ) ) ) / ( 1.0 + 0.35 * dot( d2, d2 ) );
+      float scattered = 0.12 + warm * 0.65;
+      practicalLight = mix( practicalLight, cafeLampColor * ( scattered + 0.75 * pools ), cafeNight );
+      practicalLight += cafeNight * vec3( 1.0, 0.84, 0.68 ) * 0.065;
+    }
+    reflectedLight.indirectDiffuse += diffuseColor.rgb * practicalLight * cafePractical;
   }
 }`);
       } });
@@ -166,10 +180,14 @@ if ( cafeClockActive > 0.5 ) {
     cloud.value = state.cloudCover; phase.value = state.cloudPhase; daylight.value = state.daylight;
     sunVisible.value = state.sunVisibility; moonVisible.value = state.moonVisibility;
     tint.value.fromArray(state.bakeTint); practical.value = state.practicalStrength;
-    for (const [lamp, original] of lamps) lamp.emissiveIntensity = original * (.55 + 1.45 * state.practicalStrength);
+    night.value = 1 - state.daylight;
+    for (const [lamp, original] of lamps) {
+      lamp.emissiveIntensity = original.intensity * pendantEmissionScale(state.practicalStrength, night.value);
+      lamp.emissive.copy(original.color).lerp(incandescent, night.value);
+    }
   }, dispose(): void {
     if (disposed) return; disposed = true; active.value = 0;
-    for (const [lamp, original] of lamps) lamp.emissiveIntensity = original;
+    for (const [lamp, original] of lamps) { lamp.emissiveIntensity = original.intensity; lamp.emissive.copy(original.color); }
     for (const restore of restoreCubes) restore();
     for (const [material, original] of skyMaterials) {
       Object.assign(material, { side: original.side, depthWrite: original.depthWrite, depthTest: original.depthTest, depthFunc: original.depthFunc, fog: original.fog });

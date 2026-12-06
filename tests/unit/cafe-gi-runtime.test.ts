@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { BoxGeometry, Group, HalfFloatType, Mesh, MeshStandardMaterial } from 'three';
+import { BoxGeometry, DataUtils, Group, HalfFloatType, Mesh, MeshStandardMaterial } from 'three';
 import { createCafeGi } from '../../src/render/gi/cafe-gi.ts';
 import { CAFE_GI_GRID, type GiLight } from '../../src/render/gi/transport.ts';
 const light: GiLight = { skyTop: [1, 1, 1], skyHorizon: [1, 1, 1], skyGround: [0, 0, 0], direction: [0, 1, 0], color: [1, 1, 1], intensity: 1 };
@@ -12,7 +12,7 @@ class FakeWorker {
   constructor() { FakeWorker.current = this; }
   respond(id: number) {
     const count = CAFE_GI_GRID.size.reduce((a, b) => a * b, 1);
-    this.onmessage?.({ data: { id, coefficients: new Float32Array(count * 16).fill(1), milliseconds: 20 } } as MessageEvent);
+    this.onmessage?.({ data: { id, coefficients: new Float32Array(count * 16).fill(1), exteriorCoefficients: new Float32Array(count * 16).fill(2), milliseconds: 20 } } as MessageEvent);
   }
 }
 afterEach(() => vi.unstubAllGlobals());
@@ -36,6 +36,16 @@ describe('café GI worker lifetime', () => {
     clone.onBeforeCompile(shader as never, {} as never);
     expect((shader.uniforms as Record<string, { value: { type: number; image: { data: unknown } } }>).cafeGi0?.value.type).toBe(HalfFloatType);
     expect((shader.uniforms as Record<string, { value: { image: { data: unknown } } }>).cafeGi0?.value.image.data).toBeInstanceOf(Uint16Array);
+    const data = (shader.uniforms as Record<string, { value: { image: { data: Uint16Array } } }>).cafeGi0!.value.image.data;
+    const count = CAFE_GI_GRID.size.reduce((a, b) => a * b, 1);
+    expect(data).toHaveLength(count * 8);
+    expect(DataUtils.fromHalfFloat(data[7 * 4]!)).toBe(1); // floor below window retains indoor field
+    const windowProbe = 7 + CAFE_GI_GRID.size[0] * 2;
+    expect(DataUtils.fromHalfFloat(data[windowProbe * 4]!)).toBe(2); // continuous aperture
+    expect(DataUtils.fromHalfFloat(data[CAFE_GI_GRID.size[0] * CAFE_GI_GRID.size[1] * 4]!)).toBe(1);
+    expect(DataUtils.fromHalfFloat(data[count * 4]!)).toBe(2);
+    expect(shader.fragmentShader.match(/texture\(cafeGi/g)).toHaveLength(4);
+    expect(shader.fragmentShader).toContain('p.z * 0.5 + (indoor ? 0.0 : 0.5)');
     gi.dispose(); gi.dispose(); gi.setLight(light);
     expect(mesh.material).toBe(original); expect(disposed).toHaveBeenCalledTimes(1); expect(worker.terminate).toHaveBeenCalledTimes(1); expect(gi.status.state).toBe('disposed');
   });

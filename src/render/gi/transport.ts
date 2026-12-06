@@ -1,8 +1,10 @@
 /** Deterministic, bounded diffuse transport; no renderer dependency (runs in a worker). */
 export type Vec3 = [number, number, number];
 /** Full edge vectors, outward normal u×v; power is radiant W, color is linear RGB. */
-export interface GiAreaLight { center: Vec3; u: Vec3; v: Vec3; color: Vec3; power: number }
-export interface GiLight { skyTop: Vec3; skyHorizon: Vec3; skyGround: Vec3; direction: Vec3; color: Vec3; intensity: number; areaLights?: readonly GiAreaLight[]; emissionScale?: number }
+export interface GiAreaLight { center: Vec3; u: Vec3; v: Vec3; color: Vec3; power: number; interiorOnly?: boolean }
+/** emissionColor is a linear RGB chromaticity with unit luminance; blending
+ * preserves the geometry's calibrated power and its importance-sampling PDF. */
+export interface GiLight { skyTop: Vec3; skyHorizon: Vec3; skyGround: Vec3; direction: Vec3; color: Vec3; intensity: number; areaLights?: readonly GiAreaLight[]; emissionScale?: number; emissionColor?: Vec3; emissionColorMix?: number; exteriorEmissionScale?: number }
 export interface GiGeometry { triangles: Float32Array; colors: Float32Array; emission: Float32Array }
 export interface GiGrid { min: Vec3; max: Vec3; size: Vec3; rays: number; bounces: number }
 export const CAFE_GI_GRID: GiGrid = { min: [-4.85, .10, -4.85], max: [4.85, 3.22, 2.85], size: [15, 6, 13], rays: 96, bounces: 3 };
@@ -200,6 +202,13 @@ function sampleSource(bvh: TriangleBvh, state: Lighting, sample: number, target:
   let selected = fraction((sample + .5) * .754877666) * state.power;
   if (selected < state.geometryPower) {
     bvh.sampleEmitter(selected / state.geometryPower, sample, target);
+    const color = state.light.emissionColor, blend = state.light.emissionColorMix ?? 0;
+    if (color && blend > 0) {
+      const energy = luminance(target.r, target.g, target.b);
+      target.r += (energy * color[0] - target.r) * blend;
+      target.g += (energy * color[1] - target.g) * blend;
+      target.b += (energy * color[2] - target.b) * blend;
+    }
     target.r *= state.emission; target.g *= state.emission; target.b *= state.emission;
     target.weight *= state.power / state.geometryPower; return true;
   }
@@ -246,7 +255,15 @@ function traceInto(bvh: TriangleBvh, origin: Vec3, direction: Vec3, state: Light
     }
     const at = hit.triangle * 3, emission = bvh.geometry.emission;
     // Secondary emissive hits are already represented by next-event sampling.
-    if (bounce === 0 && primaryEmission) { output[0] += r * emission[at]! * state.emission; output[1] += g * emission[at + 1]! * state.emission; output[2] += b * emission[at + 2]! * state.emission; }
+    if (bounce === 0 && primaryEmission) {
+      const color = light.emissionColor, blend = light.emissionColorMix ?? 0;
+      const energy = luminance(emission[at]!, emission[at + 1]!, emission[at + 2]!);
+      for (let channel = 0; channel < 3; channel++) {
+        const original = emission[at + channel]!;
+        const value = color ? original + (energy * color[channel]! - original) * blend : original;
+        output[channel] = output[channel]! + (channel === 0 ? r : channel === 1 ? g : b) * value * state.emission;
+      }
+    }
     if (bounce === bounces) break;
     const nx = hit.nx, ny = hit.ny, nz = hit.nz;
     ox += dx * hit.distance + nx * .003; oy += dy * hit.distance + ny * .003; oz += dz * hit.distance + nz * .003;
@@ -280,7 +297,7 @@ export function traceRadiance(bvh: TriangleBvh, origin: Vec3, direction: Vec3, l
 }
 
 /** Four RGB L1 coefficients already convolved with the Lambert cosine kernel. */
-export function solveGi(bvh: TriangleBvh, grid: GiGrid, light: GiLight): Float32Array {
+export function solveGi(bvh: TriangleBvh, grid: GiGrid, light: GiLight, boundaryOnly = false): Float32Array {
   if (!grid.size.every(n => Number.isInteger(n) && n > 0) || grid.size[0] * grid.size[1] * grid.size[2] > 4096 || !grid.min.every(Number.isFinite) || !grid.max.every(Number.isFinite) || !Number.isFinite(grid.rays) || !Number.isFinite(grid.bounces)) throw new Error('Invalid or over-budget café GI grid.');
   const count = grid.size[0] * grid.size[1] * grid.size[2], out = new Float32Array(count * 16);
   const rays = Math.max(16, Math.min(256, Math.floor(grid.rays))), bounces = Math.max(0, Math.min(4, Math.floor(grid.bounces)));
@@ -292,6 +309,7 @@ export function solveGi(bvh: TriangleBvh, grid: GiGrid, light: GiLight): Float32
     directions[ray * 3] = Math.cos(phi) * radius; directions[ray * 3 + 1] = h; directions[ray * 3 + 2] = Math.sin(phi) * radius;
   }
   for (let z = 0; z < grid.size[2]; z++) for (let y = 0; y < grid.size[1]; y++) for (let x = 0; x < grid.size[0]; x++) {
+    if (boundaryOnly && x > 0 && x < grid.size[0] - 1 && y > 0 && y < grid.size[1] - 1 && z > 0 && z < grid.size[2] - 1) continue;
     const index = x + grid.size[0] * (y + grid.size[1] * z), at = index * 16;
     origin[0] = grid.min[0] + (grid.max[0] - grid.min[0]) * x / Math.max(1, grid.size[0] - 1);
     origin[1] = grid.min[1] + (grid.max[1] - grid.min[1]) * y / Math.max(1, grid.size[1] - 1);
@@ -331,4 +349,19 @@ export function solveGi(bvh: TriangleBvh, grid: GiGrid, light: GiLight): Float32
     for (let k = 4; k < 16; k++) out[at + k] = out[at + k]! * contraction;
   }
   return out;
+}
+
+/** The outdoor meshes lie beyond the indoor grid. Retain their original
+ * practical field instead of clamping them to the brighter indoor boundary.
+ * Both fields still trace real source visibility and colored surface bounces. */
+export function solveGiFields(bvh: TriangleBvh, grid: GiGrid, light: GiLight) {
+  const coefficients = solveGi(bvh, grid, light);
+  const same = light.exteriorEmissionScale === undefined ||
+    (light.exteriorEmissionScale === light.emissionScale && !light.emissionColorMix);
+  // Every exterior receiver remains beyond at least one grid edge even after
+  // its 8 cm normal offset. Only boundary texels can contribute to its taps.
+  const exteriorCoefficients = same ? coefficients : solveGi(bvh, grid,
+    { ...light, emissionScale: light.exteriorEmissionScale, emissionColorMix: 0,
+      areaLights: light.areaLights?.filter(source => !source.interiorOnly) }, true);
+  return { coefficients, exteriorCoefficients };
 }
