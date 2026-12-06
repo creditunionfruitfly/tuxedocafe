@@ -5,13 +5,12 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { Vector3 } from 'three';
 import { formatStamp } from './core/build-info.ts';
 import { assetUrl } from './core/assets.ts';
-import { useRoomProbe } from './render/baked-lighting.ts';
 import { FixedLoop,FIXED_STEP } from './core/loop.ts';
 import { EventBus } from './core/events.ts';
 import { parseFlags } from './core/flags.ts';
 import { watchUpdates } from './core/update-check.ts';
 import { SaveStore,browserStorage } from './core/storage.ts';
-import { TierBenchmark,chooseTier,needsTierReload,parseTier,probeDevice,TIER_CONFIG } from './core/tiers.ts';
+import { TierBenchmark,chooseTier,parseTier,probeDevice,residentLod } from './core/tiers.ts';
 import { createRenderer } from './render/renderer.ts';
 import { waitForGpu } from './render/warmup.ts';
 import { mountLookdev } from './scenes/lookdev.ts';
@@ -63,7 +62,7 @@ try {
     const cat=cast&&closeup.pick(ray,cast.residents,Infinity);if(cat)enterCatView(cat);
   }),hand=createHand(camera);
   const gl=display.renderer.getContext() as WebGL2RenderingContext,probe=probeDevice(gl),benchmark=new TierBenchmark();
-  const override=parseTier(new URLSearchParams(location.search).get('tier')),requestedTier=parseTier(visit.settings.tier)??override;
+  const override=parseTier(new URLSearchParams(location.search).get('tier')),requestedTier=override??parseTier(visit.settings.tier);
   let tier=requestedTier??(probe.mobile?'phone':'desktop');
   if(requestedTier)display.configure(tier);
   let playing=false,paused=false,benchmarkDone=!!requestedTier,tierReloadPending=false,redraw=true,waitForFinalFrame=false,tierPreference=visit.settings.tier;
@@ -138,7 +137,7 @@ try {
         const selected=chooseTier(probe,result);
         body.dataset.benchmarkMs=result.toFixed(1);
         // Only the loaded cat assets still require a page reload to change profiles.
-        if(cast&&needsTierReload(TIER_CONFIG[tier].desktop,selected)){
+        if(cast&&residentLod(tier)!==residentLod(selected)){
           tierReloadPending=true;const url=new URL(location.href);url.searchParams.set('tier',selected);location.replace(url.href);return;
         }
         benchmarkDone=true;continuous=playing||!!cast?.residents.length;
@@ -148,6 +147,7 @@ try {
     const elapsed=previousDraw&&continuous?frameTime-previousDraw:0;
     if(elapsed>0)display.adapt(elapsed);
     previousDraw=frameTime;
+    cafe.updateShadows();
     display.render(scene,watched?catView.camera:camera,watched?1.8:subject?-focusPoint.z:undefined);
     if(watched)submittedView=true;
     // Keep the cast (including its title-screen idle) from queuing draws ahead of input.
@@ -196,9 +196,9 @@ try {
       void save();bus.emit('notice',{text:'That SoundFont could not load. Please try again.'});
     });
   });
-  await cafe.load();const handLoader=new GLTFLoader();handLoader.setMeshoptDecoder(MeshoptDecoder);const gltf=await handLoader.loadAsync(assetUrl('art/hand.glb'));useRoomProbe(gltf.scene);hand.setModel(gltf.scene,gltf.animations);if(visit.profile)hand.customize(visit.profile.skin,visit.profile.sleeve);
+  await cafe.load(tier);const handLoader=new GLTFLoader();handLoader.setMeshoptDecoder(MeshoptDecoder);const gltf=await handLoader.loadAsync(assetUrl('art/hand.glb'));cafe.lightHand(gltf.scene);hand.setModel(gltf.scene,gltf.animations);if(visit.profile)hand.customize(visit.profile.skin,visit.profile.sleeve);
   // M2: the resident cast strolls the café behind ?flags=cats until the behavior engine lands.
-  if(flags.has('cats'))try{cast=await loadCast(tier,createRng('cafe'),display.renderer);for(const cat of cast.residents){scene.add(cat.root);cat.render(0);}body.dataset.cats=cast.residents.map(cat=>cat.id).join(',');}catch(error){console.warn('The cats could not load',error);}
+  if(flags.has('cats'))try{cast=await loadCast(tier,createRng('cafe'),display.renderer);for(const cat of cast.residents){scene.add(cat.root);cat.render(0);}cafe.setResidents(cast.residents);cafe.updateShadows();body.dataset.cats=cast.residents.map(cat=>cat.id).join(',');}catch(error){console.warn('The cats could not load',error);}
   // The first render skips the hidden hand. Compile every scene material before
   // input starts so the first reach cannot stall hover dwell or a floor tap.
   await display.compileAsync(scene,camera);
@@ -212,7 +212,7 @@ try {
     if(!continuous&&!redraw){if(previousDraw){previousDraw=0;loop.reset();}return;}
     redraw=false;frameDelta=frameTime&&!paused?Math.min(.1,Math.max(0,(time-frameTime)/1000)):0;frameTime=time;loop.frame(time);
   });
-  window.addEventListener('pagehide',()=>{releaseFrame();void save();});
+  window.addEventListener('pagehide',event=>{releaseFrame();void save();if(!event.persisted)cafe.dispose();});
 } catch(error) {
   failBoot(error);
 }

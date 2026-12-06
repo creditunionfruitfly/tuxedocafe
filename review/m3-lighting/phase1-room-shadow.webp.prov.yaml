@@ -1,0 +1,6 @@
+source: Original Tuxedo Cafe browser rendering, actual café and Mochi
+tool: Playwright Chromium SwiftShader; Pillow contact sheet
+date: '2026-12-05'
+license: CC0-1.0
+author_role: engine
+notes: Matched cameras; no UI overlay. Static Phase1 source0a3b86f,550Wwindow; all eight residents in matched room captures. Screenshot layout only, no generated imagery.

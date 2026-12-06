@@ -30,7 +30,7 @@ export async function mountLookdev(value:string):Promise<void>{
  const studio=resident!==null&&resident!=='juniper';
  const display=createRenderer(document.querySelector<HTMLCanvasElement>('#view')!);display.configure(tier);
  let scene:Scene,camera:PerspectiveCamera,bones=0,orbit:OrbitControls|undefined;
- if(asset==='cafe'){const cafe=createCafe(display.renderer);await cafe.load();scene=cafe.scene;camera=cafe.camera;}
+ if(asset==='cafe'){const cafe=createCafe(display.renderer);await cafe.load(tier);scene=cafe.scene;camera=cafe.camera;window.addEventListener('pagehide',event=>{if(!event.persisted)cafe.dispose();});}
  else{
   scene=new Scene();scene.background=new Color('#d7e5df');camera=new PerspectiveCamera(45,1,.01,30);
   scene.add(new HemisphereLight(0xffffff,0x8c7d6a,1.8));const key=new DirectionalLight(0xffefda,2.3);key.position.set(2,4,3);scene.add(key);

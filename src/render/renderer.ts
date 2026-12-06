@@ -1,10 +1,10 @@
-import { NeutralToneMapping, PCFSoftShadowMap, WebGLRenderer } from 'three';
+import { NeutralToneMapping, PCFShadowMap, WebGLRenderer } from 'three';
 import { createSceneOutput } from './scene-output.ts';
 import { TIER_CONFIG, parseTier, type Tier } from '../core/tiers.ts';
 export function createRenderer(canvas: HTMLCanvasElement) {
   const initial = parseTier(new URLSearchParams(location.search).get('tier'));
   const renderer = new WebGLRenderer({ canvas, antialias: false, depth: false, powerPreference: 'high-performance' });
-  renderer.toneMapping = NeutralToneMapping; renderer.shadowMap.type = PCFSoftShadowMap;
+  renderer.toneMapping = NeutralToneMapping; renderer.shadowMap.type = PCFShadowMap;
   const output = createSceneOutput(renderer);
   let tier: Tier = initial ?? (matchMedia('(pointer: coarse)').matches ? 'phone' : 'desktop'); let scale = TIER_CONFIG[tier].max as number; let average = 16.7; let frames = 0;
   const resize = (): void => {

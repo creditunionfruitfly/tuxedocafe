@@ -1,0 +1,702 @@
+[
+  {
+    "scenario": "desktop",
+    "conditions": {
+      "query": "time=12:00&weather=clear&flags=cats",
+      "cast": "all eight residents and hand loaded",
+      "camera": "default main caf\u00e9 title camera for metrics",
+      "baseline": "-base bypasses only createCatShadows via review route; all other current sources identical",
+      "sourceRevision": "0a3b86f",
+      "checkout": "/private/tmp/tux-m3-ultra-review",
+      "sourceMode": "static Phase1; time/weather query ignored",
+      "transcoder": "QA route serves original decoder files because node_modules symlink is outside Vite root",
+      "viewport": "1024x640,devicePixelRatio1,forcedtiers",
+      "costScope": "CPU render submission and atlas update measured separately;GPU EXT_disjoint_timer_query_webgl2;all eight residents and hand loaded,titlecamera,not physical phone"
+    },
+    "startup": 10466.626,
+    "metrics": {
+      "phase": "title",
+      "flags": "cats",
+      "tier": "desktop",
+      "aaRequested": "8",
+      "aaNative": "4",
+      "aaDensity": "8.01",
+      "aaResolve": "supersample",
+      "sceneBuffer": "1449x906",
+      "optics": "depth-and-highlight",
+      "liveVersion": "ok",
+      "catShadows": "posed-atlas",
+      "lighting": "baked",
+      "bake": "bee206e96da1",
+      "bakeResolution": "2048",
+      "cats": "mochi,waffles,pepper,biscuit,clementine,juniper,pixel,duchess",
+      "gpuReady": "true",
+      "drawCalls": "235",
+      "triangles": "518197",
+      "shaderPrograms": "34",
+      "ready": "true",
+      "closeup": "",
+      "gpuTimer": true,
+      "textureUnits": 32,
+      "renderer": "WebKit WebGL",
+      "residents": [
+        {
+          "id": "mochi",
+          "name": "master_cat",
+          "position": [
+            0.6,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "id": "waffles",
+          "name": "master_cat",
+          "position": [
+            1.1469398020301356,
+            0,
+            1.4731137890021841
+          ]
+        },
+        {
+          "id": "pepper",
+          "name": "master_cat",
+          "position": [
+            -1.0833684992976487,
+            0,
+            -1.8258900397922844
+          ]
+        },
+        {
+          "id": "biscuit",
+          "name": "master_cat",
+          "position": [
+            4.416024828096852,
+            0,
+            0.4899244266562164
+          ]
+        },
+        {
+          "id": "clementine",
+          "name": "master_cat",
+          "position": [
+            -3.046460731420666,
+            0,
+            -2.3388883038423955
+          ]
+        },
+        {
+          "id": "juniper",
+          "name": "master_cat",
+          "position": [
+            -1.505276012700051,
+            0,
+            0.9560965097043663
+          ]
+        },
+        {
+          "id": "pixel",
+          "name": "master_cat",
+          "position": [
+            2.2566402626234083,
+            0,
+            1.3928175457498548
+          ]
+        },
+        {
+          "id": "duchess",
+          "name": "master_cat",
+          "position": [
+            2.957378422002507,
+            0,
+            -0.4635160564402462
+          ]
+        }
+      ],
+      "displayHook": true
+    },
+    "timing": {
+      "cpuMedianMs": 1.2999999821186066,
+      "gpuMedianMs": 282.108042,
+      "gpuSamples": 8,
+      "maxActiveSamplers": 10,
+      "glError": 0,
+      "shadowUpdateMs": 0.11699999988079071,
+      "viewport": {
+        "width": 1024,
+        "height": 640
+      },
+      "backend": "Chromium SwiftShader software WebGL2; emulated viewport, no physical phone"
+    },
+    "errors": [],
+    "warnings": [
+      "[.WebGL-0x11400448000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "[.WebGL-0x11400448000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "[.WebGL-0x11400448000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "[.WebGL-0x11400448000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+      "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+      "THREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead."
+    ],
+    "requests": [
+      "/tuxedocafe/assets/art/lighting/cafe-daylight.json",
+      "/tuxedocafe/assets/art/lighting/cafe-daylight.png"
+    ],
+    "failures": []
+  },
+  {
+    "scenario": "low",
+    "conditions": {
+      "query": "time=12:00&weather=clear&flags=cats",
+      "cast": "all eight residents and hand loaded",
+      "camera": "default main caf\u00e9 title camera for metrics",
+      "baseline": "-base bypasses only createCatShadows via review route; all other current sources identical",
+      "sourceRevision": "0a3b86f",
+      "checkout": "/private/tmp/tux-m3-ultra-review",
+      "sourceMode": "static Phase1; time/weather query ignored",
+      "transcoder": "QA route serves original decoder files because node_modules symlink is outside Vite root",
+      "viewport": "1024x640,devicePixelRatio1,forcedtiers",
+      "costScope": "CPU render submission and atlas update measured separately;GPU EXT_disjoint_timer_query_webgl2;all eight residents and hand loaded,titlecamera,not physical phone"
+    },
+    "startup": 4592.196791999999,
+    "metrics": {
+      "phase": "title",
+      "flags": "cats",
+      "tier": "low",
+      "aaRequested": "1",
+      "aaNative": "0",
+      "aaDensity": "1.00",
+      "aaResolve": "single-sample",
+      "sceneBuffer": "870x544",
+      "optics": "off",
+      "liveVersion": "ok",
+      "catShadows": "off",
+      "lighting": "baked",
+      "bake": "bee206e96da1",
+      "bakeResolution": "2048",
+      "cats": "mochi,waffles,pepper,biscuit,clementine,juniper,pixel,duchess",
+      "gpuReady": "true",
+      "drawCalls": "82",
+      "triangles": "173989",
+      "shaderPrograms": "14",
+      "ready": "true",
+      "closeup": "",
+      "gpuTimer": true,
+      "textureUnits": 32,
+      "renderer": "WebKit WebGL",
+      "residents": [
+        {
+          "id": "mochi",
+          "name": "master_cat",
+          "position": [
+            0.6,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "id": "waffles",
+          "name": "master_cat",
+          "position": [
+            1.1599639283030152,
+            0,
+            1.4443503461160438
+          ]
+        },
+        {
+          "id": "pepper",
+          "name": "master_cat",
+          "position": [
+            -1.0833684992976487,
+            0,
+            -1.8258900397922844
+          ]
+        },
+        {
+          "id": "biscuit",
+          "name": "master_cat",
+          "position": [
+            4.416024828096852,
+            0,
+            0.4899244266562164
+          ]
+        },
+        {
+          "id": "clementine",
+          "name": "master_cat",
+          "position": [
+            -3.046460731420666,
+            0,
+            -2.3388883038423955
+          ]
+        },
+        {
+          "id": "juniper",
+          "name": "master_cat",
+          "position": [
+            -1.505276012700051,
+            0,
+            0.9560965097043663
+          ]
+        },
+        {
+          "id": "pixel",
+          "name": "master_cat",
+          "position": [
+            2.1550832823024706,
+            0,
+            1.4002332284804222
+          ]
+        },
+        {
+          "id": "duchess",
+          "name": "master_cat",
+          "position": [
+            2.9181083230815696,
+            0,
+            -0.4377839718562654
+          ]
+        }
+      ],
+      "displayHook": true
+    },
+    "timing": {
+      "cpuMedianMs": 0.5,
+      "gpuMedianMs": 49.656375,
+      "gpuSamples": 8,
+      "maxActiveSamplers": 9,
+      "glError": 0,
+      "shadowUpdateMs": null,
+      "viewport": {
+        "width": 1024,
+        "height": 640
+      },
+      "backend": "Chromium SwiftShader software WebGL2; emulated viewport, no physical phone"
+    },
+    "errors": [],
+    "warnings": [
+      "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+    ],
+    "requests": [
+      "/tuxedocafe/assets/art/lighting/cafe-daylight.json",
+      "/tuxedocafe/assets/art/lighting/cafe-daylight.png"
+    ],
+    "failures": []
+  },
+  {
+    "scenario": "phone-base",
+    "conditions": {
+      "query": "time=12:00&weather=clear&flags=cats",
+      "cast": "all eight residents and hand loaded",
+      "camera": "default main caf\u00e9 title camera for metrics",
+      "baseline": "-base bypasses only createCatShadows via review route; all other current sources identical",
+      "sourceRevision": "0a3b86f",
+      "checkout": "/private/tmp/tux-m3-ultra-review",
+      "sourceMode": "static Phase1; time/weather query ignored",
+      "transcoder": "QA route serves original decoder files because node_modules symlink is outside Vite root",
+      "viewport": "1024x640,devicePixelRatio1,forcedtiers",
+      "costScope": "CPU render submission and atlas update measured separately;GPU EXT_disjoint_timer_query_webgl2;all eight residents and hand loaded,titlecamera,not physical phone"
+    },
+    "startup": 4942.105042000003,
+    "metrics": {
+      "phase": "title",
+      "flags": "cats",
+      "tier": "phone",
+      "aaRequested": "2",
+      "aaNative": "0",
+      "aaDensity": "2.00",
+      "aaResolve": "supersample",
+      "sceneBuffer": "1303x815",
+      "optics": "off",
+      "liveVersion": "ok",
+      "catShadows": "posed-atlas",
+      "lighting": "baked",
+      "bake": "bee206e96da1",
+      "bakeResolution": "2048",
+      "cats": "mochi,waffles,pepper,biscuit,clementine,juniper,pixel,duchess",
+      "gpuReady": "true",
+      "drawCalls": "138",
+      "triangles": "237593",
+      "shaderPrograms": "15",
+      "ready": "true",
+      "closeup": "",
+      "gpuTimer": true,
+      "textureUnits": 32,
+      "renderer": "WebKit WebGL",
+      "residents": [
+        {
+          "id": "mochi",
+          "name": "master_cat",
+          "position": [
+            0.6,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "id": "waffles",
+          "name": "master_cat",
+          "position": [
+            1.1469398020301356,
+            0,
+            1.4731137890021844
+          ]
+        },
+        {
+          "id": "pepper",
+          "name": "master_cat",
+          "position": [
+            -1.0833684992976487,
+            0,
+            -1.8258900397922844
+          ]
+        },
+        {
+          "id": "biscuit",
+          "name": "master_cat",
+          "position": [
+            4.416024828096852,
+            0,
+            0.4899244266562164
+          ]
+        },
+        {
+          "id": "clementine",
+          "name": "master_cat",
+          "position": [
+            -3.046460731420666,
+            0,
+            -2.3388883038423955
+          ]
+        },
+        {
+          "id": "juniper",
+          "name": "master_cat",
+          "position": [
+            -1.505276012700051,
+            0,
+            0.9560965097043663
+          ]
+        },
+        {
+          "id": "pixel",
+          "name": "master_cat",
+          "position": [
+            2.2566402626234088,
+            0,
+            1.3928175457498546
+          ]
+        },
+        {
+          "id": "duchess",
+          "name": "master_cat",
+          "position": [
+            2.957378422002507,
+            0,
+            -0.4635160564402463
+          ]
+        }
+      ],
+      "displayHook": true
+    },
+    "timing": {
+      "cpuMedianMs": 0.800000011920929,
+      "gpuMedianMs": 102.434583,
+      "gpuSamples": 8,
+      "maxActiveSamplers": 9,
+      "glError": 0,
+      "shadowUpdateMs": 0,
+      "viewport": {
+        "width": 1024,
+        "height": 640
+      },
+      "backend": "Chromium SwiftShader software WebGL2; emulated viewport, no physical phone"
+    },
+    "errors": [],
+    "warnings": [
+      "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+    ],
+    "requests": [
+      "/tuxedocafe/assets/art/lighting/cafe-daylight.json",
+      "/tuxedocafe/assets/art/lighting/cafe-daylight.png"
+    ],
+    "failures": []
+  },
+  {
+    "scenario": "phone",
+    "conditions": {
+      "query": "time=12:00&weather=clear&flags=cats",
+      "cast": "all eight residents and hand loaded",
+      "camera": "default main caf\u00e9 title camera for metrics",
+      "baseline": "-base bypasses only createCatShadows via review route; all other current sources identical",
+      "sourceRevision": "0a3b86f",
+      "checkout": "/private/tmp/tux-m3-ultra-review",
+      "sourceMode": "static Phase1; time/weather query ignored",
+      "transcoder": "QA route serves original decoder files because node_modules symlink is outside Vite root",
+      "viewport": "1024x640,devicePixelRatio1,forcedtiers",
+      "costScope": "CPU render submission and atlas update measured separately;GPU EXT_disjoint_timer_query_webgl2;all eight residents and hand loaded,titlecamera,not physical phone"
+    },
+    "startup": 5056.9757089999985,
+    "metrics": {
+      "phase": "title",
+      "flags": "cats",
+      "tier": "phone",
+      "aaRequested": "2",
+      "aaNative": "0",
+      "aaDensity": "2.00",
+      "aaResolve": "supersample",
+      "sceneBuffer": "1303x815",
+      "optics": "off",
+      "liveVersion": "ok",
+      "catShadows": "posed-atlas",
+      "lighting": "baked",
+      "bake": "bee206e96da1",
+      "bakeResolution": "2048",
+      "cats": "mochi,waffles,pepper,biscuit,clementine,juniper,pixel,duchess",
+      "gpuReady": "true",
+      "drawCalls": "138",
+      "triangles": "237593",
+      "shaderPrograms": "15",
+      "ready": "true",
+      "closeup": "",
+      "gpuTimer": true,
+      "textureUnits": 32,
+      "renderer": "WebKit WebGL",
+      "residents": [
+        {
+          "id": "mochi",
+          "name": "master_cat",
+          "position": [
+            0.6,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "id": "waffles",
+          "name": "master_cat",
+          "position": [
+            1.1599777316871724,
+            0,
+            1.444319861702462
+          ]
+        },
+        {
+          "id": "pepper",
+          "name": "master_cat",
+          "position": [
+            -1.0833684992976487,
+            0,
+            -1.8258900397922844
+          ]
+        },
+        {
+          "id": "biscuit",
+          "name": "master_cat",
+          "position": [
+            4.416024828096852,
+            0,
+            0.4899244266562164
+          ]
+        },
+        {
+          "id": "clementine",
+          "name": "master_cat",
+          "position": [
+            -3.046460731420666,
+            0,
+            -2.3388883038423955
+          ]
+        },
+        {
+          "id": "juniper",
+          "name": "master_cat",
+          "position": [
+            -1.505276012700051,
+            0,
+            0.9560965097043663
+          ]
+        },
+        {
+          "id": "pixel",
+          "name": "master_cat",
+          "position": [
+            2.155015562600101,
+            0,
+            1.4002381733677731
+          ]
+        },
+        {
+          "id": "duchess",
+          "name": "master_cat",
+          "position": [
+            2.9180722502462415,
+            0,
+            -0.43776033480733123
+          ]
+        }
+      ],
+      "displayHook": true
+    },
+    "timing": {
+      "cpuMedianMs": 0.800000011920929,
+      "gpuMedianMs": 101.799833,
+      "gpuSamples": 8,
+      "maxActiveSamplers": 9,
+      "glError": 0,
+      "shadowUpdateMs": 0.11599999994039535,
+      "viewport": {
+        "width": 1024,
+        "height": 640
+      },
+      "backend": "Chromium SwiftShader software WebGL2; emulated viewport, no physical phone"
+    },
+    "errors": [],
+    "warnings": [
+      "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+    ],
+    "requests": [
+      "/tuxedocafe/assets/art/lighting/cafe-daylight.json",
+      "/tuxedocafe/assets/art/lighting/cafe-daylight.png"
+    ],
+    "failures": []
+  },
+  {
+    "scenario": "ultra",
+    "conditions": {
+      "query": "time=12:00&weather=clear&flags=cats",
+      "cast": "all eight residents and hand loaded",
+      "camera": "default main caf\u00e9 title camera for metrics",
+      "baseline": "-base bypasses only createCatShadows via review route; all other current sources identical",
+      "sourceRevision": "0a3b86f",
+      "checkout": "/private/tmp/tux-m3-ultra-review",
+      "sourceMode": "static Phase1; time/weather query ignored",
+      "transcoder": "QA route serves original decoder files because node_modules symlink is outside Vite root",
+      "viewport": "1024x640,devicePixelRatio1,forcedtiers",
+      "costScope": "CPU render submission and atlas update measured separately;GPU EXT_disjoint_timer_query_webgl2;all eight residents and hand loaded,titlecamera,not physical phone"
+    },
+    "startup": 6992.434042000001,
+    "metrics": {
+      "phase": "title",
+      "flags": "cats",
+      "tier": "ultra",
+      "aaRequested": "8",
+      "aaNative": "4",
+      "aaDensity": "8.01",
+      "aaResolve": "supersample",
+      "sceneBuffer": "1449x906",
+      "optics": "depth-and-highlight",
+      "liveVersion": "ok",
+      "catShadows": "shadow-map",
+      "giTriangles": "141504",
+      "giProbes": "1170",
+      "giUpdates": "1",
+      "giMs": "881",
+      "lighting": "raycast",
+      "cats": "mochi,waffles,pepper,biscuit,clementine,juniper,pixel,duchess",
+      "gpuReady": "true",
+      "drawCalls": "339",
+      "triangles": "747789",
+      "shaderPrograms": "36",
+      "ready": "true",
+      "closeup": "",
+      "gpuTimer": true,
+      "textureUnits": 32,
+      "renderer": "WebKit WebGL",
+      "residents": [
+        {
+          "id": "mochi",
+          "name": "master_cat",
+          "position": [
+            0.6,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "id": "waffles",
+          "name": "master_cat",
+          "position": [
+            1.1469398020301356,
+            0,
+            1.4731137890021844
+          ]
+        },
+        {
+          "id": "pepper",
+          "name": "master_cat",
+          "position": [
+            -1.0833684992976487,
+            0,
+            -1.8258900397922844
+          ]
+        },
+        {
+          "id": "biscuit",
+          "name": "master_cat",
+          "position": [
+            4.416024828096852,
+            0,
+            0.4899244266562164
+          ]
+        },
+        {
+          "id": "clementine",
+          "name": "master_cat",
+          "position": [
+            -3.046460731420666,
+            0,
+            -2.3388883038423955
+          ]
+        },
+        {
+          "id": "juniper",
+          "name": "master_cat",
+          "position": [
+            -1.505276012700051,
+            0,
+            0.9560965097043663
+          ]
+        },
+        {
+          "id": "pixel",
+          "name": "master_cat",
+          "position": [
+            2.2566402626234088,
+            0,
+            1.3928175457498546
+          ]
+        },
+        {
+          "id": "duchess",
+          "name": "master_cat",
+          "position": [
+            2.957378422002507,
+            0,
+            -0.4635160564402463
+          ]
+        }
+      ],
+      "displayHook": true
+    },
+    "timing": {
+      "cpuMedianMs": 1.5,
+      "gpuMedianMs": 292.391666,
+      "gpuSamples": 8,
+      "maxActiveSamplers": 13,
+      "glError": 0,
+      "shadowUpdateMs": null,
+      "viewport": {
+        "width": 1024,
+        "height": 640
+      },
+      "backend": "Chromium SwiftShader software WebGL2; emulated viewport, no physical phone"
+    },
+    "errors": [],
+    "warnings": [
+      "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+      "THREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead."
+    ],
+    "requests": [],
+    "failures": []
+  }
+]

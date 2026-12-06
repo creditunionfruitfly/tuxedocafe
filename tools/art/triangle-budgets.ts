@@ -10,6 +10,7 @@ export const ASSET_TRIANGLE_CAPS = {
 
 // Near-cat mesh ceilings for browser smoke tests, independent of resident LOD selection.
 export const NEAR_CAT_TRIANGLE_CAPS = {
+  ultra: 60_000,
   high: 60_000,
   desktop: 60_000,
   'mobile-high': 24_000,
