@@ -1,6 +1,7 @@
 export interface Probe { mobile: boolean; memory: number; cores: number; samples: number }
 const phone = { min: .7, max: .9, target: 60, shadows: false, aa: 2, desktop: false, optics: false } as const;
 export const TIER_CONFIG = {
+  ultra: { min: .85, max: 1, target: 60, shadows: true, aa: 8, desktop: true, optics: true },
   high: { min: 1, max: 1, target: 60, shadows: true, aa: 8, desktop: true, optics: true },
   desktop: { min: .85, max: 1, target: 60, shadows: true, aa: 8, desktop: true, optics: true },
   'mobile-high': { ...phone, optics: true },
