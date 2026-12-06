@@ -1,6 +1,7 @@
 import { sampleDaylight, type DaylightState } from './daylight.ts';
 import { withWindowLight } from './gi/window-source.ts';
 import type { GiLight, Vec3 } from './gi/transport.ts';
+import { INCANDESCENT_RGB, INCANDESCENT_LUMINANCE, pendantEmissionScale } from './pendant-light.ts';
 
 /** Scale the exterior aperture and practical emission in the same light state as the visible sky. */
 export function clockGi(state: DaylightState): GiLight {
@@ -8,7 +9,15 @@ export function clockGi(state: DaylightState): GiLight {
   const natural = state.daylight * (.16 + .84 * altitude) + .03 * state.twilight + .001 * state.moonVisibility;
   const power = 550 * natural * (1 - .34 * state.cloudCover);
   const peak = Math.max(.001, ...state.skyHorizon), color = state.skyHorizon.map(v => v / peak) as Vec3;
-  return withWindowLight(state, power, color, .55 + 1.45 * state.practicalStrength);
+  const night = 1 - state.daylight;
+  const light = withWindowLight(state, power, color, pendantEmissionScale(state.practicalStrength, night));
+  // A weak, broad pale-plaster fill supplies the indoor ambient separately
+  // from the 2700 K bulbs. It is traced/occluded and never reaches garden receivers.
+  if (night > 0) light.areaLights = [...light.areaLights!, { center: [0, 3.18, -1], u: [8, 0, 0], v: [0, 0, 6],
+    color: [1, .84, .68], power: 12 * night, interiorOnly: true }];
+  return { ...light,
+    emissionColor: INCANDESCENT_RGB.map(value => value / INCANDESCENT_LUMINANCE) as Vec3, emissionColorMix: night,
+    exteriorEmissionScale: .55 + 1.45 * state.practicalStrength };
 }
 
 /** Art review can pin a local clock time and sky independently. The game reads the device clock by default. */

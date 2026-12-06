@@ -1,0 +1,2939 @@
+{
+  "conditions": {
+    "original": "Commit c4fec93, production build on port 4197.",
+    "candidate": "Commit 603721c35510ca8ab328d3a0bd9898f970bec61a, production build on port 4196. This is the selected 0278083-equivalent ceiling-return renderer.",
+    "viewport": [
+      1024,
+      640
+    ],
+    "device_pixel_ratio": 1,
+    "clock": "5 December 2026 in America/New_York; preview pinned to 00:00 or 12:00.",
+    "renderer": "Chromium with SwiftShader software WebGL2. These are desktop browser captures with forced tiers.",
+    "luminance": "Encoded sRGB luminance uses Rec. 709 weights. Linear Rec. 709 luminance first decodes each sRGB channel. Values describe the tone-mapped display image, not scene irradiance or lux.",
+    "regions": "Matched rectangles sample indoor surfaces separately from clear sky and foliage. Indoor regions exclude lamp emitters and windows. Pixel coordinates are recorded for every sample.",
+    "comparison": "The full decoded RGB images are compared before resizing or adding labels. The noon controls and outdoor garden view have explicit full-image difference results."
+  },
+  "source_identity": {
+    "before_commit": "c4fec93",
+    "after_commit": "603721c35510ca8ab328d3a0bd9898f970bec61a",
+    "equivalent_previous_after_commit": "0278083",
+    "after_javascript_bundle_set_sha256": "40fcc4828ed51786a18ae3f5161ee8594ed0a2e54d7a04ebedf45f07e6f64e9e",
+    "hash_method": "SHA-256 of the UTF-8 manifest formed by sorting JavaScript file names and concatenating each file name, one space, its hexadecimal SHA-256 digest and a newline.",
+    "after_javascript_bundle_manifest": {
+      "KTX2Loader-OUUudhRM.js": "70f7bdcd89c752918eeff48645e68a6c28b3438e9340becac81bc321d5eccc18",
+      "basis_transcoder-o4Hde_L7.js": "8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1",
+      "cafe-gi-BSh1yg2X.js": "d0d4542d32266f6bbcf161426c4d751f3167b16d252e5a0b0e03388393549034",
+      "dist-DWDFMwfy.js": "8a320d5f61b7b6f281bcace06eb2284dd6d1aa01694c4f816201f2d6cfb4d08f",
+      "index-IPuMPs_4.js": "01a37e71f1c2f8181c9f073a98309e458c1e0125e7cb39df151b2c3bbfaeb16f",
+      "ktx2-CCZLTN7W.js": "8d53aac7869f7b7b0ae18eb5b2e43c8f2d78d72d1610eed6a23c8779140f676c",
+      "material-patches-ByqzKMgz.js": "9d259733e34cdc7baeff790413b8f8400d390cf2182d225d63ebf7185563d197",
+      "spessasynth_processor.min-Do8nRWPC.js": "109ad445931e5c6e17739a994b2694d325577a6cb6fd2b56b39385edfc9e1fb5",
+      "three-Bp-jZDm4.js": "c9231d5f955d2c62499bcbf392c8645e090e003087e7e262c9633751a140a58b",
+      "worker-DyVl4imS.js": "299256fe21b0f784be0267835dfc6dc396eadb2e162f7044d20c86e576b62466"
+    },
+    "bundle_directory": "dist/bundle",
+    "verified_served_bundle_url": "http://127.0.0.1:4196/tuxedocafe/bundle/",
+    "served_bundle_files_match": true,
+    "application_chunks": [
+      "index-IPuMPs_4.js"
+    ],
+    "worker_chunks": [
+      "worker-DyVl4imS.js"
+    ]
+  },
+  "comparisons": [
+    {
+      "name": "desktop-room-night",
+      "before_runtime": {
+        "name": "desktop-room-night",
+        "sourceRevision": "c4fec93",
+        "url": "http://127.0.0.1:4197/tuxedocafe/?tier=desktop&time=00%3A00&weather=clear",
+        "readyMs": 2514.1178330000002,
+        "metrics": {
+          "phase": "title",
+          "flags": "",
+          "tier": "desktop",
+          "aaRequested": "8",
+          "aaNative": "4",
+          "aaDensity": "8.01",
+          "aaResolve": "supersample",
+          "sceneBuffer": "1449x906",
+          "optics": "depth-and-highlight",
+          "liveVersion": "ok",
+          "catShadows": "off",
+          "lighting": "baked",
+          "bake": "bee206e96da1",
+          "bakeResolution": "2048",
+          "localHour": "0.000",
+          "cloudCover": "0.000",
+          "celestialLight": "moon",
+          "gpuReady": "true",
+          "drawCalls": "130",
+          "triangles": "287717",
+          "shaderPrograms": "6",
+          "ready": "true"
+        },
+        "errors": [],
+        "failures": [],
+        "bakeRequests": [
+          "http://127.0.0.1:4197/tuxedocafe/assets/art/lighting/cafe-daylight.json?v=f74c73892234",
+          "http://127.0.0.1:4197/tuxedocafe/assets/art/lighting/cafe-daylight.png?v=1aa275ff8584"
+        ]
+      },
+      "after_runtime": {
+        "name": "desktop-room-night",
+        "sourceRevision": "0278083-equivalent-worker-DyVl4imS",
+        "url": "http://127.0.0.1:4196/tuxedocafe/?tier=desktop&time=00%3A00&weather=clear",
+        "readyMs": 2362.4885830000003,
+        "metrics": {
+          "phase": "title",
+          "flags": "",
+          "tier": "desktop",
+          "aaRequested": "8",
+          "aaNative": "4",
+          "aaDensity": "8.01",
+          "aaResolve": "supersample",
+          "sceneBuffer": "1449x906",
+          "optics": "depth-and-highlight",
+          "liveVersion": "ok",
+          "catShadows": "off",
+          "lighting": "baked",
+          "bake": "bee206e96da1",
+          "bakeResolution": "2048",
+          "localHour": "0.000",
+          "cloudCover": "0.000",
+          "celestialLight": "moon",
+          "gpuReady": "true",
+          "drawCalls": "130",
+          "triangles": "287717",
+          "shaderPrograms": "6",
+          "ready": "true"
+        },
+        "samplerCheck": {
+          "maxActiveSamplers": 8,
+          "maxTextureUnits": 32
+        },
+        "errors": [],
+        "failures": [],
+        "bakeRequests": [
+          "http://127.0.0.1:4196/tuxedocafe/assets/art/lighting/cafe-daylight.json?v=f74c73892234",
+          "http://127.0.0.1:4196/tuxedocafe/assets/art/lighting/cafe-daylight.png?v=1aa275ff8584"
+        ]
+      },
+      "regions": {
+        "ceiling": {
+          "pixels_xyxy": [
+            300,
+            20,
+            760,
+            125
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.6020554540656843,
+              0.4138450046685341,
+              0.2412900580522064
+            ],
+            "mean_srgb_luminance": 0.4414000790646693,
+            "mean_linear_luminance": 0.18419128461484316,
+            "median_linear_luminance": 0.20860280533694706,
+            "p95_linear_luminance": 0.26003521941355767
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.7715540129095116,
+              0.4847997401859295,
+              0.24559493362562415
+            ],
+            "mean_srgb_luminance": 0.5284931115333089,
+            "mean_linear_luminance": 0.2805590723882457,
+            "median_linear_luminance": 0.3043457801258694,
+            "p95_linear_luminance": 0.42719515541367814
+          },
+          "linear_ratio": 1.5231940695506538
+        },
+        "back_wall_counter": {
+          "pixels_xyxy": [
+            190,
+            235,
+            430,
+            300
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.4985316742081448,
+              0.3329195575666164,
+              0.12920789341377578
+            ],
+            "mean_srgb_luminance": 0.3534207114127702,
+            "mean_linear_luminance": 0.11952933794264543,
+            "median_linear_luminance": 0.13568776212577122,
+            "p95_linear_luminance": 0.14747062776199205
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.7209092508798391,
+              0.4504856711915536,
+              0.17121618903971844
+            ],
+            "mean_srgb_luminance": 0.48781446762192054,
+            "mean_linear_luminance": 0.24542746897408313,
+            "median_linear_luminance": 0.280692504771532,
+            "p95_linear_luminance": 0.31722013245376274
+          },
+          "linear_ratio": 2.0532822585518566
+        },
+        "floor_furniture": {
+          "pixels_xyxy": [
+            290,
+            480,
+            640,
+            625
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.3217206220419202,
+              0.14871963682024536,
+              0.014885424514633438
+            ],
+            "mean_srgb_luminance": 0.17583681614990823,
+            "mean_linear_luminance": 0.034036141417834544,
+            "median_linear_luminance": 0.03552586221950974,
+            "p95_linear_luminance": 0.05319474900024515
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.47654871051869024,
+              0.21442256350816188,
+              0.019364049067903025
+            ],
+            "mean_srgb_luminance": 0.25606735762001354,
+            "mean_linear_luminance": 0.0735721515587046,
+            "median_linear_luminance": 0.0778289578426177,
+            "p95_linear_luminance": 0.11648260546471306
+          },
+          "linear_ratio": 2.161589078371664
+        },
+        "outside_sky": {
+          "pixels_xyxy": [
+            765,
+            210,
+            805,
+            265
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.01151693404634581,
+              0.08271836007130125,
+              0.18641354723707665
+            ],
+            "mean_srgb_luminance": 0.07506772941176469,
+            "mean_linear_luminance": 0.007683828484983106,
+            "median_linear_luminance": 0.007690900673832604,
+            "p95_linear_luminance": 0.008065780579664592
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.01151693404634581,
+              0.08271836007130125,
+              0.18641354723707665
+            ],
+            "mean_srgb_luminance": 0.07506772941176469,
+            "mean_linear_luminance": 0.007683828484983106,
+            "median_linear_luminance": 0.007690900673832604,
+            "p95_linear_luminance": 0.008065780579664592
+          },
+          "linear_ratio": 1.0
+        },
+        "outside_tree": {
+          "pixels_xyxy": [
+            540,
+            240,
+            580,
+            310
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.00496078431372549,
+              0.044677871148459385,
+              0.08400420168067227
+            ],
+            "mean_srgb_luminance": 0.039073379551820726,
+            "mean_linear_luminance": 0.0038150337999751844,
+            "median_linear_luminance": 0.0019119771747708372,
+            "p95_linear_luminance": 0.008065780579664592
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.005676470588235294,
+              0.045275910364145654,
+              0.08392857142857142
+            ],
+            "mean_srgb_luminance": 0.03964779159663865,
+            "mean_linear_luminance": 0.003958318841396386,
+            "median_linear_luminance": 0.0019211136614293751,
+            "p95_linear_luminance": 0.008065780579664592
+          },
+          "linear_ratio": 1.0375580005142113
+        }
+      },
+      "counts_and_mode_unchanged": true,
+      "full_image_difference": {
+        "identical": false,
+        "changed_pixels": 617485,
+        "maximum_absolute_channel_difference_255": 101,
+        "mean_absolute_channel_difference_255": [
+          38.93508453369141,
+          19.189486694335937,
+          5.126789855957031
+        ],
+        "difference_bounds_xyxy": [
+          0,
+          0,
+          1024,
+          640
+        ]
+      }
+    },
+    {
+      "name": "desktop-room-noon",
+      "before_runtime": {
+        "name": "desktop-room-noon",
+        "sourceRevision": "c4fec93",
+        "url": "http://127.0.0.1:4197/tuxedocafe/?tier=desktop&time=12%3A00&weather=clear",
+        "readyMs": 2817.00475,
+        "metrics": {
+          "phase": "title",
+          "flags": "",
+          "tier": "desktop",
+          "aaRequested": "8",
+          "aaNative": "4",
+          "aaDensity": "8.01",
+          "aaResolve": "supersample",
+          "sceneBuffer": "1449x906",
+          "optics": "depth-and-highlight",
+          "liveVersion": "ok",
+          "catShadows": "off",
+          "lighting": "baked",
+          "bake": "bee206e96da1",
+          "bakeResolution": "2048",
+          "localHour": "12.000",
+          "cloudCover": "0.000",
+          "celestialLight": "sun",
+          "gpuReady": "true",
+          "drawCalls": "130",
+          "triangles": "287717",
+          "shaderPrograms": "6",
+          "ready": "true"
+        },
+        "errors": [],
+        "failures": [],
+        "bakeRequests": [
+          "http://127.0.0.1:4197/tuxedocafe/assets/art/lighting/cafe-daylight.json?v=f74c73892234",
+          "http://127.0.0.1:4197/tuxedocafe/assets/art/lighting/cafe-daylight.png?v=1aa275ff8584"
+        ]
+      },
+      "after_runtime": {
+        "name": "desktop-room-noon",
+        "sourceRevision": "0278083-equivalent-worker-DyVl4imS",
+        "url": "http://127.0.0.1:4196/tuxedocafe/?tier=desktop&time=12%3A00&weather=clear",
+        "readyMs": 2293.152667000002,
+        "metrics": {
+          "phase": "title",
+          "flags": "",
+          "tier": "desktop",
+          "aaRequested": "8",
+          "aaNative": "4",
+          "aaDensity": "8.01",
+          "aaResolve": "supersample",
+          "sceneBuffer": "1449x906",
+          "optics": "depth-and-highlight",
+          "liveVersion": "ok",
+          "catShadows": "off",
+          "lighting": "baked",
+          "bake": "bee206e96da1",
+          "bakeResolution": "2048",
+          "localHour": "12.000",
+          "cloudCover": "0.000",
+          "celestialLight": "sun",
+          "gpuReady": "true",
+          "drawCalls": "130",
+          "triangles": "287717",
+          "shaderPrograms": "6",
+          "ready": "true"
+        },
+        "samplerCheck": {
+          "maxActiveSamplers": 8,
+          "maxTextureUnits": 32
+        },
+        "errors": [],
+        "failures": [],
+        "bakeRequests": [
+          "http://127.0.0.1:4196/tuxedocafe/assets/art/lighting/cafe-daylight.json?v=f74c73892234",
+          "http://127.0.0.1:4196/tuxedocafe/assets/art/lighting/cafe-daylight.png?v=1aa275ff8584"
+        ]
+      },
+      "regions": {
+        "ceiling": {
+          "pixels_xyxy": [
+            300,
+            20,
+            760,
+            125
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.6704457435147972,
+              0.5964635245402509,
+              0.5306333779888767
+            ],
+            "mean_srgb_luminance": 0.6074392077132301,
+            "mean_linear_luminance": 0.37980292523921044,
+            "median_linear_luminance": 0.2829811075907274,
+            "p95_linear_luminance": 0.8813832690881159
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.6704457435147972,
+              0.5964635245402509,
+              0.5306333779888767
+            ],
+            "mean_srgb_luminance": 0.6074392077132301,
+            "mean_linear_luminance": 0.37980292523921044,
+            "median_linear_luminance": 0.2829811075907274,
+            "p95_linear_luminance": 0.8813832690881159
+          },
+          "linear_ratio": 1.0
+        },
+        "back_wall_counter": {
+          "pixels_xyxy": [
+            190,
+            235,
+            430,
+            300
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.40484590246354957,
+              0.32837657114127705,
+              0.23791050779286074
+            ],
+            "mean_srgb_luminance": 0.3381023012066365,
+            "mean_linear_luminance": 0.1137937795733811,
+            "median_linear_luminance": 0.08097074794739215,
+            "p95_linear_luminance": 0.31585690692685336
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.40484590246354957,
+              0.32837657114127705,
+              0.23791050779286074
+            ],
+            "mean_srgb_luminance": 0.3381023012066365,
+            "mean_linear_luminance": 0.1137937795733811,
+            "median_linear_luminance": 0.08097074794739215,
+            "p95_linear_luminance": 0.31585690692685336
+          },
+          "linear_ratio": 1.0
+        },
+        "floor_furniture": {
+          "pixels_xyxy": [
+            290,
+            480,
+            640,
+            625
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.3914456486042693,
+              0.28146755529798123,
+              0.20375419685115426
+            ],
+            "mean_srgb_luminance": 0.2992379934550372,
+            "mean_linear_luminance": 0.08525761453066544,
+            "median_linear_luminance": 0.07760109375077677,
+            "p95_linear_luminance": 0.17357919139255323
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.3914456486042693,
+              0.28146755529798123,
+              0.20375419685115426
+            ],
+            "mean_srgb_luminance": 0.2992379934550372,
+            "mean_linear_luminance": 0.08525761453066544,
+            "median_linear_luminance": 0.07760109375077677,
+            "p95_linear_luminance": 0.17357919139255323
+          },
+          "linear_ratio": 1.0
+        },
+        "outside_sky": {
+          "pixels_xyxy": [
+            765,
+            210,
+            805,
+            265
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.8200588235294117,
+              0.8977076648841354,
+              0.9497415329768272
+            ],
+            "mean_srgb_luminance": 0.8849563664884136,
+            "mean_linear_luminance": 0.7598930926889825,
+            "median_linear_luminance": 0.7600473730217429,
+            "p95_linear_luminance": 0.7747177640569819
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.8200588235294117,
+              0.8977076648841354,
+              0.9497415329768272
+            ],
+            "mean_srgb_luminance": 0.8849563664884136,
+            "mean_linear_luminance": 0.7598930926889825,
+            "median_linear_luminance": 0.7600473730217429,
+            "p95_linear_luminance": 0.7747177640569819
+          },
+          "linear_ratio": 1.0
+        },
+        "outside_tree": {
+          "pixels_xyxy": [
+            540,
+            240,
+            580,
+            310
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.40136834733893556,
+              0.4682619047619048,
+              0.4308795518207283
+            ],
+            "mean_srgb_luminance": 0.45134132857142856,
+            "mean_linear_luminance": 0.30697980875610664,
+            "median_linear_luminance": 0.07837148633195645,
+            "p95_linear_luminance": 0.7761994116951381
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.40136834733893556,
+              0.4682619047619048,
+              0.4308795518207283
+            ],
+            "mean_srgb_luminance": 0.45134132857142856,
+            "mean_linear_luminance": 0.30697980875610664,
+            "median_linear_luminance": 0.07837148633195645,
+            "p95_linear_luminance": 0.7761994116951381
+          },
+          "linear_ratio": 1.0
+        }
+      },
+      "counts_and_mode_unchanged": true,
+      "full_image_difference": {
+        "identical": true,
+        "changed_pixels": 0,
+        "maximum_absolute_channel_difference_255": 0,
+        "mean_absolute_channel_difference_255": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "difference_bounds_xyxy": null
+      }
+    },
+    {
+      "name": "low-room-night",
+      "before_runtime": {
+        "name": "low-room-night",
+        "sourceRevision": "c4fec93",
+        "url": "http://127.0.0.1:4197/tuxedocafe/?tier=low&time=00%3A00&weather=clear",
+        "readyMs": 2467.050041999999,
+        "metrics": {
+          "phase": "title",
+          "flags": "",
+          "tier": "low",
+          "aaRequested": "1",
+          "aaNative": "0",
+          "aaDensity": "1.00",
+          "aaResolve": "single-sample",
+          "sceneBuffer": "870x544",
+          "optics": "off",
+          "liveVersion": "ok",
+          "catShadows": "off",
+          "lighting": "baked",
+          "bake": "bee206e96da1",
+          "bakeResolution": "2048",
+          "localHour": "0.000",
+          "cloudCover": "0.000",
+          "celestialLight": "moon",
+          "gpuReady": "true",
+          "drawCalls": "65",
+          "triangles": "143853",
+          "shaderPrograms": "5",
+          "ready": "true"
+        },
+        "errors": [],
+        "failures": [],
+        "bakeRequests": [
+          "http://127.0.0.1:4197/tuxedocafe/assets/art/lighting/cafe-daylight.json?v=f74c73892234",
+          "http://127.0.0.1:4197/tuxedocafe/assets/art/lighting/cafe-daylight.png?v=1aa275ff8584"
+        ]
+      },
+      "after_runtime": {
+        "name": "low-room-night",
+        "sourceRevision": "0278083-equivalent-worker-DyVl4imS",
+        "url": "http://127.0.0.1:4196/tuxedocafe/?tier=low&time=00%3A00&weather=clear",
+        "readyMs": 1710.3777910000008,
+        "metrics": {
+          "phase": "title",
+          "flags": "",
+          "tier": "low",
+          "aaRequested": "1",
+          "aaNative": "0",
+          "aaDensity": "1.00",
+          "aaResolve": "single-sample",
+          "sceneBuffer": "870x544",
+          "optics": "off",
+          "liveVersion": "ok",
+          "catShadows": "off",
+          "lighting": "baked",
+          "bake": "bee206e96da1",
+          "bakeResolution": "2048",
+          "localHour": "0.000",
+          "cloudCover": "0.000",
+          "celestialLight": "moon",
+          "gpuReady": "true",
+          "drawCalls": "65",
+          "triangles": "143853",
+          "shaderPrograms": "5",
+          "ready": "true"
+        },
+        "samplerCheck": {
+          "maxActiveSamplers": 7,
+          "maxTextureUnits": 32
+        },
+        "errors": [],
+        "failures": [],
+        "bakeRequests": [
+          "http://127.0.0.1:4196/tuxedocafe/assets/art/lighting/cafe-daylight.json?v=f74c73892234",
+          "http://127.0.0.1:4196/tuxedocafe/assets/art/lighting/cafe-daylight.png?v=1aa275ff8584"
+        ]
+      },
+      "regions": {
+        "ceiling": {
+          "pixels_xyxy": [
+            300,
+            20,
+            760,
+            125
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.6021649819348028,
+              0.4136048390370641,
+              0.24106588722445502
+            ],
+            "mean_srgb_luminance": 0.441235413096253,
+            "mean_linear_luminance": 0.18413389854908863,
+            "median_linear_luminance": 0.20897853134061217,
+            "p95_linear_luminance": 0.26016955669520325
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.7714034019404863,
+              0.4843048755734178,
+              0.24532188527584947
+            ],
+            "mean_srgb_luminance": 0.528087450379572,
+            "mean_linear_luminance": 0.28028528851874684,
+            "median_linear_luminance": 0.3045900145396555,
+            "p95_linear_luminance": 0.42737122289684043
+          },
+          "linear_ratio": 1.5221819052727275
+        },
+        "back_wall_counter": {
+          "pixels_xyxy": [
+            190,
+            235,
+            430,
+            300
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.4984854198089492,
+              0.332325289089995,
+              0.12880467571644044
+            ],
+            "mean_srgb_luminance": 0.35295674459527404,
+            "mean_linear_luminance": 0.11919339651927516,
+            "median_linear_luminance": 0.13621749603414748,
+            "p95_linear_luminance": 0.14735100092473158
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.7201458019105078,
+              0.44926847662141783,
+              0.1706890397184515
+            ],
+            "mean_srgb_luminance": 0.4867435606334841,
+            "mean_linear_luminance": 0.24443819820163193,
+            "median_linear_luminance": 0.2809486654715401,
+            "p95_linear_luminance": 0.31722013245376274
+          },
+          "linear_ratio": 2.050769634390803
+        },
+        "floor_furniture": {
+          "pixels_xyxy": [
+            290,
+            480,
+            640,
+            625
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.32018638075920025,
+              0.1467975659229209,
+              0.01948799381821694
+            ],
+            "mean_srgb_luminance": 0.17446827685115424,
+            "mean_linear_luminance": 0.033651513765823225,
+            "median_linear_luminance": 0.035301279596902206,
+            "p95_linear_luminance": 0.05319474900024515
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.4749623877137062,
+              0.21305731671979136,
+              0.024598242055442865
+            ],
+            "mean_srgb_luminance": 0.2551315896223317,
+            "mean_linear_luminance": 0.07311682137553409,
+            "median_linear_luminance": 0.07764698142530167,
+            "p95_linear_luminance": 0.11623015181949711
+          },
+          "linear_ratio": 2.172764704861277
+        },
+        "outside_sky": {
+          "pixels_xyxy": [
+            765,
+            210,
+            805,
+            265
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.011511586452762923,
+              0.08267379679144385,
+              0.18642780748663101
+            ],
+            "mean_srgb_luminance": 0.07503575044563279,
+            "mean_linear_luminance": 0.007679777375891114,
+            "median_linear_luminance": 0.007690900673832604,
+            "p95_linear_luminance": 0.008065780579664592
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.011511586452762923,
+              0.08267379679144385,
+              0.18642780748663101
+            ],
+            "mean_srgb_luminance": 0.07503575044563279,
+            "mean_linear_luminance": 0.007679777375891114,
+            "median_linear_luminance": 0.007690900673832604,
+            "p95_linear_luminance": 0.008065780579664592
+          },
+          "linear_ratio": 1.0
+        },
+        "outside_tree": {
+          "pixels_xyxy": [
+            540,
+            240,
+            580,
+            310
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.005684873949579832,
+              0.04454201680672269,
+              0.07982633053221289
+            ],
+            "mean_srgb_luminance": 0.0388285156862745,
+            "mean_linear_luminance": 0.003796411825456851,
+            "median_linear_luminance": 0.0017850213192351248,
+            "p95_linear_luminance": 0.008065780579664592
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.006434173669467787,
+              0.04514005602240896,
+              0.07982773109243697
+            ],
+            "mean_srgb_luminance": 0.03941563557422969,
+            "mean_linear_luminance": 0.003942949884794647,
+            "median_linear_luminance": 0.0017850213192351248,
+            "p95_linear_luminance": 0.008065780579664592
+          },
+          "linear_ratio": 1.0385990946385701
+        }
+      },
+      "counts_and_mode_unchanged": true,
+      "full_image_difference": {
+        "identical": false,
+        "changed_pixels": 616841,
+        "maximum_absolute_channel_difference_255": 79,
+        "mean_absolute_channel_difference_255": [
+          38.77554931640625,
+          19.17566680908203,
+          5.144480895996094
+        ],
+        "difference_bounds_xyxy": [
+          0,
+          0,
+          1024,
+          640
+        ]
+      }
+    },
+    {
+      "name": "phone-room-night-cats",
+      "before_runtime": {
+        "name": "phone-room-night-cats",
+        "sourceRevision": "c4fec93",
+        "url": "http://127.0.0.1:4197/tuxedocafe/?tier=phone&time=00%3A00&weather=clear&flags=cats",
+        "readyMs": 6570.313667000002,
+        "metrics": {
+          "phase": "title",
+          "flags": "cats",
+          "tier": "phone",
+          "aaRequested": "2",
+          "aaNative": "0",
+          "aaDensity": "2.00",
+          "aaResolve": "supersample",
+          "sceneBuffer": "1303x815",
+          "optics": "off",
+          "liveVersion": "ok",
+          "catShadows": "posed-atlas",
+          "lighting": "baked",
+          "bake": "bee206e96da1",
+          "bakeResolution": "2048",
+          "localHour": "0.000",
+          "cloudCover": "0.000",
+          "celestialLight": "moon",
+          "cats": "mochi,waffles,pepper,biscuit,clementine,juniper,pixel,duchess",
+          "gpuReady": "true",
+          "drawCalls": "138",
+          "triangles": "237593",
+          "shaderPrograms": "16",
+          "ready": "true"
+        },
+        "errors": [],
+        "failures": [],
+        "bakeRequests": [
+          "http://127.0.0.1:4197/tuxedocafe/assets/art/lighting/cafe-daylight.json?v=f74c73892234",
+          "http://127.0.0.1:4197/tuxedocafe/assets/art/lighting/cafe-daylight.png?v=1aa275ff8584"
+        ]
+      },
+      "after_runtime": {
+        "name": "phone-room-night-cats",
+        "sourceRevision": "0278083-equivalent-worker-DyVl4imS",
+        "url": "http://127.0.0.1:4196/tuxedocafe/?tier=phone&time=00%3A00&weather=clear&flags=cats",
+        "readyMs": 5651.852749999998,
+        "metrics": {
+          "phase": "title",
+          "flags": "cats",
+          "tier": "phone",
+          "aaRequested": "2",
+          "aaNative": "0",
+          "aaDensity": "2.00",
+          "aaResolve": "supersample",
+          "sceneBuffer": "1303x815",
+          "optics": "off",
+          "liveVersion": "ok",
+          "catShadows": "posed-atlas",
+          "lighting": "baked",
+          "bake": "bee206e96da1",
+          "bakeResolution": "2048",
+          "localHour": "0.000",
+          "cloudCover": "0.000",
+          "celestialLight": "moon",
+          "cats": "mochi,waffles,pepper,biscuit,clementine,juniper,pixel,duchess",
+          "gpuReady": "true",
+          "drawCalls": "138",
+          "triangles": "237593",
+          "shaderPrograms": "16",
+          "ready": "true"
+        },
+        "samplerCheck": {
+          "maxActiveSamplers": 10,
+          "maxTextureUnits": 32
+        },
+        "errors": [],
+        "failures": [],
+        "bakeRequests": [
+          "http://127.0.0.1:4196/tuxedocafe/assets/art/lighting/cafe-daylight.json?v=f74c73892234",
+          "http://127.0.0.1:4196/tuxedocafe/assets/art/lighting/cafe-daylight.png?v=1aa275ff8584"
+        ]
+      },
+      "regions": {
+        "ceiling": {
+          "pixels_xyxy": [
+            300,
+            20,
+            760,
+            125
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.6020095806438518,
+              0.41376194535785327,
+              0.24126269638290102
+            ],
+            "mean_srgb_luminance": 0.44132894684366497,
+            "mean_linear_luminance": 0.18397264823283482,
+            "median_linear_luminance": 0.20835468539396595,
+            "p95_linear_luminance": 0.26000494932231644
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.7714491129785248,
+              0.4846707262615191,
+              0.2455594527666139
+            ],
+            "mean_srgb_luminance": 0.5283759773312223,
+            "mean_linear_luminance": 0.28017824968586946,
+            "median_linear_luminance": 0.30395563594047526,
+            "p95_linear_luminance": 0.42702139753002494
+          },
+          "linear_ratio": 1.5229342642895336
+        },
+        "back_wall_counter": {
+          "pixels_xyxy": [
+            190,
+            235,
+            430,
+            300
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.4977330316742082,
+              0.33268552036199095,
+              0.12933081950729008
+            ],
+            "mean_srgb_luminance": 0.35309241186525886,
+            "mean_linear_luminance": 0.11918201655253732,
+            "median_linear_luminance": 0.1356188201928361,
+            "p95_linear_luminance": 0.14728205899179647
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.7200867269984916,
+              0.45031347410759176,
+              0.17148190045248868
+            ],
+            "mean_srgb_luminance": 0.4875356280542986,
+            "mean_linear_luminance": 0.24476809456542242,
+            "median_linear_luminance": 0.27993538694598846,
+            "p95_linear_luminance": 0.31591336325993497
+          },
+          "linear_ratio": 2.0537334544723427
+        },
+        "floor_furniture": {
+          "pixels_xyxy": [
+            290,
+            480,
+            640,
+            625
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.3182647734956051,
+              0.146226369168357,
+              0.019137409446537235
+            ],
+            "mean_srgb_luminance": 0.1736259110364146,
+            "mean_linear_luminance": 0.033433395634248034,
+            "median_linear_luminance": 0.03490423559313425,
+            "p95_linear_luminance": 0.05319474900024515
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.4721911716410702,
+              0.21209659036028206,
+              0.024222466917801604
+            ],
+            "mean_srgb_luminance": 0.2538281866280305,
+            "mean_linear_luminance": 0.07259945648658075,
+            "median_linear_luminance": 0.0768961297390327,
+            "p95_linear_luminance": 0.11616440787486045
+          },
+          "linear_ratio": 2.1714652403482564
+        },
+        "outside_sky": {
+          "pixels_xyxy": [
+            765,
+            210,
+            805,
+            265
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.011529411764705882,
+              0.08271122994652406,
+              0.18637611408199645
+            ],
+            "mean_srgb_luminance": 0.07506258003565061,
+            "mean_linear_luminance": 0.007682572884053827,
+            "median_linear_luminance": 0.007690900673832604,
+            "p95_linear_luminance": 0.008065780579664592
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.011529411764705882,
+              0.08271122994652406,
+              0.18637611408199645
+            ],
+            "mean_srgb_luminance": 0.07506258003565061,
+            "mean_linear_luminance": 0.007682572884053827,
+            "median_linear_luminance": 0.007690900673832604,
+            "p95_linear_luminance": 0.008065780579664592
+          },
+          "linear_ratio": 1.0
+        },
+        "outside_tree": {
+          "pixels_xyxy": [
+            540,
+            240,
+            580,
+            310
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.005112044817927171,
+              0.04476330532212885,
+              0.08366806722689075
+            ],
+            "mean_srgb_luminance": 0.03914237114845938,
+            "mean_linear_luminance": 0.003778734648588469,
+            "median_linear_luminance": 0.0022068329442983497,
+            "p95_linear_luminance": 0.008065780579664592
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.005857142857142857,
+              0.04538515406162465,
+              0.08362885154061625
+            ],
+            "mean_srgb_luminance": 0.03974269383753501,
+            "mean_linear_luminance": 0.00392424369291082,
+            "median_linear_luminance": 0.0022068329442983497,
+            "p95_linear_luminance": 0.008065780579664592
+          },
+          "linear_ratio": 1.0385073464676078
+        }
+      },
+      "counts_and_mode_unchanged": true,
+      "full_image_difference": {
+        "identical": false,
+        "changed_pixels": 617853,
+        "maximum_absolute_channel_difference_255": 79,
+        "mean_absolute_channel_difference_255": [
+          38.822079467773435,
+          19.171563720703126,
+          5.150701904296875
+        ],
+        "difference_bounds_xyxy": [
+          0,
+          0,
+          1024,
+          640
+        ]
+      }
+    },
+    {
+      "name": "phone-room-night",
+      "before_runtime": {
+        "name": "phone-room-night",
+        "sourceRevision": "c4fec93",
+        "url": "http://127.0.0.1:4197/tuxedocafe/?tier=phone&time=00%3A00&weather=clear",
+        "readyMs": 2565.7219170000008,
+        "metrics": {
+          "phase": "title",
+          "flags": "",
+          "tier": "phone",
+          "aaRequested": "2",
+          "aaNative": "0",
+          "aaDensity": "2.00",
+          "aaResolve": "supersample",
+          "sceneBuffer": "1303x815",
+          "optics": "off",
+          "liveVersion": "ok",
+          "catShadows": "off",
+          "lighting": "baked",
+          "bake": "bee206e96da1",
+          "bakeResolution": "2048",
+          "localHour": "0.000",
+          "cloudCover": "0.000",
+          "celestialLight": "moon",
+          "gpuReady": "true",
+          "drawCalls": "65",
+          "triangles": "143853",
+          "shaderPrograms": "5",
+          "ready": "true"
+        },
+        "errors": [],
+        "failures": [],
+        "bakeRequests": [
+          "http://127.0.0.1:4197/tuxedocafe/assets/art/lighting/cafe-daylight.json?v=f74c73892234",
+          "http://127.0.0.1:4197/tuxedocafe/assets/art/lighting/cafe-daylight.png?v=1aa275ff8584"
+        ]
+      },
+      "after_runtime": {
+        "name": "phone-room-night",
+        "sourceRevision": "0278083-equivalent-worker-DyVl4imS",
+        "url": "http://127.0.0.1:4196/tuxedocafe/?tier=phone&time=00%3A00&weather=clear",
+        "readyMs": 1766.1180410000015,
+        "metrics": {
+          "phase": "title",
+          "flags": "",
+          "tier": "phone",
+          "aaRequested": "2",
+          "aaNative": "0",
+          "aaDensity": "2.00",
+          "aaResolve": "supersample",
+          "sceneBuffer": "1303x815",
+          "optics": "off",
+          "liveVersion": "ok",
+          "catShadows": "off",
+          "lighting": "baked",
+          "bake": "bee206e96da1",
+          "bakeResolution": "2048",
+          "localHour": "0.000",
+          "cloudCover": "0.000",
+          "celestialLight": "moon",
+          "gpuReady": "true",
+          "drawCalls": "65",
+          "triangles": "143853",
+          "shaderPrograms": "5",
+          "ready": "true"
+        },
+        "samplerCheck": {
+          "maxActiveSamplers": 7,
+          "maxTextureUnits": 32
+        },
+        "errors": [],
+        "failures": [],
+        "bakeRequests": [
+          "http://127.0.0.1:4196/tuxedocafe/assets/art/lighting/cafe-daylight.json?v=f74c73892234",
+          "http://127.0.0.1:4196/tuxedocafe/assets/art/lighting/cafe-daylight.png?v=1aa275ff8584"
+        ]
+      },
+      "regions": {
+        "ceiling": {
+          "pixels_xyxy": [
+            300,
+            20,
+            760,
+            125
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.6020095806438518,
+              0.41376194535785327,
+              0.24126269638290102
+            ],
+            "mean_srgb_luminance": 0.44132894684366497,
+            "mean_linear_luminance": 0.18397264823283482,
+            "median_linear_luminance": 0.20835468539396595,
+            "p95_linear_luminance": 0.26000494932231644
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.7714491129785248,
+              0.4846707262615191,
+              0.2455594527666139
+            ],
+            "mean_srgb_luminance": 0.5283759773312223,
+            "mean_linear_luminance": 0.28017824968586946,
+            "median_linear_luminance": 0.30395563594047526,
+            "p95_linear_luminance": 0.42702139753002494
+          },
+          "linear_ratio": 1.5229342642895336
+        },
+        "back_wall_counter": {
+          "pixels_xyxy": [
+            190,
+            235,
+            430,
+            300
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.4977330316742082,
+              0.33268552036199095,
+              0.12933081950729008
+            ],
+            "mean_srgb_luminance": 0.35309241186525886,
+            "mean_linear_luminance": 0.11918201655253732,
+            "median_linear_luminance": 0.1356188201928361,
+            "p95_linear_luminance": 0.14728205899179647
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.7200867269984916,
+              0.45031347410759176,
+              0.17148190045248868
+            ],
+            "mean_srgb_luminance": 0.4875356280542986,
+            "mean_linear_luminance": 0.24476809456542242,
+            "median_linear_luminance": 0.27993538694598846,
+            "p95_linear_luminance": 0.31591336325993497
+          },
+          "linear_ratio": 2.0537334544723427
+        },
+        "floor_furniture": {
+          "pixels_xyxy": [
+            290,
+            480,
+            640,
+            625
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.32076399111368686,
+              0.14713802762484304,
+              0.019292185839853183
+            ],
+            "mean_srgb_luminance": 0.17482043768569497,
+            "mean_linear_luminance": 0.03369439420184387,
+            "median_linear_luminance": 0.035301279596902206,
+            "p95_linear_luminance": 0.053172834352032926
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.47619573070607557,
+              0.21365524968608135,
+              0.024425924852699697
+            ],
+            "mean_srgb_luminance": 0.2558089986979619,
+            "mean_linear_luminance": 0.07330673440183764,
+            "median_linear_luminance": 0.07762506677708944,
+            "p95_linear_luminance": 0.11616440787486045
+          },
+          "linear_ratio": 2.17563592218631
+        },
+        "outside_sky": {
+          "pixels_xyxy": [
+            765,
+            210,
+            805,
+            265
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.011529411764705882,
+              0.08271122994652406,
+              0.18637611408199645
+            ],
+            "mean_srgb_luminance": 0.07506258003565061,
+            "mean_linear_luminance": 0.007682572884053827,
+            "median_linear_luminance": 0.007690900673832604,
+            "p95_linear_luminance": 0.008065780579664592
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.011529411764705882,
+              0.08271122994652406,
+              0.18637611408199645
+            ],
+            "mean_srgb_luminance": 0.07506258003565061,
+            "mean_linear_luminance": 0.007682572884053827,
+            "median_linear_luminance": 0.007690900673832604,
+            "p95_linear_luminance": 0.008065780579664592
+          },
+          "linear_ratio": 1.0
+        },
+        "outside_tree": {
+          "pixels_xyxy": [
+            540,
+            240,
+            580,
+            310
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.005112044817927171,
+              0.04476330532212885,
+              0.08366806722689075
+            ],
+            "mean_srgb_luminance": 0.03914237114845938,
+            "mean_linear_luminance": 0.003778734648588469,
+            "median_linear_luminance": 0.0022068329442983497,
+            "p95_linear_luminance": 0.008065780579664592
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.005857142857142857,
+              0.04538515406162465,
+              0.08362885154061625
+            ],
+            "mean_srgb_luminance": 0.03974269383753501,
+            "mean_linear_luminance": 0.00392424369291082,
+            "median_linear_luminance": 0.0022068329442983497,
+            "p95_linear_luminance": 0.008065780579664592
+          },
+          "linear_ratio": 1.0385073464676078
+        }
+      },
+      "counts_and_mode_unchanged": true,
+      "full_image_difference": {
+        "identical": false,
+        "changed_pixels": 617853,
+        "maximum_absolute_channel_difference_255": 79,
+        "mean_absolute_channel_difference_255": [
+          38.94401092529297,
+          19.225492858886717,
+          5.154681396484375
+        ],
+        "difference_bounds_xyxy": [
+          0,
+          0,
+          1024,
+          640
+        ]
+      }
+    },
+    {
+      "name": "ultra-outdoor-night",
+      "before_runtime": {
+        "name": "ultra-outdoor-night",
+        "sourceRevision": "c4fec93",
+        "url": "http://127.0.0.1:4197/tuxedocafe/?tier=ultra&time=00%3A00&weather=clear&lookdev=cafe&view=outdoor",
+        "readyMs": 1086.7617920000002,
+        "metrics": {
+          "phase": "lookdev",
+          "tier": "ultra",
+          "aaRequested": "8",
+          "aaNative": "4",
+          "aaDensity": "8.01",
+          "aaResolve": "supersample",
+          "sceneBuffer": "1449x906",
+          "optics": "depth-and-highlight",
+          "catShadows": "off",
+          "giTriangles": "141504",
+          "giProbes": "1170",
+          "giUpdates": "1",
+          "giMs": "911",
+          "giState": "ready",
+          "lighting": "raycast",
+          "localHour": "0.000",
+          "cloudCover": "0.000",
+          "celestialLight": "moon",
+          "bones": "0",
+          "ready": "true",
+          "drawCalls": "84",
+          "triangles": "257161"
+        },
+        "errors": [],
+        "failures": [],
+        "bakeRequests": []
+      },
+      "after_runtime": {
+        "name": "ultra-outdoor-night",
+        "sourceRevision": "0278083-equivalent-worker-DyVl4imS",
+        "url": "http://127.0.0.1:4196/tuxedocafe/?tier=ultra&time=00%3A00&weather=clear&lookdev=cafe&view=outdoor",
+        "readyMs": 1444.8654159999996,
+        "metrics": {
+          "phase": "lookdev",
+          "tier": "ultra",
+          "aaRequested": "8",
+          "aaNative": "4",
+          "aaDensity": "8.01",
+          "aaResolve": "supersample",
+          "sceneBuffer": "1449x906",
+          "optics": "depth-and-highlight",
+          "catShadows": "off",
+          "giTriangles": "141504",
+          "giProbes": "1170",
+          "giUpdates": "1",
+          "giMs": "1271",
+          "giState": "ready",
+          "lighting": "raycast",
+          "localHour": "0.000",
+          "cloudCover": "0.000",
+          "celestialLight": "moon",
+          "bones": "0",
+          "ready": "true",
+          "drawCalls": "84",
+          "triangles": "257161"
+        },
+        "samplerCheck": {
+          "maxActiveSamplers": 10,
+          "maxTextureUnits": 32
+        },
+        "errors": [],
+        "failures": [],
+        "bakeRequests": []
+      },
+      "regions": {
+        "sky": {
+          "pixels_xyxy": [
+            450,
+            210,
+            580,
+            390
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.004043572984749455,
+              0.056586726998491696,
+              0.15488319088319089
+            ],
+            "mean_srgb_luminance": 0.05251305714764538,
+            "mean_linear_luminance": 0.0049800101597467375,
+            "median_linear_luminance": 0.0043424139094218,
+            "p95_linear_luminance": 0.00927013218222509
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.004043572984749455,
+              0.056586726998491696,
+              0.15488319088319089
+            ],
+            "mean_srgb_luminance": 0.05251305714764538,
+            "mean_linear_luminance": 0.0049800101597467375,
+            "median_linear_luminance": 0.0043424139094218,
+            "p95_linear_luminance": 0.00927013218222509
+          },
+          "linear_ratio": 1.0
+        },
+        "tree": {
+          "pixels_xyxy": [
+            90,
+            230,
+            300,
+            500
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.017992806999342945,
+              0.03157969360583739,
+              0.04565065532385794
+            ],
+            "mean_srgb_luminance": 0.029707044949337756,
+            "mean_linear_luminance": 0.0025721491116296683,
+            "median_linear_luminance": 0.002059309172585443,
+            "p95_linear_luminance": 0.00627367631644784
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.017992806999342945,
+              0.03157969360583739,
+              0.04565065532385794
+            ],
+            "mean_srgb_luminance": 0.029707044949337756,
+            "mean_linear_luminance": 0.0025721491116296683,
+            "median_linear_luminance": 0.002059309172585443,
+            "p95_linear_luminance": 0.00627367631644784
+          },
+          "linear_ratio": 1.0
+        }
+      },
+      "counts_and_mode_unchanged": true,
+      "full_image_difference": {
+        "identical": true,
+        "changed_pixels": 0,
+        "maximum_absolute_channel_difference_255": 0,
+        "mean_absolute_channel_difference_255": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "difference_bounds_xyxy": null
+      }
+    },
+    {
+      "name": "ultra-room-night-cats",
+      "before_runtime": {
+        "name": "ultra-room-night-cats",
+        "sourceRevision": "c4fec93",
+        "url": "http://127.0.0.1:4197/tuxedocafe/?tier=ultra&time=00%3A00&weather=clear&flags=cats",
+        "readyMs": 7414.720499999999,
+        "metrics": {
+          "phase": "title",
+          "flags": "cats",
+          "tier": "ultra",
+          "aaRequested": "8",
+          "aaNative": "4",
+          "aaDensity": "8.01",
+          "aaResolve": "supersample",
+          "sceneBuffer": "1449x906",
+          "optics": "depth-and-highlight",
+          "liveVersion": "ok",
+          "catShadows": "shadow-map",
+          "giTriangles": "141504",
+          "giProbes": "1170",
+          "giUpdates": "1",
+          "giMs": "1055",
+          "giState": "ready",
+          "lighting": "raycast",
+          "localHour": "0.000",
+          "cloudCover": "0.000",
+          "celestialLight": "moon",
+          "cats": "mochi,waffles,pepper,biscuit,clementine,juniper,pixel,duchess",
+          "gpuReady": "true",
+          "drawCalls": "339",
+          "triangles": "747789",
+          "shaderPrograms": "20",
+          "ready": "true"
+        },
+        "errors": [],
+        "failures": [],
+        "bakeRequests": []
+      },
+      "after_runtime": {
+        "name": "ultra-room-night-cats",
+        "sourceRevision": "0278083-equivalent-worker-DyVl4imS",
+        "url": "http://127.0.0.1:4196/tuxedocafe/?tier=ultra&time=00%3A00&weather=clear&flags=cats",
+        "readyMs": 7027.038166000002,
+        "metrics": {
+          "phase": "title",
+          "flags": "cats",
+          "tier": "ultra",
+          "aaRequested": "8",
+          "aaNative": "4",
+          "aaDensity": "8.01",
+          "aaResolve": "supersample",
+          "sceneBuffer": "1449x906",
+          "optics": "depth-and-highlight",
+          "liveVersion": "ok",
+          "catShadows": "shadow-map",
+          "giTriangles": "141504",
+          "giProbes": "1170",
+          "giUpdates": "1",
+          "giMs": "1283",
+          "giState": "ready",
+          "lighting": "raycast",
+          "localHour": "0.000",
+          "cloudCover": "0.000",
+          "celestialLight": "moon",
+          "cats": "mochi,waffles,pepper,biscuit,clementine,juniper,pixel,duchess",
+          "gpuReady": "true",
+          "drawCalls": "339",
+          "triangles": "747789",
+          "shaderPrograms": "20",
+          "ready": "true"
+        },
+        "samplerCheck": {
+          "maxActiveSamplers": 14,
+          "maxTextureUnits": 32
+        },
+        "errors": [],
+        "failures": [],
+        "bakeRequests": []
+      },
+      "regions": {
+        "ceiling": {
+          "pixels_xyxy": [
+            300,
+            20,
+            760,
+            125
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.15345325376527422,
+              0.071277716883855,
+              0.002435269760077944
+            ],
+            "mean_srgb_luminance": 0.08377781134250802,
+            "mean_linear_luminance": 0.0092159427721665,
+            "median_linear_luminance": 0.008446815317391899,
+            "p95_linear_luminance": 0.016909545874036896
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.40775618073316283,
+              0.1840558600251695,
+              0.005074655949336256
+            ],
+            "mean_srgb_luminance": 0.2186921052734137,
+            "mean_linear_luminance": 0.052766451920588,
+            "median_linear_luminance": 0.049971037659073174,
+            "p95_linear_luminance": 0.10742465515363421
+          },
+          "linear_ratio": 5.725562020626954
+        },
+        "back_wall_counter": {
+          "pixels_xyxy": [
+            190,
+            235,
+            430,
+            300
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.18203293112116642,
+              0.10932403217697335,
+              0.00478255404725993
+            ],
+            "mean_srgb_luminance": 0.11723404937154348,
+            "mean_linear_luminance": 0.015614335481957984,
+            "median_linear_luminance": 0.012966773205634274,
+            "p95_linear_luminance": 0.029090753855249497
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.5394474610356964,
+              0.2990779286073404,
+              0.044797134238310714
+            ],
+            "mean_srgb_luminance": 0.3318214178481649,
+            "mean_linear_luminance": 0.11504291337528072,
+            "median_linear_luminance": 0.1004524380384313,
+            "p95_linear_luminance": 0.21601868501985097
+          },
+          "linear_ratio": 7.3677751773817235
+        },
+        "floor_furniture": {
+          "pixels_xyxy": [
+            290,
+            480,
+            640,
+            625
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.11369651308799382,
+              0.04730856756495702,
+              4.0645223606684046e-05
+            ],
+            "mean_srgb_luminance": 0.05800990079010914,
+            "mean_linear_luminance": 0.005653497913017298,
+            "median_linear_luminance": 0.005542500894012513,
+            "p95_linear_luminance": 0.010499220375867473
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.33185055539457164,
+              0.13925014971505845,
+              0.002225132811745388
+            ],
+            "mean_srgb_luminance": 0.17030378974210372,
+            "mean_linear_luminance": 0.03479362850658547,
+            "median_linear_luminance": 0.035370637543271986,
+            "p95_linear_luminance": 0.06332496693315855
+          },
+          "linear_ratio": 6.1543541789362655
+        },
+        "outside_sky": {
+          "pixels_xyxy": [
+            765,
+            210,
+            805,
+            265
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.01151693404634581,
+              0.08271836007130125,
+              0.18641354723707665
+            ],
+            "mean_srgb_luminance": 0.07506772941176469,
+            "mean_linear_luminance": 0.007683828484983106,
+            "median_linear_luminance": 0.007690900673832604,
+            "p95_linear_luminance": 0.008065780579664592
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.01151693404634581,
+              0.08271836007130125,
+              0.18641354723707665
+            ],
+            "mean_srgb_luminance": 0.07506772941176469,
+            "mean_linear_luminance": 0.007683828484983106,
+            "median_linear_luminance": 0.007690900673832604,
+            "p95_linear_luminance": 0.008065780579664592
+          },
+          "linear_ratio": 1.0
+        },
+        "outside_tree": {
+          "pixels_xyxy": [
+            540,
+            240,
+            580,
+            310
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.015585434173669468,
+              0.04564985994397759,
+              0.07198459383753501
+            ],
+            "mean_srgb_luminance": 0.04115953081232493,
+            "mean_linear_luminance": 0.003827878460777925,
+            "median_linear_luminance": 0.0024054513446245367,
+            "p95_linear_luminance": 0.008065780579664592
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.01561344537815126,
+              0.04561904761904762,
+              0.07198179271708684
+            ],
+            "mean_srgb_luminance": 0.041143246778711486,
+            "mean_linear_luminance": 0.003826463270874093,
+            "median_linear_luminance": 0.0024040854427219123,
+            "p95_linear_luminance": 0.008065780579664592
+          },
+          "linear_ratio": 0.9996302939295663
+        }
+      },
+      "counts_and_mode_unchanged": true,
+      "full_image_difference": {
+        "identical": false,
+        "changed_pixels": 612839,
+        "maximum_absolute_channel_difference_255": 161,
+        "mean_absolute_channel_difference_255": [
+          48.10109100341797,
+          21.382388305664062,
+          1.9298355102539062
+        ],
+        "difference_bounds_xyxy": [
+          0,
+          0,
+          1024,
+          640
+        ]
+      }
+    },
+    {
+      "name": "ultra-room-night",
+      "before_runtime": {
+        "name": "ultra-room-night",
+        "sourceRevision": "c4fec93",
+        "url": "http://127.0.0.1:4197/tuxedocafe/?tier=ultra&time=00%3A00&weather=clear",
+        "readyMs": 4253.878541,
+        "metrics": {
+          "phase": "title",
+          "flags": "",
+          "tier": "ultra",
+          "aaRequested": "8",
+          "aaNative": "4",
+          "aaDensity": "8.01",
+          "aaResolve": "supersample",
+          "sceneBuffer": "1449x906",
+          "optics": "depth-and-highlight",
+          "liveVersion": "ok",
+          "catShadows": "off",
+          "giTriangles": "141504",
+          "giProbes": "1170",
+          "giUpdates": "1",
+          "giMs": "884",
+          "giState": "ready",
+          "lighting": "raycast",
+          "localHour": "0.000",
+          "cloudCover": "0.000",
+          "celestialLight": "moon",
+          "gpuReady": "true",
+          "drawCalls": "130",
+          "triangles": "287717",
+          "shaderPrograms": "5",
+          "ready": "true"
+        },
+        "errors": [],
+        "failures": [],
+        "bakeRequests": []
+      },
+      "after_runtime": {
+        "name": "ultra-room-night",
+        "sourceRevision": "0278083-equivalent-worker-DyVl4imS",
+        "url": "http://127.0.0.1:4196/tuxedocafe/?tier=ultra&time=00%3A00&weather=clear",
+        "readyMs": 4616.4705,
+        "metrics": {
+          "phase": "title",
+          "flags": "",
+          "tier": "ultra",
+          "aaRequested": "8",
+          "aaNative": "4",
+          "aaDensity": "8.01",
+          "aaResolve": "supersample",
+          "sceneBuffer": "1449x906",
+          "optics": "depth-and-highlight",
+          "liveVersion": "ok",
+          "catShadows": "off",
+          "giTriangles": "141504",
+          "giProbes": "1170",
+          "giUpdates": "1",
+          "giMs": "1254",
+          "giState": "ready",
+          "lighting": "raycast",
+          "localHour": "0.000",
+          "cloudCover": "0.000",
+          "celestialLight": "moon",
+          "gpuReady": "true",
+          "drawCalls": "130",
+          "triangles": "287717",
+          "shaderPrograms": "5",
+          "ready": "true"
+        },
+        "samplerCheck": {
+          "maxActiveSamplers": 11,
+          "maxTextureUnits": 32
+        },
+        "errors": [],
+        "failures": [],
+        "bakeRequests": []
+      },
+      "regions": {
+        "ceiling": {
+          "pixels_xyxy": [
+            300,
+            20,
+            760,
+            125
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.15345325376527422,
+              0.071277716883855,
+              0.002435269760077944
+            ],
+            "mean_srgb_luminance": 0.08377781134250802,
+            "mean_linear_luminance": 0.0092159427721665,
+            "median_linear_luminance": 0.008446815317391899,
+            "p95_linear_luminance": 0.016909545874036896
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.40775618073316283,
+              0.1840558600251695,
+              0.005074655949336256
+            ],
+            "mean_srgb_luminance": 0.2186921052734137,
+            "mean_linear_luminance": 0.052766451920588,
+            "median_linear_luminance": 0.049971037659073174,
+            "p95_linear_luminance": 0.10742465515363421
+          },
+          "linear_ratio": 5.725562020626954
+        },
+        "back_wall_counter": {
+          "pixels_xyxy": [
+            190,
+            235,
+            430,
+            300
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.18203293112116642,
+              0.10932403217697335,
+              0.00478255404725993
+            ],
+            "mean_srgb_luminance": 0.11723404937154348,
+            "mean_linear_luminance": 0.015614335481957984,
+            "median_linear_luminance": 0.012966773205634274,
+            "p95_linear_luminance": 0.029090753855249497
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.5394474610356964,
+              0.2990779286073404,
+              0.044797134238310714
+            ],
+            "mean_srgb_luminance": 0.3318214178481649,
+            "mean_linear_luminance": 0.11504291337528072,
+            "median_linear_luminance": 0.1004524380384313,
+            "p95_linear_luminance": 0.21601868501985097
+          },
+          "linear_ratio": 7.3677751773817235
+        },
+        "floor_furniture": {
+          "pixels_xyxy": [
+            290,
+            480,
+            640,
+            625
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.11479625229402106,
+              0.04780341929875399,
+              4.0645223606684046e-05
+            ],
+            "mean_srgb_luminance": 0.05859762330532213,
+            "mean_linear_luminance": 0.0057165051794418,
+            "median_linear_luminance": 0.005700199186688001,
+            "p95_linear_luminance": 0.010499220375867473
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.3338476576837631,
+              0.14006969960397953,
+              0.0022325509514150486
+            ],
+            "mean_srgb_luminance": 0.1713150513590264,
+            "mean_linear_luminance": 0.03502446351134076,
+            "median_linear_luminance": 0.035472821953585906,
+            "p95_linear_luminance": 0.06332496693315855
+          },
+          "linear_ratio": 6.126901386759663
+        },
+        "outside_sky": {
+          "pixels_xyxy": [
+            765,
+            210,
+            805,
+            265
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.01151693404634581,
+              0.08271836007130125,
+              0.18641354723707665
+            ],
+            "mean_srgb_luminance": 0.07506772941176469,
+            "mean_linear_luminance": 0.007683828484983106,
+            "median_linear_luminance": 0.007690900673832604,
+            "p95_linear_luminance": 0.008065780579664592
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.01151693404634581,
+              0.08271836007130125,
+              0.18641354723707665
+            ],
+            "mean_srgb_luminance": 0.07506772941176469,
+            "mean_linear_luminance": 0.007683828484983106,
+            "median_linear_luminance": 0.007690900673832604,
+            "p95_linear_luminance": 0.008065780579664592
+          },
+          "linear_ratio": 1.0
+        },
+        "outside_tree": {
+          "pixels_xyxy": [
+            540,
+            240,
+            580,
+            310
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.015585434173669468,
+              0.04564985994397759,
+              0.07198459383753501
+            ],
+            "mean_srgb_luminance": 0.04115953081232493,
+            "mean_linear_luminance": 0.003827878460777925,
+            "median_linear_luminance": 0.0024054513446245367,
+            "p95_linear_luminance": 0.008065780579664592
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.01561344537815126,
+              0.04561904761904762,
+              0.07198179271708684
+            ],
+            "mean_srgb_luminance": 0.041143246778711486,
+            "mean_linear_luminance": 0.003826463270874093,
+            "median_linear_luminance": 0.0024040854427219123,
+            "p95_linear_luminance": 0.008065780579664592
+          },
+          "linear_ratio": 0.9996302939295663
+        }
+      },
+      "counts_and_mode_unchanged": true,
+      "full_image_difference": {
+        "identical": false,
+        "changed_pixels": 612839,
+        "maximum_absolute_channel_difference_255": 161,
+        "mean_absolute_channel_difference_255": [
+          48.184217834472655,
+          21.417997741699217,
+          1.93101806640625
+        ],
+        "difference_bounds_xyxy": [
+          0,
+          0,
+          1024,
+          640
+        ]
+      }
+    },
+    {
+      "name": "ultra-room-noon",
+      "before_runtime": {
+        "name": "ultra-room-noon",
+        "sourceRevision": "c4fec93",
+        "url": "http://127.0.0.1:4197/tuxedocafe/?tier=ultra&time=12%3A00&weather=clear",
+        "readyMs": 2194.857,
+        "metrics": {
+          "phase": "title",
+          "flags": "",
+          "tier": "ultra",
+          "aaRequested": "8",
+          "aaNative": "4",
+          "aaDensity": "8.01",
+          "aaResolve": "supersample",
+          "sceneBuffer": "1449x906",
+          "optics": "depth-and-highlight",
+          "liveVersion": "ok",
+          "catShadows": "off",
+          "giTriangles": "141504",
+          "giProbes": "1170",
+          "giUpdates": "1",
+          "giMs": "994",
+          "giState": "ready",
+          "lighting": "raycast",
+          "localHour": "12.000",
+          "cloudCover": "0.000",
+          "celestialLight": "sun",
+          "gpuReady": "true",
+          "drawCalls": "130",
+          "triangles": "287717",
+          "shaderPrograms": "5",
+          "ready": "true"
+        },
+        "errors": [],
+        "failures": [],
+        "bakeRequests": []
+      },
+      "after_runtime": {
+        "name": "ultra-room-noon",
+        "sourceRevision": "0278083-equivalent-worker-DyVl4imS",
+        "url": "http://127.0.0.1:4196/tuxedocafe/?tier=ultra&time=12%3A00&weather=clear",
+        "readyMs": 1842.1918330000008,
+        "metrics": {
+          "phase": "title",
+          "flags": "",
+          "tier": "ultra",
+          "aaRequested": "8",
+          "aaNative": "4",
+          "aaDensity": "8.01",
+          "aaResolve": "supersample",
+          "sceneBuffer": "1449x906",
+          "optics": "depth-and-highlight",
+          "liveVersion": "ok",
+          "catShadows": "off",
+          "giTriangles": "141504",
+          "giProbes": "1170",
+          "giUpdates": "1",
+          "giMs": "854",
+          "giState": "ready",
+          "lighting": "raycast",
+          "localHour": "12.000",
+          "cloudCover": "0.000",
+          "celestialLight": "sun",
+          "gpuReady": "true",
+          "drawCalls": "130",
+          "triangles": "287717",
+          "shaderPrograms": "5",
+          "ready": "true"
+        },
+        "samplerCheck": {
+          "maxActiveSamplers": 11,
+          "maxTextureUnits": 32
+        },
+        "errors": [],
+        "failures": [],
+        "bakeRequests": []
+      },
+      "regions": {
+        "ceiling": {
+          "pixels_xyxy": [
+            300,
+            20,
+            760,
+            125
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.753506272074047,
+              0.7337042991109487,
+              0.6926390614216701
+            ],
+            "mean_srgb_luminance": 0.7349492884017375,
+            "mean_linear_luminance": 0.5445370264657726,
+            "median_linear_luminance": 0.5284713452815105,
+            "p95_linear_luminance": 0.9277870477797178
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.753506272074047,
+              0.7337042991109487,
+              0.6926390614216701
+            ],
+            "mean_srgb_luminance": 0.7349492884017375,
+            "mean_linear_luminance": 0.5445370264657726,
+            "median_linear_luminance": 0.5284713452815105,
+            "p95_linear_luminance": 0.9277870477797178
+          },
+          "linear_ratio": 1.0
+        },
+        "back_wall_counter": {
+          "pixels_xyxy": [
+            190,
+            235,
+            430,
+            300
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.2105847159376571,
+              0.15419834087481146,
+              0.04644218200100553
+            ],
+            "mean_srgb_luminance": 0.15840608954248367,
+            "mean_linear_luminance": 0.025480361440567166,
+            "median_linear_luminance": 0.024692569214593868,
+            "p95_linear_luminance": 0.042806455191570156
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.2105847159376571,
+              0.15419834087481146,
+              0.04644218200100553
+            ],
+            "mean_srgb_luminance": 0.15840608954248367,
+            "mean_linear_luminance": 0.025480361440567166,
+            "median_linear_luminance": 0.024692569214593868,
+            "p95_linear_luminance": 0.042806455191570156
+          },
+          "linear_ratio": 1.0
+        },
+        "floor_furniture": {
+          "pixels_xyxy": [
+            290,
+            480,
+            640,
+            625
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.3731366753597991,
+              0.26024881676808653,
+              0.1468469429150971
+            ],
+            "mean_srgb_luminance": 0.2760611602124988,
+            "mean_linear_luminance": 0.07064219645600646,
+            "median_linear_luminance": 0.06914268120017068,
+            "p95_linear_luminance": 0.12223279186166154
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.3731366753597991,
+              0.26024881676808653,
+              0.1468469429150971
+            ],
+            "mean_srgb_luminance": 0.2760611602124988,
+            "mean_linear_luminance": 0.07064219645600646,
+            "median_linear_luminance": 0.06914268120017068,
+            "p95_linear_luminance": 0.12223279186166154
+          },
+          "linear_ratio": 1.0
+        },
+        "outside_sky": {
+          "pixels_xyxy": [
+            765,
+            210,
+            805,
+            265
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.8200588235294117,
+              0.8977076648841354,
+              0.9497415329768272
+            ],
+            "mean_srgb_luminance": 0.8849563664884136,
+            "mean_linear_luminance": 0.7598930926889825,
+            "median_linear_luminance": 0.7600473730217429,
+            "p95_linear_luminance": 0.7747177640569819
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.8200588235294117,
+              0.8977076648841354,
+              0.9497415329768272
+            ],
+            "mean_srgb_luminance": 0.8849563664884136,
+            "mean_linear_luminance": 0.7598930926889825,
+            "median_linear_luminance": 0.7600473730217429,
+            "p95_linear_luminance": 0.7747177640569819
+          },
+          "linear_ratio": 1.0
+        },
+        "outside_tree": {
+          "pixels_xyxy": [
+            540,
+            240,
+            580,
+            310
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.5668165266106442,
+              0.6909019607843138,
+              0.5963697478991596
+            ],
+            "mean_srgb_luminance": 0.6576961717086834,
+            "mean_linear_luminance": 0.4600341177918596,
+            "median_linear_luminance": 0.436024583000194,
+            "p95_linear_luminance": 0.7776902651563383
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.5668165266106442,
+              0.6909019607843138,
+              0.5963697478991596
+            ],
+            "mean_srgb_luminance": 0.6576961717086834,
+            "mean_linear_luminance": 0.4600341177918596,
+            "median_linear_luminance": 0.436024583000194,
+            "p95_linear_luminance": 0.7776902651563383
+          },
+          "linear_ratio": 1.0
+        }
+      },
+      "counts_and_mode_unchanged": true,
+      "full_image_difference": {
+        "identical": true,
+        "changed_pixels": 0,
+        "maximum_absolute_channel_difference_255": 0,
+        "mean_absolute_channel_difference_255": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "difference_bounds_xyxy": null
+      }
+    },
+    {
+      "name": "ultra-room-overcast",
+      "before_runtime": {
+        "name": "ultra-room-overcast",
+        "sourceRevision": "c4fec93",
+        "url": "http://127.0.0.1:4197/tuxedocafe/?tier=ultra&time=00%3A00&weather=overcast",
+        "readyMs": 2426.923999999999,
+        "metrics": {
+          "phase": "title",
+          "flags": "",
+          "tier": "ultra",
+          "aaRequested": "8",
+          "aaNative": "4",
+          "aaDensity": "8.01",
+          "aaResolve": "supersample",
+          "sceneBuffer": "1449x906",
+          "optics": "depth-and-highlight",
+          "liveVersion": "ok",
+          "catShadows": "off",
+          "giTriangles": "141504",
+          "giProbes": "1170",
+          "giUpdates": "1",
+          "giMs": "1159",
+          "giState": "ready",
+          "lighting": "raycast",
+          "localHour": "0.000",
+          "cloudCover": "1.000",
+          "celestialLight": "moon",
+          "gpuReady": "true",
+          "drawCalls": "130",
+          "triangles": "287717",
+          "shaderPrograms": "5",
+          "ready": "true"
+        },
+        "errors": [],
+        "failures": [],
+        "bakeRequests": []
+      },
+      "after_runtime": {
+        "name": "ultra-room-overcast",
+        "sourceRevision": "0278083-equivalent-worker-DyVl4imS",
+        "url": "http://127.0.0.1:4196/tuxedocafe/?tier=ultra&time=00%3A00&weather=overcast",
+        "readyMs": 2262.5588339999995,
+        "metrics": {
+          "phase": "title",
+          "flags": "",
+          "tier": "ultra",
+          "aaRequested": "8",
+          "aaNative": "4",
+          "aaDensity": "8.01",
+          "aaResolve": "supersample",
+          "sceneBuffer": "1449x906",
+          "optics": "depth-and-highlight",
+          "liveVersion": "ok",
+          "catShadows": "off",
+          "giTriangles": "141504",
+          "giProbes": "1170",
+          "giUpdates": "1",
+          "giMs": "1254",
+          "giState": "ready",
+          "lighting": "raycast",
+          "localHour": "0.000",
+          "cloudCover": "1.000",
+          "celestialLight": "moon",
+          "gpuReady": "true",
+          "drawCalls": "130",
+          "triangles": "287717",
+          "shaderPrograms": "5",
+          "ready": "true"
+        },
+        "samplerCheck": {
+          "maxActiveSamplers": 11,
+          "maxTextureUnits": 32
+        },
+        "errors": [],
+        "failures": [],
+        "bakeRequests": []
+      },
+      "regions": {
+        "ceiling": {
+          "pixels_xyxy": [
+            300,
+            20,
+            760,
+            125
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.15922396784800877,
+              0.07705216579385377,
+              0.00015207242317216742
+            ],
+            "mean_srgb_luminance": 0.08896970416920391,
+            "mean_linear_luminance": 0.010075576660259612,
+            "median_linear_luminance": 0.009123807305376739,
+            "p95_linear_luminance": 0.017984035593519125
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.4106229854260545,
+              0.18511866195753665,
+              0.005032436162870945
+            ],
+            "mean_srgb_luminance": 0.22005865562456867,
+            "mean_linear_luminance": 0.053424981156924574,
+            "median_linear_luminance": 0.0505667163910382,
+            "p95_linear_luminance": 0.10842560243014314
+          },
+          "linear_ratio": 5.302424164727461
+        },
+        "back_wall_counter": {
+          "pixels_xyxy": [
+            190,
+            235,
+            430,
+            300
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.17786123680241325,
+              0.10609250879839115,
+              0.0037290095525389644
+            ],
+            "mean_srgb_luminance": 0.11395989572649572,
+            "mean_linear_luminance": 0.014688594962160203,
+            "median_linear_luminance": 0.012310295080255457,
+            "p95_linear_luminance": 0.02529152973175432
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.5396271995977879,
+              0.29906988436400206,
+              0.04472951231774761
+            ],
+            "mean_srgb_luminance": 0.3318489947209653,
+            "mean_linear_luminance": 0.11508347984922396,
+            "median_linear_luminance": 0.1009857818064236,
+            "p95_linear_luminance": 0.21560001319113245
+          },
+          "linear_ratio": 7.834886872821702
+        },
+        "floor_furniture": {
+          "pixels_xyxy": [
+            290,
+            480,
+            640,
+            625
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.11465940307157346,
+              0.04771216072635951,
+              3.7013426060079205e-05
+            ],
+            "mean_srgb_luminance": 0.058502998813870374,
+            "mean_linear_luminance": 0.0057061458787415,
+            "median_linear_luminance": 0.005638670287574541,
+            "p95_linear_luminance": 0.010499220375867473
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.3324443156572974,
+              0.13982320100453974,
+              0.002225132811745388
+            ],
+            "mean_srgb_luminance": 0.17083986945619628,
+            "mean_linear_luminance": 0.034805171805913776,
+            "median_linear_luminance": 0.03510073418173684,
+            "p95_linear_luminance": 0.06330305228494633
+          },
+          "linear_ratio": 6.099593761803741
+        },
+        "outside_sky": {
+          "pixels_xyxy": [
+            765,
+            210,
+            805,
+            265
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.00784313725490196,
+              0.07520499108734402,
+              0.17267201426024956
+            ],
+            "mean_srgb_luminance": 0.06792098003565063,
+            "mean_linear_luminance": 0.006672417961609126,
+            "median_linear_luminance": 0.006604998273364044,
+            "p95_linear_luminance": 0.007026793260145332
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.00784313725490196,
+              0.07520499108734402,
+              0.17267201426024956
+            ],
+            "mean_srgb_luminance": 0.06792098003565063,
+            "mean_linear_luminance": 0.006672417961609126,
+            "median_linear_luminance": 0.006604998273364044,
+            "p95_linear_luminance": 0.007026793260145332
+          },
+          "linear_ratio": 1.0
+        },
+        "outside_tree": {
+          "pixels_xyxy": [
+            540,
+            240,
+            580,
+            310
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.014357142857142858,
+              0.043137254901960784,
+              0.0677310924369748
+            ],
+            "mean_srgb_luminance": 0.0387942781512605,
+            "mean_linear_luminance": 0.003522361787602017,
+            "median_linear_luminance": 0.002340921507922054,
+            "p95_linear_luminance": 0.007104745415678377
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.014379551820728292,
+              0.04310224089635854,
+              0.06772408963585434
+            ],
+            "mean_srgb_luminance": 0.03877349467787114,
+            "mean_linear_luminance": 0.003520519427294835,
+            "median_linear_luminance": 0.002340921507922054,
+            "p95_linear_luminance": 0.007104745415678377
+          },
+          "linear_ratio": 0.9994769531302359
+        }
+      },
+      "counts_and_mode_unchanged": true,
+      "full_image_difference": {
+        "identical": false,
+        "changed_pixels": 612858,
+        "maximum_absolute_channel_difference_255": 161,
+        "mean_absolute_channel_difference_255": [
+          47.90343475341797,
+          21.253640747070314,
+          1.9102569580078126
+        ],
+        "difference_bounds_xyxy": [
+          0,
+          0,
+          1024,
+          640
+        ]
+      }
+    },
+    {
+      "name": "ultra-window-night",
+      "before_runtime": {
+        "name": "ultra-window-night",
+        "sourceRevision": "c4fec93",
+        "url": "http://127.0.0.1:4197/tuxedocafe/?tier=ultra&time=00%3A00&weather=clear&lookdev=cafe&view=window",
+        "readyMs": 1066.5301250000002,
+        "metrics": {
+          "phase": "lookdev",
+          "tier": "ultra",
+          "aaRequested": "8",
+          "aaNative": "4",
+          "aaDensity": "8.01",
+          "aaResolve": "supersample",
+          "sceneBuffer": "1449x906",
+          "optics": "depth-and-highlight",
+          "catShadows": "off",
+          "giTriangles": "141504",
+          "giProbes": "1170",
+          "giUpdates": "1",
+          "giMs": "890",
+          "giState": "ready",
+          "lighting": "raycast",
+          "localHour": "0.000",
+          "cloudCover": "0.000",
+          "celestialLight": "moon",
+          "bones": "0",
+          "ready": "true",
+          "drawCalls": "110",
+          "triangles": "279637"
+        },
+        "errors": [],
+        "failures": [],
+        "bakeRequests": []
+      },
+      "after_runtime": {
+        "name": "ultra-window-night",
+        "sourceRevision": "0278083-equivalent-worker-DyVl4imS",
+        "url": "http://127.0.0.1:4196/tuxedocafe/?tier=ultra&time=00%3A00&weather=clear&lookdev=cafe&view=window",
+        "readyMs": 1445.7396250000002,
+        "metrics": {
+          "phase": "lookdev",
+          "tier": "ultra",
+          "aaRequested": "8",
+          "aaNative": "4",
+          "aaDensity": "8.01",
+          "aaResolve": "supersample",
+          "sceneBuffer": "1449x906",
+          "optics": "depth-and-highlight",
+          "catShadows": "off",
+          "giTriangles": "141504",
+          "giProbes": "1170",
+          "giUpdates": "1",
+          "giMs": "1257",
+          "giState": "ready",
+          "lighting": "raycast",
+          "localHour": "0.000",
+          "cloudCover": "0.000",
+          "celestialLight": "moon",
+          "bones": "0",
+          "ready": "true",
+          "drawCalls": "110",
+          "triangles": "279637"
+        },
+        "samplerCheck": {
+          "maxActiveSamplers": 10,
+          "maxTextureUnits": 32
+        },
+        "errors": [],
+        "failures": [],
+        "bakeRequests": []
+      },
+      "regions": {
+        "ceiling": {
+          "pixels_xyxy": [
+            600,
+            20,
+            900,
+            100
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.1088903594771242,
+              0.04289738562091503,
+              0.0
+            ],
+            "mean_srgb_luminance": 0.05383030062091503,
+            "mean_linear_luminance": 0.005063146456109577,
+            "median_linear_luminance": 0.004565849912387471,
+            "p95_linear_luminance": 0.009168608940801924
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.30082450980392156,
+              0.12267728758169935,
+              0.0038712418300653594
+            ],
+            "mean_srgb_luminance": 0.15197359052287582,
+            "mean_linear_luminance": 0.02760869415738921,
+            "median_linear_luminance": 0.02444262322964515,
+            "p95_linear_luminance": 0.05123736763097928
+          },
+          "linear_ratio": 5.4528729114826335
+        },
+        "tabletop": {
+          "pixels_xyxy": [
+            420,
+            450,
+            650,
+            550
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.15605694799658995,
+              0.078384484228474,
+              0.001984995737425405
+            ],
+            "mean_srgb_luminance": 0.08938160695652173,
+            "mean_linear_luminance": 0.010094591384953892,
+            "median_linear_luminance": 0.010160944672696542,
+            "p95_linear_luminance": 0.014168986062111436
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.22770554134697357,
+              0.0813070758738278,
+              0.0008995737425404946
+            ],
+            "mean_srgb_luminance": 0.10662596797953965,
+            "mean_linear_luminance": 0.015859612952689183,
+            "median_linear_luminance": 0.015266361844781123,
+            "p95_linear_luminance": 0.02974722180783472
+          },
+          "linear_ratio": 1.5711000423779535
+        },
+        "window_frame": {
+          "pixels_xyxy": [
+            305,
+            185,
+            318,
+            365
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.08560750796044914,
+              0.030100553041729514,
+              0.011694318753142283
+            ],
+            "mean_srgb_luminance": 0.040572401541813304,
+            "mean_linear_luminance": 0.003569074494016868,
+            "median_linear_luminance": 0.0038033907913555954,
+            "p95_linear_luminance": 0.004283858473486558
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.09708396178984414,
+              0.03176638176638177,
+              0.011526730350259763
+            ],
+            "mean_srgb_luminance": 0.04419159644712586,
+            "mean_linear_luminance": 0.004027279201494179,
+            "median_linear_luminance": 0.004205423314286579,
+            "p95_linear_luminance": 0.0047139351636531395
+          },
+          "linear_ratio": 1.1283819399806412
+        },
+        "plaster_wall": {
+          "pixels_xyxy": [
+            140,
+            200,
+            240,
+            300
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.1852807843137255,
+              0.11091411764705883,
+              0.0031901960784313727
+            ],
+            "mean_srgb_luminance": 0.11894680384313724,
+            "mean_linear_luminance": 0.014603619300744455,
+            "median_linear_luminance": 0.014370368399404913,
+            "p95_linear_luminance": 0.017390224961107776
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.41960745098039215,
+              0.22529607843137256,
+              0.020743137254901962
+            ],
+            "mean_srgb_luminance": 0.2518379538823529,
+            "mean_linear_luminance": 0.061500784091639615,
+            "median_linear_luminance": 0.06229597472722404,
+            "p95_linear_luminance": 0.07466231105293308
+          },
+          "linear_ratio": 4.211338492540987
+        },
+        "ceramic_cup": {
+          "pixels_xyxy": [
+            552,
+            476,
+            575,
+            490
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.17440019486055292,
+              0.10505419559127999,
+              0.005650956034587748
+            ],
+            "mean_srgb_luminance": 0.11262024113993421,
+            "mean_linear_luminance": 0.013517891219065454,
+            "median_linear_luminance": 0.012110441934198447,
+            "p95_linear_luminance": 0.0217926203045232
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.32959444647424185,
+              0.14694921446839607,
+              0.003288271830471319
+            ],
+            "mean_srgb_luminance": 0.1754072707343807,
+            "mean_linear_luminance": 0.033645753924707485,
+            "median_linear_luminance": 0.03863378874562258,
+            "p95_linear_luminance": 0.04290352061916067
+          },
+          "linear_ratio": 2.488979484999403
+        },
+        "outside_sky": {
+          "pixels_xyxy": [
+            460,
+            210,
+            520,
+            270
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.007618736383442265,
+              0.07224618736383441,
+              0.1676045751633987
+            ],
+            "mean_srgb_luminance": 0.06539126688453159,
+            "mean_linear_luminance": 0.00648879816055091,
+            "median_linear_luminance": 0.006681123229076697,
+            "p95_linear_luminance": 0.007184537091556351
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.007618736383442265,
+              0.07224618736383441,
+              0.1676045751633987
+            ],
+            "mean_srgb_luminance": 0.06539126688453159,
+            "mean_linear_luminance": 0.00648879816055091,
+            "median_linear_luminance": 0.006681123229076697,
+            "p95_linear_luminance": 0.007184537091556351
+          },
+          "linear_ratio": 1.0
+        },
+        "outside_tree": {
+          "pixels_xyxy": [
+            330,
+            230,
+            390,
+            330
+          ],
+          "before": {
+            "mean_srgb_rgb": [
+              0.017262745098039215,
+              0.0483156862745098,
+              0.08420522875816994
+            ],
+            "mean_srgb_luminance": 0.04430505594771242,
+            "mean_linear_luminance": 0.0041878159071358,
+            "median_linear_luminance": 0.0028303040246416265,
+            "p95_linear_luminance": 0.008065780579664592
+          },
+          "after": {
+            "mean_srgb_rgb": [
+              0.017262745098039215,
+              0.0483156862745098,
+              0.08420522875816994
+            ],
+            "mean_srgb_luminance": 0.04430505594771242,
+            "mean_linear_luminance": 0.0041878159071358,
+            "median_linear_luminance": 0.0028303040246416265,
+            "p95_linear_luminance": 0.008065780579664592
+          },
+          "linear_ratio": 1.0
+        }
+      },
+      "counts_and_mode_unchanged": true,
+      "full_image_difference": {
+        "identical": false,
+        "changed_pixels": 560516,
+        "maximum_absolute_channel_difference_255": 128,
+        "mean_absolute_channel_difference_255": [
+          29.20755615234375,
+          12.290364074707032,
+          1.2082046508789062
+        ],
+        "difference_bounds_xyxy": [
+          0,
+          0,
+          1024,
+          640
+        ]
+      }
+    }
+  ],
+  "phone_frame_timing": [
+    {
+      "label": "original",
+      "port": 4197,
+      "source_revision": "c4fec93",
+      "conditions": "Phone tier; all eight residents; hand asset loaded; default title camera; clear midnight; 1024 \u00d7 640 viewport; device pixel ratio 1; Chromium with SwiftShader software WebGL2.",
+      "method": "GPU timer query begins immediately before the first draw of each rendered frame and ends after the final scene-output draw. It includes shadow, geometry, resolve and output work after the initial clear. Sixteen completed frames are sampled; the first four are discarded. The median uses twelve warm GPU samples. This does not measure physical phone or hardware GPU performance.",
+      "before": {
+        "phase": "title",
+        "flags": "cats",
+        "tier": "phone",
+        "aaRequested": "2",
+        "aaNative": "0",
+        "aaDensity": "2.00",
+        "aaResolve": "supersample",
+        "sceneBuffer": "1303x815",
+        "optics": "off",
+        "liveVersion": "ok",
+        "catShadows": "posed-atlas",
+        "lighting": "baked",
+        "bake": "bee206e96da1",
+        "bakeResolution": "2048",
+        "localHour": "0.000",
+        "cloudCover": "0.000",
+        "celestialLight": "moon",
+        "cats": "mochi,waffles,pepper,biscuit,clementine,juniper,pixel,duchess",
+        "gpuReady": "true",
+        "drawCalls": "138",
+        "triangles": "237593",
+        "shaderPrograms": "16",
+        "ready": "true"
+      },
+      "milliseconds": [
+        290.445667,
+        465.192334,
+        533.381459,
+        472.094917,
+        417.086458,
+        406.755958,
+        468.630583,
+        370.947208,
+        379.9335,
+        385.18675,
+        409.156583,
+        382.131667,
+        375.748167,
+        399.6835,
+        383.002375,
+        390.0725
+      ],
+      "disjoint": false,
+      "extension": true,
+      "outputPrograms": 1,
+      "after": {
+        "phase": "title",
+        "flags": "cats",
+        "tier": "phone",
+        "aaRequested": "2",
+        "aaNative": "0",
+        "aaDensity": "2.00",
+        "aaResolve": "supersample",
+        "sceneBuffer": "1303x815",
+        "optics": "off",
+        "liveVersion": "ok",
+        "catShadows": "posed-atlas",
+        "lighting": "baked",
+        "bake": "bee206e96da1",
+        "bakeResolution": "2048",
+        "localHour": "0.000",
+        "cloudCover": "0.000",
+        "celestialLight": "moon",
+        "cats": "mochi,waffles,pepper,biscuit,clementine,juniper,pixel,duchess",
+        "gpuReady": "true",
+        "drawCalls": "138",
+        "triangles": "237593",
+        "shaderPrograms": "16",
+        "ready": "true",
+        "closeup": ""
+      },
+      "medianWarmGpuMs": 387.62962500000003,
+      "errors": []
+    },
+    {
+      "label": "candidate",
+      "port": 4196,
+      "source_revision": "603721c35510ca8ab328d3a0bd9898f970bec61a",
+      "conditions": "Phone tier; all eight residents; hand asset loaded; default title camera; clear midnight; 1024 \u00d7 640 viewport; device pixel ratio 1; Chromium with SwiftShader software WebGL2.",
+      "method": "GPU timer query begins immediately before the first draw of each rendered frame and ends after the final scene-output draw. It includes shadow, geometry, resolve and output work after the initial clear. Sixteen completed frames are sampled; the first four are discarded. The median uses twelve warm GPU samples. This does not measure physical phone or hardware GPU performance.",
+      "before": {
+        "phase": "title",
+        "flags": "cats",
+        "tier": "phone",
+        "aaRequested": "2",
+        "aaNative": "0",
+        "aaDensity": "2.00",
+        "aaResolve": "supersample",
+        "sceneBuffer": "1303x815",
+        "optics": "off",
+        "liveVersion": "ok",
+        "catShadows": "posed-atlas",
+        "lighting": "baked",
+        "bake": "bee206e96da1",
+        "bakeResolution": "2048",
+        "localHour": "0.000",
+        "cloudCover": "0.000",
+        "celestialLight": "moon",
+        "cats": "mochi,waffles,pepper,biscuit,clementine,juniper,pixel,duchess",
+        "gpuReady": "true",
+        "drawCalls": "138",
+        "triangles": "237593",
+        "shaderPrograms": "16",
+        "ready": "true"
+      },
+      "milliseconds": [
+        309.348083,
+        487.270208,
+        521.032625,
+        472.49075,
+        394.172666,
+        426.671666,
+        379.598708,
+        387.673667,
+        382.288625,
+        365.688125,
+        378.358458,
+        401.596125,
+        370.11675,
+        394.204792,
+        406.401416,
+        382.632792
+      ],
+      "disjoint": false,
+      "extension": true,
+      "outputPrograms": 1,
+      "after": {
+        "phase": "title",
+        "flags": "cats",
+        "tier": "phone",
+        "aaRequested": "2",
+        "aaNative": "0",
+        "aaDensity": "2.00",
+        "aaResolve": "supersample",
+        "sceneBuffer": "1303x815",
+        "optics": "off",
+        "liveVersion": "ok",
+        "catShadows": "posed-atlas",
+        "lighting": "baked",
+        "bake": "bee206e96da1",
+        "bakeResolution": "2048",
+        "localHour": "0.000",
+        "cloudCover": "0.000",
+        "celestialLight": "moon",
+        "cats": "mochi,waffles,pepper,biscuit,clementine,juniper,pixel,duchess",
+        "gpuReady": "true",
+        "drawCalls": "138",
+        "triangles": "237593",
+        "shaderPrograms": "16",
+        "ready": "true",
+        "closeup": ""
+      },
+      "medianWarmGpuMs": 385.1532295,
+      "errors": []
+    }
+  ]
+}

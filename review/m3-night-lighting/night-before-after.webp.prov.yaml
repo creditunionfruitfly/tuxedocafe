@@ -1,0 +1,6 @@
+source: Original Tuxedo Cafe production renderings from c4fec93 and the candidate identified in night-comparison.json
+tool: Playwright Chromium with SwiftShader; Pillow contact sheet
+date: '2026-12-06'
+license: CC0-1.0
+author_role: engine
+notes: Matched time, camera, exposure and viewport. UI hidden. Source code hashes and pixel measurements are recorded in night-comparison.json. Scene pixels are unretouched.
