@@ -1,0 +1,38 @@
+[
+  {
+    "tier": "desktop",
+    "errors": [],
+    "glError": 0,
+    "render": {
+      "frame": 162,
+      "calls": 114,
+      "triangles": 302611,
+      "points": 0,
+      "lines": 0
+    }
+  },
+  {
+    "tier": "phone",
+    "errors": [],
+    "glError": 0,
+    "render": {
+      "frame": 162,
+      "calls": 31,
+      "triangles": 113016,
+      "points": 0,
+      "lines": 0
+    }
+  },
+  {
+    "tier": "low",
+    "errors": [],
+    "glError": 0,
+    "render": {
+      "frame": 162,
+      "calls": 24,
+      "triangles": 105073,
+      "points": 0,
+      "lines": 0
+    }
+  }
+]

@@ -1,0 +1,170 @@
+[
+  {
+    "file": "biscuit/phase-lod0.bin",
+    "bytes": 100280,
+    "before": "feb2ee2aedac8b083d2552aaf3666fef73eed670d965e9fcc509a199b546d957",
+    "after": "998b581345ac0fbcf8148c98dadd662661b3c51f5fe6bda7b4ff15af039635a9",
+    "changed": true
+  },
+  {
+    "file": "biscuit/phase-lod1.bin",
+    "bytes": 46408,
+    "before": "90e74d1535658cf5ceeb871fb53e87038b6f752c9b694fb897f9089bed33031e",
+    "after": "f537f53c03ce4ab46b6a8bf533e9c9603944ac9cda56c6392c127959002fcfa4",
+    "changed": true
+  },
+  {
+    "file": "biscuit/phase-lod2.bin",
+    "bytes": 18880,
+    "before": "f038ca152b4b8d4889e9bad9b1fb30f0d8c801855e693df16d3f8fa2209e4dd8",
+    "after": "0c3e4af1803bd6f2b182cf07229607a0153692ee7811116368c4b592bde7cc36",
+    "changed": true
+  },
+  {
+    "file": "clementine/phase-lod0.bin",
+    "bytes": 100280,
+    "before": "8e60eaba1492380504dc0e98fc447348d76939a7de971d5d85a22c4960959d0c",
+    "after": "dc1e42ec8783fadfd44d9170eaafcc1208704683621ce57fa7c05fa75035385d",
+    "changed": true
+  },
+  {
+    "file": "clementine/phase-lod1.bin",
+    "bytes": 46408,
+    "before": "abd2dcfe5e5f8e0bc117fc57265be56d87d8d39927755e0d66fb8696627673cb",
+    "after": "b182cc71997a95ee8c8c5e0c580c989d6e85f299b8ae8abe6ac3179204ec71d1",
+    "changed": true
+  },
+  {
+    "file": "clementine/phase-lod2.bin",
+    "bytes": 18880,
+    "before": "373b3c000cdf2d7ba9ee8847b4ac9cbf8f8708e7ee66ee7f8f774d3672f612ce",
+    "after": "634a0fed6ddc10477a896c4ec53857baa8b5455b88cb722f3dde6714648460b6",
+    "changed": true
+  },
+  {
+    "file": "duchess/phase-lod0.bin",
+    "bytes": 100280,
+    "before": "083f4497793ea3a5b3352de60095ad85f1d85b221f205e53c995e80dc498c361",
+    "after": "fdde7db7a98b767d5592d1119180918306ddd7278e0edb2454d09236ae398e59",
+    "changed": true
+  },
+  {
+    "file": "duchess/phase-lod1.bin",
+    "bytes": 46408,
+    "before": "6086bb572e590919a0801af123032c94c97d78ad21dc2d9fb95c503da21ff928",
+    "after": "7481a7557450eb102ccc3ed8e10fba5062a4a73880ff5fac010d2e53c48e256e",
+    "changed": true
+  },
+  {
+    "file": "duchess/phase-lod2.bin",
+    "bytes": 18880,
+    "before": "95d113867047fc0a38b342498f45fdba4b9671c699e7c384e073b085a2e985ee",
+    "after": "7df1c5cefd6d4db3534d1fcd6909bb1c4b133300970b7a81b4eb23a2128b637e",
+    "changed": true
+  },
+  {
+    "file": "juniper/phase-lod0.bin",
+    "bytes": 100280,
+    "before": "e80afb0a20d09f6cd0bc1db93c263a49285f5d2c01859540cf5373a307355b6e",
+    "after": "b8c8c768b1f3df87790e6dc0bbd2290afbc7ca92264d58f6b3324d8141bcaf90",
+    "changed": true
+  },
+  {
+    "file": "juniper/phase-lod1.bin",
+    "bytes": 46408,
+    "before": "f8ddb58b3eee08353a6f563dce13826f2e39b53a9a68d6e21f760bf29cd70da0",
+    "after": "e32f3310edf5a14dd10bae29b90f290c4f3fb73be76b0fcb16a2c25e4c70d749",
+    "changed": true
+  },
+  {
+    "file": "juniper/phase-lod2.bin",
+    "bytes": 18880,
+    "before": "30049da27f5744cc915288034ab7080fda528489c6a84697e4631759a70c9ad4",
+    "after": "a3e2d317139d9fbbf0409ff48b5c2f4497ca5bd1e76f264182a5dc41cc68bee4",
+    "changed": true
+  },
+  {
+    "file": "mochi/phase-lod0.bin",
+    "bytes": 100280,
+    "before": "64032bd7b6776a8976da2d71a0e725b19b5f01643864f694a5bf03dbf7983cad",
+    "after": "ce3429735c794588abe082647de9358a6b40b62ee6bdfbb4fc24a1779baded07",
+    "changed": true
+  },
+  {
+    "file": "mochi/phase-lod1.bin",
+    "bytes": 46408,
+    "before": "a908cb7c4396bccc4a8f84bf3cf33a8007a004e0ea0e613a9e02b1a40874cf3b",
+    "after": "180a2bcc66aa3edc11431abce713ef7480f676c8b0295e8451a9688d501dda13",
+    "changed": true
+  },
+  {
+    "file": "mochi/phase-lod2.bin",
+    "bytes": 18880,
+    "before": "e78caf6e120fcf114f5584a7fb03c95de60577ed309e60c97af88e70e3499c10",
+    "after": "1d7b4db9d174cac128e82bf735c7691877de0e691fbff468924a69e822283778",
+    "changed": true
+  },
+  {
+    "file": "pepper/phase-lod0.bin",
+    "bytes": 100280,
+    "before": "8e6766be5ecb224550e3902771907e6662189606201421c4a10d322604d83a4a",
+    "after": "7381305246438021477099a8671712dc8f12598b49ebc948e24d9dc3470be40f",
+    "changed": true
+  },
+  {
+    "file": "pepper/phase-lod1.bin",
+    "bytes": 46408,
+    "before": "f6eddc15fdce2a80bf2043ee9577f8bf949ff92f8503a346e8a89af711e6eff4",
+    "after": "6f72a6afde4ddfaefda40019ea05bae834cd5d8c234c9beb42ba6fcf8481409d",
+    "changed": true
+  },
+  {
+    "file": "pepper/phase-lod2.bin",
+    "bytes": 18880,
+    "before": "b219baa973730fa5bd4de19a83f2111095fd95985c9c7542752e330d2fa8b151",
+    "after": "5bb8422d39140632b080dac5a875933e75aebc9c24d58f6ac976d9bbe5909272",
+    "changed": true
+  },
+  {
+    "file": "pixel/phase-lod0.bin",
+    "bytes": 100280,
+    "before": "0101bdcdbcf272b9cd0b888f859902fd1fe03161081f03d80fbfb3a48b3be525",
+    "after": "6c082d153b8429d419ee3f1c58c90fec9bc482a31990cca79eb080edf39b315d",
+    "changed": true
+  },
+  {
+    "file": "pixel/phase-lod1.bin",
+    "bytes": 46408,
+    "before": "af00e3a7384e1544b9baabaa785491fc26ce4cd7e818277da161df0199be090b",
+    "after": "3c697d9f875f1d70ddd6b858ba3477e1a14ad22c2be90b2dc6eab1c95edf118c",
+    "changed": true
+  },
+  {
+    "file": "pixel/phase-lod2.bin",
+    "bytes": 18880,
+    "before": "a17f3813ba6ea1aa970e30b4c56b8873adc22b2d3f0350310c33e1a84f76d90f",
+    "after": "5e15fee35d028f9d79cf853b2b6a767f975482ec22b791ef823403bddf2872a7",
+    "changed": true
+  },
+  {
+    "file": "waffles/phase-lod0.bin",
+    "bytes": 100280,
+    "before": "6cd3aa662f86b91361ba31796cc51f0cbb5d5875521bb47e4268e1656ed5ffe0",
+    "after": "56307d9187638a3620429920f2a9a1a4c05731c88011138a3ee1598ef9c6bdcb",
+    "changed": true
+  },
+  {
+    "file": "waffles/phase-lod1.bin",
+    "bytes": 46408,
+    "before": "ba855229cf9770a9d99eb7bed7195c87d04ea64064a41a03c33305e6dd2248a2",
+    "after": "1f5eee8424c43bff0b2d64c53dfc2baf6b414d1df2fb54aa3dede1fd032d8f04",
+    "changed": true
+  },
+  {
+    "file": "waffles/phase-lod2.bin",
+    "bytes": 18880,
+    "before": "242c07ff856bc4c2ad1a35bef193b70f922429a500f065b014ceaa7a22757e23",
+    "after": "88983475d5f7375a261dd67d027a41edb30b322406196622be452b12899da3a9",
+    "changed": true
+  }
+]

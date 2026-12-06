@@ -9,32 +9,32 @@
     {
       "source": "cat_master_lod0.glb.json",
       "target": "public/assets/art/cats/cat_master_lod0.glb",
-      "bytes": 1450336,
-      "sha256": "c98008e3987cf5502221adce2d3980d23c63dbee55cb6784bf248e5af5235ca9"
+      "bytes": 1450528,
+      "sha256": "50e872eca56617cef63879c5ddd8590dba0ce7a9cb4723fae0416353856894dc"
     },
     {
       "source": "cat_master_lod1.glb.json",
       "target": "public/assets/art/cats/cat_master_lod1.glb",
-      "bytes": 747116,
-      "sha256": "c08733f48a9d873c87d7a1cd5d2dc9eccb371fd9786a8d6c76ce4ae061981b9b"
+      "bytes": 747184,
+      "sha256": "64719ee5a297bc27e9bba8fdeaba46f2c20b5d70bf12024aa9bce41cfad4f400"
     },
     {
       "source": "cat_master_lod2.glb.json",
       "target": "public/assets/art/cats/cat_master_lod2.glb",
-      "bytes": 423332,
-      "sha256": "41fb013eed74a27517878d40d0909f5b62b4b23773b50bb5863a850e682800e5"
+      "bytes": 423384,
+      "sha256": "d49f12bbac9ef9ebbdf62a36357d33c096a695d71ffca051e948565f33f2343f"
     },
     {
       "source": "cat_master_source.glb.json",
       "target": "public/assets/art/cats/cat_master_source.glb",
-      "bytes": 2164096,
-      "sha256": "f2cc63a4da1df6a476aba291d0e06a0d92a6ef4efcc5e34802e99cef426f5189"
+      "bytes": 2164304,
+      "sha256": "5cb0cfe2b4eb4b016e514ecb71eb5b4b2151a34453da29f452fbb8c37b4c3fec"
     },
     {
       "source": "cat_master_qa.json.json",
       "target": "public/assets/art/cats/cat_master_qa.json",
       "bytes": 13117,
-      "sha256": "fee77de2e689361b64f0c255c96bee5c3e34fb908d0ea8ee196a8c99da569daf"
+      "sha256": "d52a267ecbcc70ad52e43b8fa5965bf8848c6cb1827b309b6310b8cea9197494"
     },
     {
       "source": "cat_anims.glb.json",
@@ -52,7 +52,7 @@
       "source": "atlas.json.json",
       "target": "art/cats/master/notes/atlas.json",
       "bytes": 1804709,
-      "sha256": "da73439e43a73a8d46d9a523c7cc8a9dd8fe864250e37db6116cd893ad94afe6"
+      "sha256": "280bb2804ecbd83342aadeef1ce5155cde214cacc64b5f5ec6fe3356ae021213"
     },
     {
       "source": "uv_template.png.json",
@@ -69,14 +69,14 @@
     {
       "source": "uv_position.png.json",
       "target": "art/cats/master/notes/uv_position.png",
-      "bytes": 958759,
-      "sha256": "0d1d5072ea72a2464102feea3c133e193d87ccafdf7dc1e2fa22bc19f1049580"
+      "bytes": 959310,
+      "sha256": "7406e907510c70cec098fd5de724114b160d0145dd53b7c965b8c399c648150d"
     },
     {
       "source": "uv_normal.png.json",
       "target": "art/cats/master/notes/uv_normal.png",
-      "bytes": 3294289,
-      "sha256": "9b315282eaa71eed72b7f8868b8d14b7da8de82e6d2b89a86fc62794ec1b1227"
+      "bytes": 3297653,
+      "sha256": "cb3ab25707027c2e5884d8ddfbe1191de0c72a445f0d1b5f9e8e70860e736579"
     },
     {
       "source": "desktop-neutral-rest-clay.png.json",
