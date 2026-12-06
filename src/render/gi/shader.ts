@@ -10,7 +10,12 @@ uniform vec3 cafeGiSize;
 varying vec3 vCafeGiPosition;
 void cafeIndirect(vec3 position, vec3 normal, vec3 reflection, float roughness, out vec3 diffuse, out vec3 glossy) {
   vec3 p = clamp((position + normal * 0.08 - cafeGiMin) / (cafeGiMax - cafeGiMin), 0.0, 1.0);
+  // Clamp to texel centers before packing: trilinear taps stay in one slab.
   p = (p * (cafeGiSize - 1.0) + 0.5) / cafeGiSize;
+  // Use receiver location, not the clamped probe location: garden meshes
+  // must never inherit the room's increased practical irradiance.
+  bool indoor = position.z > -4.94 && position.z < 3.12 && abs(position.x) < 5.05 && position.y > -0.1 && position.y < 3.4;
+  p.z = p.z * 0.5 + (indoor ? 0.0 : 0.5);
   vec3 mean = texture(cafeGi0, p).rgb;
   mat3 gradient = mat3(texture(cafeGi1, p).rgb, texture(cafeGi2, p).rgb, texture(cafeGi3, p).rgb);
   diffuse = max(vec3(0.0), mean + gradient * normal);

@@ -4,6 +4,7 @@ import { bindCafeSky } from '../../src/render/cafe-sky.ts';
 import { sampleDaylight } from '../../src/render/daylight.ts';
 import { bindCafeBake, type CafeBake } from '../../src/render/baked-lighting.ts';
 import { applyResidentTextures } from '../../src/cats/surfaces.ts';
+import { INCANDESCENT_RGB } from '../../src/render/pendant-light.ts';
 
 const bake: CafeBake = { signature: 'a'.repeat(64), resolution: 2048, exposure: 2,
   probes: [{ position: [0, 1, 0], sh: Array.from({ length: 9 }, () => [1, 1, 1]) }], metadata: { colorSpace: 'linear', directIncluded: true, encoding: 'rgbm' } };
@@ -24,6 +25,8 @@ function compile(material: MeshStandardMaterial) {
 
 it('renders cloud/sun/moon/stars on the existing sky without more draws or textures', () => {
   const { root, sky, lamp } = room(), count = root.children.length, originalEmission = lamp.material.emissiveIntensity;
+  lamp.material.emissive.setRGB(.7, .5, .3);
+  const originalColor = lamp.material.emissive.clone();
   const controller = bindCafeSky(root), shader = compile(sky.material);
   expect(shader.fragmentShader).toContain('outgoingLight = cafeRenderedSky()');
   expect(shader.fragmentShader).toContain('moonDot'); expect(shader.fragmentShader).toContain('cafeSkyNoise');
@@ -38,8 +41,12 @@ it('renders cloud/sun/moon/stars on the existing sky without more draws or textu
   expect((shader.uniforms.cafeSkyTop!.value as Vector3).toArray()).toEqual(night.skyTop);
   expect(shader.uniforms.cafeMoonVisible!.value).toBeGreaterThan(.9);
   expect(lamp.material.emissiveIntensity).toBeGreaterThan(originalEmission);
+  expect(lamp.material.emissive.toArray()).toEqual(INCANDESCENT_RGB);
+  controller.update(sampleDaylight(new Date(2026, 11, 5, 12), 0));
+  expect(lamp.material.emissive.equals(originalColor)).toBe(true);
   controller.dispose(); expect(shader.uniforms.cafeSkyActive!.value).toBe(0);
   expect(lamp.material.emissiveIntensity).toBe(originalEmission);
+  expect(lamp.material.emissive.equals(originalColor)).toBe(true);
 });
 
 it('reuses all twelve box triangles at far depth and restores geometry and material state', () => {
@@ -108,6 +115,7 @@ it('composes time tint after the bake and adds bounded warm practicals to probe-
   expect(floorShader.fragmentShader).toContain('vCafeClockWorld.z > -4.94');
   expect(treeShader.fragmentShader).not.toContain('reflectedLight.indirectDiffuse *= cafeBakeTint');
   expect(treeShader.fragmentShader).toContain('float warm');
+  expect(treeShader.fragmentShader).toContain('if ( cafeNight > 0.0 )');
   expect(treeShader.fragmentShader).toContain('vCafeClockWorld.z > -4.94');
   expect(treeShader.fragmentShader).toContain('vCafeClockWorld.z < 3.12');
   expect(treeShader.fragmentShader).toContain('vec3( -2.0, 2.5, -0.6 )');

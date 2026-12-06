@@ -46,8 +46,17 @@ export function extractGiGeometry(root: Object3D): GiGeometry {
 /** Ultra only: caller creates this once, before attaching lit room/cat materials. */
 export function createCafeGi(root: Object3D, initialLight: GiLight, onUpdate?: (status: GiStatus) => void) {
   const geometry = extractGiGeometry(root), grid = CAFE_GI_GRID, count = grid.size[0] * grid.size[1] * grid.size[2];
+  // Rear window x 0..4, y 1.2..3.2, with one probe of interpolation support.
+  // Precompute its first-slice mask once; the floor remains fully indoor-lit.
+  const aperture = new Uint8Array(grid.size[0] * grid.size[1]);
+  const stepX = (grid.max[0] - grid.min[0]) / (grid.size[0] - 1), stepY = (grid.max[1] - grid.min[1]) / (grid.size[1] - 1);
+  for (let y = 0; y < grid.size[1]; y++) for (let x = 0; x < grid.size[0]; x++) {
+    const worldX = grid.min[0] + x * stepX, worldY = grid.min[1] + y * stepY;
+    aperture[x + grid.size[0] * y] = Number(worldX >= -stepX && worldX <= 4 + stepX && worldY >= 1.2 - stepY && worldY <= 3.2 + stepY);
+  }
   const textures = Array.from({ length: 4 }, () => {
-    const texture = new Data3DTexture(new Uint16Array(count * 4), ...grid.size);
+    // Two z slabs share the same four samplers and interpolation fetches.
+    const texture = new Data3DTexture(new Uint16Array(count * 8), grid.size[0], grid.size[1], grid.size[2] * 2);
     texture.type = HalfFloatType; texture.format = RGBAFormat; texture.minFilter = LinearFilter; texture.magFilter = LinearFilter; texture.needsUpdate = true; return texture;
   });
   const status: GiStatus = { state: 'building', triangles: geometry.triangles.length / 9, probes: count, updates: 0, milliseconds: 0 };
@@ -84,14 +93,21 @@ export function createCafeGi(root: Object3D, initialLight: GiLight, onUpdate?: (
   try {
     worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
     worker.onerror = event => fail(event.message || 'The café GI worker failed.');
-    worker.onmessage = (event: MessageEvent<{ id: number; error?: string; coefficients: Float32Array; milliseconds: number }>) => {
+    worker.onmessage = (event: MessageEvent<{ id: number; error?: string; coefficients: Float32Array; exteriorCoefficients?: Float32Array; milliseconds: number }>) => {
       if (status.state === 'disposed' || event.data.id !== serial) return;
       if (timeout) clearTimeout(timeout);
       if (event.data.error) { fail(event.data.error); return; }
       const data = event.data.coefficients;
       for (let c = 0; c < 4; c++) {
         const texture = textures[c]!, target = texture.image.data as Uint16Array;
-        for (let i = 0; i < count; i++) for (let k = 0; k < 4; k++) target[i * 4 + k] = DataUtils.toHalfFloat(data[i * 16 + c * 4 + k]!);
+        for (let slab = 0; slab < 2; slab++) {
+          const source = slab === 0 ? data : event.data.exteriorCoefficients ?? data;
+          for (let i = 0; i < count; i++) {
+            const row = slab === 0 && aperture[i]
+              ? event.data.exteriorCoefficients ?? data : source;
+            for (let k = 0; k < 4; k++) target[(slab * count + i) * 4 + k] = DataUtils.toHalfFloat(row[i * 16 + c * 4 + k]!);
+          }
+        }
         texture.needsUpdate = true;
       }
       status.state = 'ready'; status.updates++; status.milliseconds = event.data.milliseconds; running = false; resolveReady(); onUpdate?.(status);

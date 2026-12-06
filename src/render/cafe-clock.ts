@@ -1,6 +1,7 @@
 import { sampleDaylight, type DaylightState } from './daylight.ts';
 import { withWindowLight } from './gi/window-source.ts';
 import type { GiLight, Vec3 } from './gi/transport.ts';
+import { INCANDESCENT_RGB, INCANDESCENT_LUMINANCE, pendantEmissionScale } from './pendant-light.ts';
 
 /** Scale the exterior aperture and practical emission in the same light state as the visible sky. */
 export function clockGi(state: DaylightState): GiLight {
@@ -8,7 +9,10 @@ export function clockGi(state: DaylightState): GiLight {
   const natural = state.daylight * (.16 + .84 * altitude) + .03 * state.twilight + .001 * state.moonVisibility;
   const power = 550 * natural * (1 - .34 * state.cloudCover);
   const peak = Math.max(.001, ...state.skyHorizon), color = state.skyHorizon.map(v => v / peak) as Vec3;
-  return withWindowLight(state, power, color, .55 + 1.45 * state.practicalStrength);
+  const night = 1 - state.daylight;
+  return { ...withWindowLight(state, power, color, pendantEmissionScale(state.practicalStrength, night)),
+    emissionColor: INCANDESCENT_RGB.map(value => value / INCANDESCENT_LUMINANCE) as Vec3, emissionColorMix: night,
+    exteriorEmissionScale: .55 + 1.45 * state.practicalStrength };
 }
 
 /** Art review can pin a local clock time and sky independently. The game reads the device clock by default. */
