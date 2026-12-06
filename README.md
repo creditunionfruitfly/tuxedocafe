@@ -365,6 +365,8 @@ That is 31 prompts and 63 files, about 2.5 minutes of audio in all.
 - **Layout:** on phones in landscape, the C$ counter and chore list sit in the left gutter and the perk counter and menu in the right, leaving the center to the 3D view. On desktop, the same panels sit in the corners.
 - **Elements:** a glossy C$ coin counter, chore markers above glowing stations, the radial hover menu at the projected hit point, the perk counter, a cat journal with portraits and bond words, Settings (tier, volumes, controls, accessibility, and About with the build stamp and a feedback link).
 
+- **Time of day in Settings.** The café follows the device clock on a fresh visit. Drag the slider from 06:00 through daylight, sunset and the following night to hold a particular minute. The clock button resumes device time immediately. The choice is saved on this device. A review link with `?time=HH:MM` opens at its specified time until you move the slider or press the clock.
+
 ## Asset pipeline spec
 
 - **Format and axes:** glTF 2.0 binary, meters, +Y up, assets face +Z. Cats and the hand pivot at the floor or wrist; props pivot at their contact point.

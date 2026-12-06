@@ -64,6 +64,11 @@
 <dialog id="settings-dialog" class="glass">
  <button id="close-settings" class="icon-button close" aria-label="Close settings">✕</button><div class="eyebrow">YOUR COMFORT</div><h2>Settle in.</h2>
  <form id="settings-form"><div class="settings-grid">
+  <div class="time-setting"><div class="time-heading"><label for="time-slider">Time of day</label><output id="time-readout" for="time-slider"></output></div>
+   <div class="time-controls"><span class="time-end" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 1.5v2.5m0 16v2.5M1.5 12H4m16 0h2.5M4.6 4.6l1.8 1.8m11.2 11.2 1.8 1.8M19.4 4.6l-1.8 1.8M6.4 17.6l-1.8 1.8"/></svg></span>
+   <input id="time-slider" name="timeMinutes" type="range" min="0" max="1439" step="1" aria-describedby="time-readout" />
+   <span class="time-end" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg></span>
+   <button id="time-system" class="icon-button time-system" type="button" aria-label="Use device time" title="Use device time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l4 2.5"/></svg></button></div></div>
   <label>Visual quality<select name="tier"><option value="auto">Automatic</option><option value="ultra">Desktop Ultra · raycast lighting</option><option value="high">Desktop high</option><option value="desktop">Desktop default</option><option value="mobile-high">Mobile high</option><option value="phone">Mobile medium</option><option value="low">Mobile low</option></select></label>
   <label>Hold time<input name="holdMs" type="range" min="150" max="1000" step="50" /></label>
   <label>SoundFont<select name="soundfont"><option value="aero">Aero</option><option value="c64">C64</option></select></label>

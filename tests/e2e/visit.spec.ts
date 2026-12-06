@@ -42,6 +42,41 @@ test('first visit, accessibility and profile survive a reload',async({page},info
  await expect(page.getByLabel('Master volume')).toHaveValue('1');
  await page.locator('input[name="leftHanded"]').check();await page.locator('input[name="holdToggle"]').check();await page.locator('input[name="reducedMotion"]').check();await page.locator('#close-settings').click();await expect(page.locator('body')).toHaveClass(/left-handed/);await page.reload();await expect(page.locator('#start')).toHaveText('Continue your visit');await expect(page.locator('#returning')).toContainText('River');await page.locator('#start').click();await page.screenshot({path:info.outputPath('first-visit.png')});
 });
+test('time slider updates the café in place, persists, and device-clock reset clears a review override',async({page,isMobile},info)=>{
+ await page.goto('./?tier=low&time=00:30&weather=clear&flags=cats');
+ await expect(page.locator('body')).toHaveAttribute('data-ready','true',{timeout:STARTUP_TIMEOUT});
+ await page.locator('.top-settings').click();
+ const slider=page.getByRole('slider',{name:'Time of day'});
+ await expect(slider).toHaveValue('1110');await expect(page.locator('#time-readout')).toContainText('Manual time');
+ await page.getByRole('button',{name:'Use device time'}).click();
+ const resetUrl=new URL(page.url());expect(resetUrl.searchParams.get('time')).toBeNull();
+ expect(resetUrl.searchParams.get('weather')).toBe('clear');expect(resetUrl.searchParams.get('tier')).toBe('low');expect(resetUrl.searchParams.get('flags')).toBe('cats');
+ await expect(page.locator('#time-readout')).toContainText('Device time');
+ await slider.focus();await page.keyboard.press('Home');await expect(slider).toHaveAttribute('aria-valuetext',/6:00/);
+ await expect(page.locator('body')).toHaveAttribute('data-local-hour','6.000');
+ await page.keyboard.press('ArrowRight');await expect(page.locator('body')).toHaveAttribute('data-local-hour','6.017');
+ await page.keyboard.press('End');
+ await expect(slider).toHaveValue('1439');await expect(slider).toHaveAttribute('aria-valuetext',/5:59/);
+ await expect(page.locator('#time-readout')).toContainText('Manual time');
+ await expect(page.locator('body')).toHaveAttribute('data-local-hour','5.983');
+ if(isMobile){const box=(await slider.boundingBox())!;await page.touchscreen.tap(box.x+box.width*.3,box.y+box.height/2);await expect(slider).not.toHaveValue('1439');await slider.focus();await page.keyboard.press('End');await expect(page.locator('body')).toHaveAttribute('data-local-hour','5.983');}
+ await page.screenshot({path:info.outputPath(`time-settings-${isMobile?'phone':'desktop'}.png`)});
+ await page.reload();await expect(page.locator('body')).toHaveAttribute('data-ready','true',{timeout:STARTUP_TIMEOUT});
+ await expect(page.locator('body')).toHaveAttribute('data-local-hour','5.983');
+ await page.locator('.top-settings').click();await expect(slider).toHaveValue('1439');
+ await page.getByRole('button',{name:'Use device time'}).click();
+ const expected=await page.evaluate(()=>{const now=new Date();return now.getHours()+now.getMinutes()/60;});
+ await expect.poll(async()=>Number(await page.locator('body').getAttribute('data-local-hour'))).toBeGreaterThan(expected-.04);
+ await expect.poll(async()=>Number(await page.locator('body').getAttribute('data-local-hour'))).toBeLessThan(expected+.04);
+ await expect(page.locator('#time-readout')).toContainText('Device time');
+ expect(new URL(page.url()).searchParams.get('weather')).toBe('clear');
+ await page.reload();await expect(page.locator('body')).toHaveAttribute('data-ready','true',{timeout:STARTUP_TIMEOUT});
+ await page.locator('.top-settings').click();await expect(page.locator('#time-readout')).toContainText('Device time');
+ await page.locator('#close-settings').click();await page.locator('#start').click();await page.locator('#patron-name').fill('River');await page.getByRole('button',{name:'Make yourself at home'}).click();
+ await expect(page.locator('body')).toHaveAttribute('data-phase','play');await page.locator('.top-settings').click();
+ await slider.focus();await page.keyboard.press('Home');await expect(page.locator('body')).toHaveAttribute('data-local-hour','6.000');
+ await page.locator('#close-settings').click();await expect(page.locator('body')).toHaveAttribute('data-phase','play');
+});
 test('walk, proxy hover action and room collision stay playable',async({page,isMobile},info)=>{
  await enter(page);await expect(page.locator('body')).toHaveAttribute('data-player',/\d/);const before=await page.locator('body').getAttribute('data-player');
  if(!isMobile){await page.bringToFront();await page.keyboard.down('w');await expect(page.locator('body')).not.toHaveAttribute('data-player',before!);await page.keyboard.up('w');

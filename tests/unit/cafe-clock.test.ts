@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cafeClockSample, clockGi } from '../../src/render/cafe-clock.ts';
+import { cafeClockSample, clockGi, queryTimeMinutes } from '../../src/render/cafe-clock.ts';
 
 describe('café render clock', () => {
   const now = new Date(2026, 5, 10, 13, 15);
@@ -13,6 +13,21 @@ describe('café render clock', () => {
     expect(sky.localHour).toBe(13.25); expect(sky.cloudCover).toBe(1);
     expect(cafeClockSample(now, new URLSearchParams('weather=unknown')).cloudCover)
       .toBe(cafeClockSample(now, new URLSearchParams()).cloudCover);
+  });
+  it('uses a saved manual time while allowing a valid diagnostic URL to take precedence', () => {
+    expect(cafeClockSample(now, new URLSearchParams('weather=clear'), 5).localHour).toBeCloseTo(5 / 60);
+    expect(cafeClockSample(now, new URLSearchParams('time=23:59&weather=overcast'), 5).localHour).toBeCloseTo(23 + 59 / 60);
+    expect(queryTimeMinutes(new URLSearchParams('time=23:59'))).toBe(1439);
+    expect(queryTimeMinutes(new URLSearchParams('time=24:00'))).toBeNull();
+  });
+  it('renders a manually chosen spring-forward wall hour exactly', () => {
+    const original = process.env.TZ;
+    process.env.TZ = 'America/New_York';
+    try {
+      const spring = new Date(2026, 2, 8, 1, 30);
+      expect(cafeClockSample(spring, new URLSearchParams('weather=clear'), 150).localHour).toBe(2.5);
+      expect(cafeClockSample(spring, new URLSearchParams('time=02:30')).localHour).toBe(2.5);
+    } finally { process.env.TZ = original; }
   });
   it('dims the GI window and raises practical emission at night', () => {
     const sample = (time: string) => clockGi(cafeClockSample(now, new URLSearchParams({ time, weather: 'clear' })));

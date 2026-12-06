@@ -22,6 +22,7 @@ export interface Cafe {
   lightHand(root: Object3D): void;
   setResidents(residents: readonly Caster[]): void;
   updateShadows(): void;
+  refreshClock(): void;
   dispose(): void;
 }
 
@@ -38,7 +39,7 @@ function disposeMeshes(root: Object3D): void {
   for (const texture of textures) texture.dispose();
 }
 
-export function createCafe(renderer: WebGLRenderer, options: { invalidate?: () => void } = {}): Cafe {
+export function createCafe(renderer: WebGLRenderer, options: { invalidate?: () => void; timeMinutes?: () => number | null } = {}): Cafe {
   const scene = new Scene();
   scene.background = new Color('#d6e9e2');
   const camera = new PerspectiveCamera(61, 1, .04, 60);
@@ -54,8 +55,9 @@ export function createCafe(renderer: WebGLRenderer, options: { invalidate?: () =
   sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, far: 36 });
   sun.shadow.normalBias = .016; scene.add(sun, sun.target);
-  const query = new URLSearchParams(location.search), direction = new Vector3();
-  let daylight = cafeClockSample(new Date(), query), solvedBucket = daylight.bucket;
+  const query = () => new URLSearchParams(location.search), direction = new Vector3();
+  const sampleClock = () => cafeClockSample(new Date(), query(), options.timeMinutes?.() ?? null);
+  let daylight = sampleClock(), solvedBucket = daylight.bucket;
   let sky: ReturnType<typeof bindCafeSky> | undefined;
   let stopClock: (() => void) | undefined;
   let environmentMap: ReturnType<PMREMGenerator['fromScene']> | undefined;
@@ -89,6 +91,7 @@ export function createCafe(renderer: WebGLRenderer, options: { invalidate?: () =
   return {
     scene, camera, object: id => objects.get(id),
     updateLighting(x, y, z) { bake?.probe.update(x, y, z); },
+    refreshClock() { updateSky(sampleClock()); },
     lightHand(root) { if (gi) gi.attach(root); else useRoomProbe(root); sky?.attachSubject(root); },
     setResidents(cast) {
       residents = cast;
@@ -134,7 +137,7 @@ export function createCafe(renderer: WebGLRenderer, options: { invalidate?: () =
       } else stats.lighting = 'baked';
       if (!gi) await loadBaked(room);
       sky = bindCafeSky(room, { baked: !gi });
-      stopClock = watchCafeClock(query, updateSky);
+      stopClock = watchCafeClock(query, updateSky, () => options.timeMinutes?.() ?? null);
     },
     dispose() { stopClock?.(); sky?.dispose(); shadows?.dispose(); gi?.dispose(); bake?.dispose(); if (room) disposeMeshes(room); sun.dispose(); environmentMap?.dispose(); },
   };

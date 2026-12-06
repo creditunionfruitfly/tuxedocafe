@@ -5,6 +5,7 @@ export interface GameEvents {
   'session': { playing: boolean };
   'profile': { name: string; pronouns: string; skin: string; sleeve: string };
   'settings': Settings;
+  'clock:change': undefined;
   'action': { target: string; action: string };
   'hover': { target: string; x: number; y: number; actions: readonly string[] } | null;
   'chore:progress': { progress: number };

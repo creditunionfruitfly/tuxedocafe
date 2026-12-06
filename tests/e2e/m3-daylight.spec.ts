@@ -53,3 +53,21 @@ test('Ultra title clock refreshes runtime GI across the noon bucket', async ({ p
   await expect.poll(async () => Number(await page.locator('body').getAttribute('data-gi-updates')), { timeout: STARTUP_TIMEOUT }).toBeGreaterThanOrEqual(2);
   await expect(page.locator('body')).toHaveAttribute('data-gi-state', 'ready');
 });
+
+test('Ultra applies the Settings time and restores device lighting in the same visit', async ({ page, isMobile }) => {
+  test.skip(isMobile);
+  await page.clock.setFixedTime(new Date('2026-07-15T14:30:00-04:00'));
+  await page.goto('./?tier=ultra&time=00:00&weather=clear');
+  const body = page.locator('body');
+  await expect(body).toHaveAttribute('data-ready', 'true', { timeout: STARTUP_TIMEOUT });
+  await expect(body).toHaveAttribute('data-gi-updates', '1');
+  await page.getByRole('button', { name: 'Open settings' }).first().click();
+  await page.getByRole('slider', { name: 'Time of day' }).press('Home');
+  await expect(body).toHaveAttribute('data-local-hour', '6.000');
+  await expect(body).toHaveAttribute('data-gi-updates', '2', { timeout: STARTUP_TIMEOUT });
+
+  await page.getByRole('button', { name: 'Use device time' }).click();
+  await expect(body).toHaveAttribute('data-local-hour', '14.500');
+  await expect(body).toHaveAttribute('data-gi-updates', '3', { timeout: STARTUP_TIMEOUT });
+  await expect(body).toHaveAttribute('data-gi-state', 'ready');
+});
