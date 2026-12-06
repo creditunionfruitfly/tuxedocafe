@@ -8,6 +8,7 @@ await mkdir(out, { recursive: true });
 const browser = await chromium.launch({ headless: true, args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
 const scenarios = process.argv.slice(2).length ? process.argv.slice(2) : ['desktop', 'ultra', 'phone', 'low', 'failure'];
 const report = [];
+const keepCast=process.env.LIGHTING_REVIEW_KEEP_CAST==='1';
 const [width,height]=(process.env.LIGHTING_REVIEW_VIEWPORT??'1024x640').split('x').map(Number);
 for (const scenario of scenarios) {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
@@ -56,7 +57,7 @@ for (const scenario of scenarios) {
   });
   const shadowUpdateMs=await page.evaluate(()=>{const s=globalThis.__lightingReview;if(!s.shadows)return null;const dir=s.sun.position.clone().sub(s.sun.target.position).normalize(),start=performance.now();for(let i=0;i<100;i++)s.shadows.update(s.residents,dir);return (performance.now()-start)/100;});
   console.log(scenario,'timing',JSON.stringify({...timing,shadowUpdateMs}));
-  await page.evaluate(() => { const s = globalThis.__lightingReview; for(const cat of s.residents)cat.root.visible=false; s.shadows?.update([],s.sun.position.clone().sub(s.sun.target.position).normalize()); s.camera.position.set(0,1.6,2.2); s.camera.lookAt(0,1.25,-3); s.camera.updateMatrixWorld(); globalThis.__lightingDisplay.render(s.scene,s.camera); });
+  await page.evaluate(keepCast => { const s = globalThis.__lightingReview; for(const cat of s.residents)cat.root.visible=keepCast; s.shadows?.update(keepCast?s.residents:[],s.sun.position.clone().sub(s.sun.target.position).normalize()); s.camera.position.set(0,1.6,2.2); s.camera.lookAt(0,1.25,-3); s.camera.updateMatrixWorld(); globalThis.__lightingDisplay.render(s.scene,s.camera); },keepCast);
   await page.screenshot({ path: `${out}/${scenario}-room.png` });
   if (['desktop','phone','low'].includes(scenario)) {
     for(const mode of ['on','off','moved','direction']) {
