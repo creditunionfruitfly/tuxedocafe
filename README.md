@@ -229,7 +229,7 @@ Every gesture starts from Hover, and releasing (or finishing the action) returns
 | Lean in or out | Scroll wheel | Pinch |
 
 - **The hand** has 25 joints and ten poses. Skin and sleeve choices persist. A two-bone arm solver orients the wrist and follows the animated surface with the fingertips.
-- **Guided petting** offers Face (cheek, chin, crown), Body (back, flank, belly) and Tail & paws (tail base, tail, paw). Move close enough for the hand to reach. A quick tap gives no stroke in hold mode. With hold-to-toggle, tap once to start and again to release. The resident can decline or move away at any time.
+- **Guided petting** brings you within reach automatically when you open a willing cat’s menu. Choose Face (cheek, chin, crown), Body (back, flank, belly) or Tail & paws (tail base, tail, paw). Hold an exposed spot to pet. With hold-to-toggle, tap once to start and again to release. The resident can decline or move away at any time. Leaving the close-up returns you to your original spot.
 - **Perks** opens five rotating previews with a Show grip control. The standalone viewer is available at `?lookdev=perks`. Purchases, playable sessions and harness walks are scheduled for later sprints.
 - **Linden Row** loads through the entrance behind the starting position. Choose Go outside and use the café door to return. The 40-metre sidewalk and planted courtyard share the indoor clock. The cats stay inside, their simulation continues and chore progress persists.
 - **Accessibility:** a toggle mode replaces holding, hold time is adjustable, a left-handed layout mirrors the HUD, sound captions describe purrs and meows, and a reduced-motion setting calms camera moves.
