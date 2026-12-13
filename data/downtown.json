@@ -1,0 +1,9 @@
+{
+  "bounds": { "minX": -20, "maxX": 20, "minZ": -7.6, "maxZ": 0 },
+  "courtWidth": 8, "setback": 4,
+  "planters": [[-3,-1.5],[3,-1.5],[-3,-3.6],[3,-3.6],[-11,-6.9],[11,-6.9]],
+  "benches": [[-3,-2.55],[3,-2.55]],
+  "lamps": [-18,-8,-3,3,8,18],
+  "cars": [{ "z": -11, "speed": 6 },{ "z": -13.4, "speed": -5 }],
+  "period": 60, "swayHz": 0.28, "rotationSeconds": 16
+}
