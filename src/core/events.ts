@@ -8,11 +8,10 @@ export interface GameEvents {
   'settings': Settings;
   'clock:change': undefined;
   'action': { target: string; action: string };
-  'hover': { target: string; x: number; y: number; actions: readonly string[] } | null;
   'chore:progress': { progress: number };
   'chore:done': { id: string };
   'player': { x: number; z: number };
-  'radial': { title: string; center?: boolean; items: readonly { id: string; label: string; disabled?: boolean; hold?: boolean }[] } | null;
+  'radial': { title: string; center?: boolean; anchor?: { target: string; x: number; y: number }; items: readonly { id: string; label: string; disabled?: boolean; hold?: boolean }[] } | null;
   'radial:select': { id: string };
   'radial:hold': { id: string; down: boolean };
   'cat-view': { id: string; name: string } | null;
