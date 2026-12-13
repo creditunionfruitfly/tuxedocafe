@@ -11,7 +11,10 @@ export function watchUpdates(info: BuildInfo, save: () => Promise<void>, notice:
       if (isNewerBuild(info, live)) notice(() => { void save().then(() => location.reload()); });
     } catch { document.body.dataset.liveVersion = 'unreachable'; }
   };
-  const recover = (): void => {
+  const recover = (event: Event): void => {
+    // A streaming failure during play belongs to its local retry UI. Reloading
+    // here would discard the resident visit even though the café is healthy.
+    if (event.type === 'vite:preloadError' && document.body.dataset.ready === 'true') return;
     try {
       const key = `tuxedocafe:${info.channel}:reloaded`;
       if (!mayReload(sessionStorage.getItem(key), info.commit)) return;

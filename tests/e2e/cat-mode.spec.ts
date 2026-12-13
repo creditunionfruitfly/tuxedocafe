@@ -2,11 +2,12 @@ import { expect, test, type Page } from '@playwright/test';
 import { PerspectiveCamera, Vector3 } from 'three';
 import { STARTUP_TIMEOUT } from './config.ts';
 
-// The seeded cast places Mochi on this floor spot, where her first rest plan starts.
-function mochiAtSpawn(page: Page): { x: number; y: number } {
+// On the social replay Mochi yields to Pepper before choosing a spot for her nap.
+function mochiPoint(page: Page, afterYield = false): { x: number; y: number } {
   const { width, height } = page.viewportSize()!, camera = new PerspectiveCamera(61, width / height, .04, 60);
   camera.position.set(0, 1.6, 2.2); camera.rotation.x = -.08; camera.updateMatrixWorld();
-  const point = new Vector3(.6, .18, -1.5).project(camera);
+  const spot = afterYield ? new Vector3(1.071, .18, -1.409) : new Vector3(.6, .18, -1.5);
+  const point = spot.project(camera);
   return { x: (point.x + 1) * width / 2, y: (1 - point.y) * height / 2 };
 }
 
@@ -44,7 +45,8 @@ test('watch a resident from their menu, stay parked, and leave even when they fa
   await page.evaluate(() => { document.documentElement.dataset.catClock = '1100'; });
   await expect(body).toHaveAttribute('data-player', '0.00,2.20');
   const patronDraws = Number(await body.getAttribute('data-draw-calls'));
-  const beforeLook = (await body.getAttribute('data-look'))!, point = mochiAtSpawn(page);
+  const beforeLook = (await body.getAttribute('data-look'))!;
+  let point = mochiPoint(page);
   const selectCat = async (): Promise<void> => {
     if (isMobile) await page.touchscreen.tap(point.x, point.y); else await page.mouse.click(point.x, point.y);
     await expect(center).toHaveAccessibleName('See through Mochi’s eyes');
@@ -69,8 +71,7 @@ test('watch a resident from their menu, stay parked, and leave even when they fa
   await expect(status).toHaveText('Mochi is asleep', { timeout: 25_000 });
   await expect.poll(closure).toBeCloseTo(1);
   await page.screenshot({ path: info.outputPath('cat-view-asleep.png') });
-  // Existing desktop high-poly cast + shadow draws exceed the 150 draw target before entering.
-  // The alternate view adds no pass and must not increase draws in this sample.
+  // The alternate view adds no pass and must stay within the patron draw count.
   expect(viewDraws).toBeLessThanOrEqual(isMobile ? 80 : patronDraws);
   await info.attach('cat-view-render-metrics', { contentType: 'application/json', body: JSON.stringify({ patronDraws, viewDraws, softwareFrameMs: await body.getAttribute('data-frame-ms') }) });
   if (isMobile) await exit.tap(); else await exit.click();
@@ -86,6 +87,7 @@ test('watch a resident from their menu, stay parked, and leave even when they fa
     await expect(dialog).toHaveAttribute('data-closed', 'true');
   };
   await page.locator('.top-settings').click(); await page.getByLabel('Reduced motion').check(); await closeSettings();
+  point = mochiPoint(page, (await body.getAttribute('data-flags'))?.split(',').includes('lifebreather'));
   if (isMobile) await selectCat(); else await page.mouse.click(point.x, point.y, { button: 'right' });
   await expect(body).toHaveAttribute('data-cat-view', 'mochi');
   expect(await lids.evaluate(node => getComputedStyle(node, '::before').transform)).toBe('none');

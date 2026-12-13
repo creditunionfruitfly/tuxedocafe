@@ -11,14 +11,14 @@ export type Need = keyof typeof behavior.needRise;
 export type Gait = keyof typeof behavior.gaitSpeed;
 type Satisfy = Partial<Record<Need, number>>;
 export type Step =
-  | { kind: 'go'; to: Waypoint; gait: Gait; direct?: boolean; clip?: string; layers?: readonly string[]; satisfy?: Satisfy }
+  | { kind: 'go'; to: Waypoint; gait: Gait; speed?: number; direct?: boolean; clip?: string; layers?: readonly string[]; satisfy?: Satisfy }
   | { kind: 'face'; yaw: number }
   | { kind: 'clip'; clip: string; seconds?: number; layers?: readonly string[]; pulse?: readonly string[]; satisfy?: Satisfy }
   | { kind: 'jump'; clip: string; to: { x: number; z: number; y: number } };
-export interface World { readonly player: Waypoint | null; readonly cats: readonly Brain[] }
+export interface World { readonly player: Waypoint | null; readonly cats: readonly Brain[]; readonly social?: boolean }
 type Perch = (typeof behavior.perches)[number];
 
-const CLIPS = new Map(catalog.clips.map(clip => [clip.name, clip]));
+const CLIPS = new Map([...catalog.clips, ...catalog.socialClips].map(clip => [clip.name, clip]));
 export const clipSeconds = (name: string): number => CLIPS.get(name)?.durationS ?? 1;
 const NEEDS = Object.keys(behavior.needRise) as Need[];
 const PAIRS = behavior.pairs as Record<string, string>;
@@ -60,9 +60,22 @@ export class Brain {
     for (const need of NEEDS) this.needs[need] = rng.range(.1, .6);
     this.#think = rng.range(0, behavior.rethinkSeconds[1]!);
   }
+  partner: Brain | null = null;
+  contact = false;
+  get socialReady(): boolean { return (this.#cooldown.greet ?? 0) <= 0; }
+  socialBreak(): void { this.#cooldown.greet = behavior.encounter.cooldown; }
+  get planDone(): boolean { return this.#plan.length === 0; }
+  get available(): boolean {
+    if (!this.socialReady || this.partner || this.busy || this.engaged || this.meter >= .6 || this.mover.y !== 0 || this.blink.sleeping ||
+        (this.#committed && this.#plan.length) || (this.#cooldown.avoidHand ?? 0) > 0) return false;
+    if (this.#plan[0]?.kind === 'go' && this.#plan[0].direct) return false;
+    return this.goal === 'explore' || this.goal === 'socialize' || this.goal === 'play' ||
+      (this.goal === 'rest' && (!this.#plan.length || this.action === 'cat.rest.sit_idle'));
+  }
   get busy(): boolean { const step = this.#plan[0]; return step?.kind === 'jump' || (step?.kind === 'clip' && !CLIPS.get(step.clip)?.loop && !this.#fresh); }
   /** Replaces whatever the cat is doing; perk and reaction scenes use this. */
   interrupt(plan: Step[], goal: Goal = this.goal): void {
+    this.partner = null;
     this.mover.stop();
     this.#plan = plan; this.#fresh = true; this.goal = goal;
     // Perches, the litter box and deep sleep run to their end: no cat is left on a shelf or mid-nap.
@@ -80,13 +93,13 @@ export class Brain {
         this.#committed = true;
       }
     }
-    const free = !this.busy && !(this.#committed && this.#plan.length) && !this.engaged;
+    const free = !this.partner && !this.busy && !(this.#committed && this.#plan.length) && !this.engaged;
     if (free) this.#react(world, dt);
     if ((this.#think -= dt) <= 0) {
       this.#think = this.rng.range(behavior.rethinkSeconds[0]!, behavior.rethinkSeconds[1]!);
       if (free) this.#rethink(world);
     }
-    if (free && this.#canGreet()) this.#meet(world);
+    if (!world.social && free && this.#canGreet()) this.#meet(world);
     this.#run(dt, world);
     if (!this.#petting) this.meter = Math.max(0, this.meter - behavior.petting.drain * dt);
     if (this.engaged) this.layers = [...this.layers, ...this.#extra];
@@ -94,12 +107,24 @@ export class Brain {
     if (this.blink.step(dt, this.action === SLEEP ? 'asleep' : relaxed ? 'relaxed' : 'alert', this.pulses.includes(SLOW_BLINK))) this.pulses.push(SLOW_BLINK);
     this.#petting = false; this.#extra = []; this.strokeQuality = 0;
   }
+  get wantsSpace(): boolean {
+    const n = this.needs;
+    return this.blink.sleeping || Math.max(n.hunger, n.thirst, n.litter, n.energy) >= behavior.encounter.urgent;
+  }
   /** A patron came close for a close-up. The cat decides, on its own terms, whether to stay. */
-  engage(patron: Waypoint): boolean {
+  engage(patron: Waypoint, guided = false): boolean {
+    if (this.partner || this.blink.sleeping || (guided && (this.meter >= .6 || this.wantsSpace))) return false;
     if (this.busy || (this.#committed && this.#plan.length) || (this.#cooldown.avoidHand ?? 0) > 0) { if (!this.busy && !this.#committed) this.interrupt(this.#away(patron), 'avoidPlayer'); return false; }
     const chance = Math.min(.95, Math.max(.1, this.affinity / this.cap * .5 + this.affinity * .5 + this.traits.sociability * .3 - .15));
     if (this.rng.next() > chance) { this.interrupt(this.#away(patron), 'avoidPlayer'); return false; }
-    this.engaged = true; this.meter = 0;
+    this.engaged = true;
+    if (!guided) this.meter = 0;
+    // A resting cat can share its current pose. Never roll it over for the patron.
+    const resting = this.#plan[0];
+    if (guided && resting?.kind === 'clip' && resting.clip === this.action && RESTING.has(resting.clip)) {
+      this.#plan = [resting]; resting.seconds = HOLD_FOR_PATRON;
+      return true;
+    }
     this.interrupt([{ kind: 'face', yaw: faceTo(this.mover, patron) }, { kind: 'clip', clip: C('rest.sit_down') }, { kind: 'clip', clip: C('rest.sit_idle'), seconds: HOLD_FOR_PATRON, layers: [C('layer.tail_up')] }], 'seekPlayer');
     return true;
   }
@@ -111,9 +136,14 @@ export class Brain {
     const last = this.#plan.at(-1);
     if (last?.kind === 'clip' && last.seconds === HOLD_FOR_PATRON) last.seconds = Math.max(8, this.#plan.length === 1 ? this.#time + 3 : 0);
   }
+  preference(zone: Zone): number {
+    const profile = cats.cats.find(cat => cat.id === this.id)!;
+    if ((profile.dislikedZones ?? cats.defaults.dislikedZones).includes(zone)) return 3;
+    return (profile.likedZones ?? cats.defaults.likedZones).includes(zone) ? .5 : 1;
+  }
   /** One fixed step of stroking a zone; returns how the cat feels about it. */
-  pet(zone: Zone, dt: number, patron: Waypoint): Reaction {
-    const p = behavior.petting, factor = zone === 'belly' && this.traits.sociability > .85 ? 1 : p.zones[zone];
+  pet(zone: Zone, dt: number, patron: Waypoint, guided = false): Reaction {
+    const p = behavior.petting, factor = guided ? this.preference(zone) : zone === 'belly' && this.traits.sociability > .85 ? 1 : p.zones[zone];
     this.#petting = true; this.meter += p.rise * this.traits.touchSensitivity * factor * dt;
     if (this.meter >= 1) {
       this.affinity = Math.max(0, this.affinity - p.overLoss); this.#cooldown.avoidHand = p.avoidSeconds; this.engaged = false;
@@ -128,7 +158,10 @@ export class Brain {
     return 'content';
   }
   /** The hand left: stopping in the warning band earns a little trust (README). */
-  stopPetting(): void { if (this.meter >= .6 && this.meter < 1) this.affinity = Math.min(this.cap, this.affinity + behavior.petting.stopBonus); }
+  stopPetting(): void {
+    if (this.#petting && this.meter >= .6 && this.meter < 1) this.affinity = Math.min(this.cap, this.affinity + behavior.petting.stopBonus);
+    this.#petting = false; this.strokeQuality = 0; this.#extra = [];
+  }
   /** A slow blink from the patron; a trusting cat returns it. */
   slowBlink(): boolean {
     if (this.affinity < this.cap * .3) return false;
@@ -155,7 +188,13 @@ export class Brain {
       case 'zoomies': return n.energy < .5 ? n.play * (.3 + t.playfulness) : 0;
       case 'seekPlayer': return world.player ? n.social * t.sociability * (.4 + this.affinity) : 0;
       case 'avoidPlayer': return near < 1.4 ? (1 - this.affinity) * (1 - t.boldness) * 1.2 : 0;
-      case 'socialize': return this.#companion(world) ? n.social * t.sociability : 0;
+      case 'socialize': {
+        if (world.social && !this.socialReady) return 0;
+        const peer = this.#companion(world);
+        if (!peer) return 0;
+        const trusted = world.social && pairOf(this.id, peer.id) === 'friendly';
+        return n.social * (t.sociability + (trusted ? .5 : 0));
+      }
       case 'scratch': return (this.#cooldown.scratch ?? 0) <= 0 ? .3 : 0;
     }
   }
@@ -202,7 +241,7 @@ export class Brain {
   }
   #react(world: World, dt: number): void {
     const me = this.mover;
-    for (const other of world.cats) {
+    if (!world.social) for (const other of world.cats) {
       if (other === this || pairOf(this.id, other.id) !== 'tense' || (this.#cooldown.hiss ?? 0) > 0) continue;
       if (Math.hypot(other.mover.x - me.x, other.mover.z - me.z) > 1 || me.y > 0 || other.mover.y > 0) continue;
       this.#cooldown.hiss = 30;
@@ -221,8 +260,9 @@ export class Brain {
   #companion(world: World): Brain | undefined {
     let best: Brain | undefined, distance = Infinity;
     for (const other of world.cats) {
-      const d = Math.hypot(other.mover.x - this.mover.x, other.mover.z - this.mover.z);
-      if (other !== this && pairOf(this.id, other.id) !== 'tense' && other.mover.y === 0 && d < distance) { best = other; distance = d; }
+      const d = Math.hypot(other.mover.x - this.mover.x, other.mover.z - this.mover.z) *
+        (world.social && pairOf(this.id, other.id) === 'friendly' ? .35 : 1);
+      if (other !== this && (!world.social || other.available) && pairOf(this.id, other.id) !== 'tense' && other.mover.y === 0 && d < distance) { best = other; distance = d; }
     }
     return best;
   }
@@ -308,6 +348,11 @@ export class Brain {
         const friend = this.#companion(world);
         if (!friend) return [];
         const f = friend.mover, d = Math.hypot(me.x - f.x, me.z - f.z) || 1, to = { x: f.x + (me.x - f.x) / d * .45, z: f.z + (me.z - f.z) / d * .45 };
+        // An unaccepted approach never awards social credit or plays contact clips.
+        if (world.social) {
+          const aim = { x: f.x + (me.x - f.x) / d * .85, z: f.z + (me.z - f.z) / d * .85 };
+          return d > 1 && walkable(aim.x, aim.z) ? [{ kind: 'go', to: aim, gait: 'walk', layers: happyTail }] : [];
+        }
         const plan: Step[] = [{ kind: 'go', to: walkable(to.x, to.z) ? to : { x: me.x, z: me.z }, gait: 'walk', layers: [C('layer.tail_up')] }, { kind: 'face', yaw: faceTo(to, f) },
           { kind: 'clip', clip: C('social.tail_up_greeting'), layers: [C('layer.tail_up')], satisfy: { social: .08 } }];
         if (pairOf(this.id, friend.id) === 'friendly') plan.push({ kind: 'clip', clip: C('social.head_rub'), layers: [C('layer.lean_in'), C('layer.purr_breath')], satisfy: { social: .15 } }, { kind: 'clip', clip: C('care.groom_face'), seconds: 4, pulse: [C('social.slow_blink')], satisfy: { social: .1 } });
@@ -326,7 +371,7 @@ export class Brain {
     const next = (): void => { this.#plan.shift(); this.#fresh = true; if (!this.#plan.length) this.#think = 0; };
     switch (step.kind) {
       case 'go':
-        if (fresh) { if (!me.goTo(step.to, behavior.gaitSpeed[step.gait] * this.scale, step.direct)) { this.interrupt([]); return; } this.pulses.push(C('loco.start')); }
+        if (fresh) { if (!me.goTo(step.to, step.speed ?? behavior.gaitSpeed[step.gait] * this.scale, step.direct)) { this.interrupt([]); return; } this.pulses.push(C('loco.start')); }
         if (me.stalled) {
           // Never advance into a care clip when its approach failed.
           me.resetProgress();

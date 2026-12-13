@@ -24,11 +24,11 @@ export function blocked(x: number, z: number, box: Box2, radius: number): boolea
   return (nx - x) ** 2 + (nz - z) ** 2 < radius ** 2;
 }
 /** Resolve axes separately so a player slides along furniture rather than sticking. */
-export function slide(position: { x: number; z: number }, dx: number, dz: number, boxes = FURNITURE, radius = .23): void {
-  const x = Math.max(ROOM.minX + radius, Math.min(ROOM.maxX - radius, position.x + dx));
+export function slide(position: { x: number; z: number }, dx: number, dz: number, boxes = FURNITURE, radius = .23, bounds = ROOM): void {
+  const x = Math.max(bounds.minX + radius, Math.min(bounds.maxX - radius, position.x + dx));
   let hit=false;for(const box of boxes)if(blocked(x,position.z,box,radius)){hit=true;break;}
   if (!hit) position.x = x;
-  const z = Math.max(ROOM.minZ + radius, Math.min(ROOM.maxZ - radius, position.z + dz));
+  const z = Math.max(bounds.minZ + radius, Math.min(bounds.maxZ - radius, position.z + dz));
   hit=false;for(const box of boxes)if(blocked(position.x,z,box,radius)){hit=true;break;}
   if (!hit) position.z = z;
 }

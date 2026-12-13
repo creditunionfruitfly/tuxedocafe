@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { cafeDefaults } from '../../src/core/flags.ts';
 import { STARTUP_TIMEOUT } from './config.ts';
 
 const expectCommit = process.env.EXPECT_COMMIT;
@@ -31,7 +32,13 @@ test('boots the café with no console errors', async ({ page }, testInfo) => {
   await page.goto('./');
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true', { timeout: STARTUP_TIMEOUT });
   await expect(page.locator('body')).toHaveAttribute('data-bake', /^[a-f0-9]{12}$/);
-  await expect(page.locator('body')).toHaveAttribute('data-bake-resolution', '2048');
+  const released = cafeDefaults.includes('lifebreather');
+  await expect(page.locator('body')).toHaveAttribute('data-bake-resolution', released ? '1024' : '2048');
+  if (released) {
+    await expect(page.locator('body')).toHaveAttribute('data-cats', 'mochi,waffles,pepper,biscuit,clementine,juniper,pixel,duchess');
+    const resources = await page.evaluate(() => performance.getEntriesByType('resource').map(e => e.name));
+    expect(resources.filter(url => /(?:sidewalk|perks)\.glb/.test(url))).toEqual([]);
+  }
   await expect(page.locator('body')).toHaveAttribute('data-live-version', /^(ok|newer)$/);
   await expect(page.locator('#build-stamp')).toHaveText(/\S+ · \S+/);
   await expect(page.locator('#music-pill')).toContainText('Morning Light');
@@ -61,7 +68,7 @@ test.describe('site files', () => {
   });
 });
 
-test('the resident cast strolls the café behind the cats flag', async ({ page }, testInfo) => {
+test('existing cats links still open the full cast', async ({ page }, testInfo) => {
   const problems: string[] = [];
   page.on('console', (message) => { if (message.type() === 'error') problems.push(message.text()); });
   page.on('pageerror', (error) => problems.push(String(error)));

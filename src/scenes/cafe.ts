@@ -4,6 +4,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { assetUrl } from '../core/assets.ts';
 import { parseTier, type Tier } from '../core/tiers.ts';
+import { batchRoom } from '../render/batch-room.ts';
 import { loadCafeBake, useRoomProbe } from '../render/baked-lighting.ts';
 import { createCatShadows, type CatShadows } from '../render/cat-shadows.ts';
 import { cafeClockSample, clockGi, watchCafeClock } from '../render/cafe-clock.ts';
@@ -15,13 +16,14 @@ import { supportsHdrTarget } from '../render/scene-output.ts';
 type Caster = { readonly root: Object3D };
 export interface Cafe {
   scene: Scene;
+  readonly daylight: DaylightState;
   camera: PerspectiveCamera;
   load(tier?: Tier): Promise<void>;
   object(id: string): Object3D | undefined;
   updateLighting(x: number, y: number, z: number): void;
   lightHand(root: Object3D): void;
   setResidents(residents: readonly Caster[]): void;
-  updateShadows(): void;
+  updateShadows(activeTier?: Tier): void;
   refreshClock(): void;
   dispose(): void;
 }
@@ -39,7 +41,7 @@ function disposeMeshes(root: Object3D): void {
   for (const texture of textures) texture.dispose();
 }
 
-export function createCafe(renderer: WebGLRenderer, options: { invalidate?: () => void; timeMinutes?: () => number | null } = {}): Cafe {
+export function createCafe(renderer: WebGLRenderer, options: { lifebreather?: boolean; invalidate?: () => void; timeMinutes?: () => number | null } = {}): Cafe {
   const scene = new Scene();
   scene.background = new Color('#d6e9e2');
   const camera = new PerspectiveCamera(61, 1, .04, 60);
@@ -86,10 +88,10 @@ export function createCafe(renderer: WebGLRenderer, options: { invalidate?: () =
       try { environmentMap = pmrem.fromScene(environment, .04); scene.environment = environmentMap.texture; scene.environmentIntensity = .7; }
       finally { environment.dispose(); pmrem.dispose(); }
     }
-    bake = await loadCafeBake(root); scene.add(bake.probe.light); useRoomProbe(root);
+    bake = await loadCafeBake(root, options.lifebreather); scene.add(bake.probe.light); useRoomProbe(root);
   }
   return {
-    scene, camera, object: id => objects.get(id),
+    scene, camera, get daylight() { return daylight; }, object: id => objects.get(id),
     updateLighting(x, y, z) { bake?.probe.update(x, y, z); },
     refreshClock() { updateSky(sampleClock()); },
     lightHand(root) { if (gi) gi.attach(root); else useRoomProbe(root); sky?.attachSubject(root); },
@@ -105,11 +107,16 @@ export function createCafe(renderer: WebGLRenderer, options: { invalidate?: () =
       if (room && cast.length && !gi && tier !== 'low') shadows ??= createCatShadows(room, tier === 'ultra' ? 'high' : tier);
       stats.catShadows = cast.length ? gi ? 'shadow-map' : shadows ? 'posed-atlas' : 'off' : 'off';
     },
-    updateShadows() { shadows?.update(residents, direction, daylight.shadowStrength); },
+    updateShadows(activeTier = tier) {
+      if (activeTier === 'low' && shadows) {
+        shadows.dispose(); shadows = undefined; stats.catShadows = 'off';
+      }
+      shadows?.update(residents, direction, daylight.shadowStrength);
+    },
     async load(selected = parseTier(stats.tier ?? null) ?? 'desktop') {
       tier = selected;
       const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-      const gltf = await loader.loadAsync(assetUrl('art/env_cafe.glb'));
+      const gltf = await loader.loadAsync(assetUrl(options.lifebreather ? 'art/lighting/entry.glb' : 'art/env_cafe.glb'));
       room = gltf.scene; scene.remove(fallback); disposeMeshes(fallback); scene.add(room);
       room.traverse(node => {
         objects.set(node.name, node);
@@ -135,7 +142,14 @@ export function createCafe(renderer: WebGLRenderer, options: { invalidate?: () =
           stats.lighting = 'baked-fallback';
         }
       } else stats.lighting = 'baked';
-      if (!gi) await loadBaked(room);
+      if (!gi) {
+        if (options.lifebreather) {
+          // The RGBM bake includes direct light. Keep the animated atlas for cats.
+          sun.castShadow = false;
+          batchRoom(room);
+        }
+        await loadBaked(room);
+      }
       sky = bindCafeSky(room, { baked: !gi });
       stopClock = watchCafeClock(query, updateSky, () => options.timeMinutes?.() ?? null);
     },

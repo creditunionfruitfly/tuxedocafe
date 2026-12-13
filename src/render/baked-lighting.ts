@@ -108,14 +108,14 @@ export function makeRoomProbe(samples: RoomProbe[]) {
   } };
 }
 
-export async function loadCafeBake(root: Object3D): Promise<{ probe: ReturnType<typeof makeRoomProbe>; dispose(): void }> {
+export async function loadCafeBake(root: Object3D, compact = false): Promise<{ probe: ReturnType<typeof makeRoomProbe>; dispose(): void }> {
   const response = await fetch(assetUrl('art/lighting/cafe-daylight.json'));
   if (!response.ok) throw new Error('The café lighting metadata could not load.');
   const bake = validateCafeBake(await response.json() as CafeBake);
-  const texture = await new TextureLoader().loadAsync(assetUrl('art/lighting/cafe-daylight.png'));
+  const texture = await new TextureLoader().loadAsync(assetUrl(compact ? 'art/lighting/entry.png' : 'art/lighting/cafe-daylight.png'));
   const dispose = bindCafeBake(root, texture, bake), probe = makeRoomProbe(bake.probes);
   probe.update(0, 1.3, 2.2);
   document.body.dataset.bake = bake.signature.slice(0, 12);
-  document.body.dataset.bakeResolution = String(bake.resolution);
+  document.body.dataset.bakeResolution = String(texture.image.width);
   return { probe, dispose };
 }

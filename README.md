@@ -187,11 +187,11 @@ Cats plan across an eight-direction floor grid. A route can bend around a sleepi
 
 ### Cat-to-cat encounters
 
-**Current behavior.** Two available cats within 1.15 m can pause on clear floor, turn toward each other and exchange slow blinks. Friends lift their tails. Sociable neutral pairs sit briefly. The pause lasts 2.4 seconds after turning, with a 38-second cooldown per cat. The encounter yields to urgent needs, handling, committed activities and tension. Keep the bowl approaches clear. Relationship tags and timing live in `data/behavior.json`.
+**Lifebreather.** A normal visit and an existing `?flags=cats` link both load all eight residents. The coordinator checks availability, relationship, individual needs, previous encounters and approach paths. Friendly pairs can rub, groom and nap together. Neutral pairs can investigate and play. Tense pairs warn and retreat. Each cat keeps its own random stream and can break off independently. Visit history expires with the session. See `data/behavior.json` for relationships, distances and timings.
 
-**Future paired animation contract.** One cat offers contact. The other can accept, look away or leave. Check both cats again before contact and at every loop boundary. Either can end the exchange. Never move a sleeping cat, force a response, pull roots together or strand a cat against furniture. Reserve two reachable positions with separate exit paths. Use each resident’s build scale and head or shoulder bones for alignment. If the poses cannot meet within reach, use a no-contact greeting.
+**Paired animation contract.** One cat offers contact. The other can accept, look away or leave. Check both cats again before contact and at every loop boundary. Either can end the exchange. Never move a sleeping cat, force a response, pull roots together or strand a cat against furniture. Reserve two reachable positions with separate exit paths. Use each resident’s build scale and head or shoulder bones for alignment. If the poses cannot meet within reach, use a no-contact greeting.
 
-| Proposed clip IDs under `cat.social.` | Timing and roles | Trigger and exit |
+| Clip IDs under `cat.social.` | Timing and roles | Trigger and exit |
 | --- | --- | --- |
 | `approach_arc_l`, `approach_arc_r` | 1–2 s, initiator walks an arc | Approach from the side, stop if the partner turns away |
 | `nose_offer`, `nose_receive` | 0.8–1.4 s, staggered head reaches | Both alert and receptive, withdraw before noses cross |
@@ -200,7 +200,7 @@ Cats plan across an eight-direction floor grid. A route can bend around a sleepi
 | `play_crouch`, `play_reply`, `play_break` | 0.6–1.5 s each, alternating lead | Both playful, no pursuit without a reply |
 | `avert_gaze`, `yield_sideways` | 0.5–1.2 s, either cat | Decline or de-escalate, return to independent goals |
 
-Author these as in-place clips on the shared rig. Mark offer, response, contact and release frames in the animation catalog. Navigation owns translation. Test both roles with kitten and chunky builds, a partner leaving mid-loop, a blocked exit, and cat-view playback. These proposed clips are not shipped assets.
+`npm run assets` restores the original 67 clips and exports the 14 in-place clips in `cat_social.glb` separately. Navigation owns translation. Offer, response, contact, sound and release markers live in `data/animation-catalog.json`. Each voice uses the reviewed recordings. See the [remaining sound requests](docs/lifebreather-recordings.md).
 
 ## Hand and controls spec
 
@@ -208,7 +208,7 @@ Author these as in-place clips on the shared rig. Mark offer, response, contact 
 flowchart LR
   H(["Hover<br/>the hand follows the surface"])
   H -->|"dwell 250 ms or long-press"| M["Hover menu"]
-  H -->|"press a cat and move"| S["Stroke"]
+  H -->|"choose Pet and hold a zone"| S["Guided contact"]
   H -->|"press an object and drag"| D["Hold and drag"]
   H -->|"press the floor and drag"| L["Look"]
   H -->|"two-finger drag"| V["Walk stick"]
@@ -221,17 +221,17 @@ Every gesture starts from Hover, and releasing (or finishing the action) returns
 | Gesture | Mouse and keyboard | Touch |
 | --- | --- | --- |
 | Hover menu | Rest the pointer on a cat or object for 250 ms; keys 1–4 pick actions | Long-press |
-| Stroke | Press on a cat and move | One finger on a cat |
+| Pet | Click a willing cat, choose Pet and hold a zone | Tap a willing cat, choose Pet and hold a zone |
 | Hold and drag | Press on an object and drag | Press, hold and drag |
 | Move | WASD | Two-finger drag (a joystick: direction and pace) |
 | Walk to a spot | Quick click on the floor | Tap the floor |
 | Look | Drag on the floor, or right-drag for fine aim | One-finger drag on the floor |
 | Lean in or out | Scroll wheel | Pinch |
 
-- **The hand:** a rigged mesh in the chosen skin tone and sleeve, parented to the camera. IK places the palm on the hit point along the surface normal, with a small offset toward the camera so it never sinks into fur. Poses: open, stroke, grab, point (laser), cup (coffee), wand (feather), leash grip.
-- **Hit testing:** rays test capsules attached to bones for each body region (head, cheeks, chin, back, flank, belly, tail base, tail, paws) and boxes for bowls, the scoop, litter boxes and perch tops. A hit returns region, point and normal.
-- **Stroking:** with the grain scores higher than against it; stroke speed feeds the overstimulation meter.
-- **Hover menu actions:** pet, play, slow blink and call for cats; fill, clean, pick up and place for objects.
+- **The hand** has 25 joints and ten poses. Skin and sleeve choices persist. A two-bone arm solver orients the wrist and follows the animated surface with the fingertips.
+- **Guided petting** offers Face (cheek, chin, crown), Body (back, flank, belly) and Tail & paws (tail base, tail, paw). Move close enough for the hand to reach. A quick tap gives no stroke in hold mode. With hold-to-toggle, tap once to start and again to release. The resident can decline or move away at any time.
+- **Perks** opens five rotating previews with a Show grip control. The standalone viewer is available at `?lookdev=perks`. Purchases, playable sessions and harness walks are scheduled for later sprints.
+- **Linden Row** loads through the entrance behind the starting position. Choose Go outside and use the café door to return. The 40-metre sidewalk and planted courtyard share the indoor clock. The cats stay inside, their simulation continues and chore progress persists.
 - **Accessibility:** a toggle mode replaces holding, hold time is adjustable, a left-handed layout mirrors the HUD, sound captions describe purrs and meows, and a reduced-motion setting calms camera moves.
 - **Touch hygiene:** `touch-action: none` on the canvas, pointer capture for drags, safe-area insets respected, and the game pauses on `visibilitychange`.
 
@@ -259,6 +259,8 @@ With these numbers a diligent player earns about C$86 an hour and spends roughly
 Perks are bought per use from the counter. If a perk needs a willing cat and none qualifies, the menu says so before charging. All prices, payouts and timings live in `data/economy.json`; there are no real-money purchases.
 
 ## Rendering spec
+
+The [Lifebreather measurements](docs/lifebreather-verification.md) cover the full cast. The entry room uses batched materials, a 1024² version of the daylight bake and compact surface maps. Nearby coats stream detail after play starts. The original room and full bake remain available for look development.
 
 - **Resident fur** uses a linear flow map and a repeating strand tile on the existing skinned surface. The coat mask sets the local length. Close views resolve dark roots, warm tips and a sheen aligned with hair growth. Pixel retains his black-coat rim treatment.
 - **Long hair** uses Duchess’s existing silhouette cards over the shaded pelt. A future shell pass starts at her ruff and tail once the full eight-resident café has room within its frame budgets. [M3 measurements and visual comparison](docs/decisions/0005-resident-fur.md)

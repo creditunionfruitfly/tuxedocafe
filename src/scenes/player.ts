@@ -1,5 +1,5 @@
 import { Quaternion, Vector3 } from 'three';
-import { slide } from './collision.ts';
+import { slide, ROOM } from './collision.ts';
 import { route, type Waypoint } from './navigation.ts';
 import controls from '../../data/interaction.json' with { type: 'json' };
 export const PITCH_LIMIT = 1.396;
@@ -10,11 +10,17 @@ export class Player {
   target: { x: number; z: number } | null = null;
   private path: Waypoint[] = [];
   reducedMotion = false;
+  map: { bounds:typeof ROOM; route(a:Waypoint,b:Waypoint):Waypoint[]; slide(p:Waypoint,x:number,z:number):void } = { bounds:ROOM, route, slide };
+  relocate(outside?: Player['map']): void {
+    this.map = outside ?? { bounds:ROOM, route, slide };
+    this.x = 0; this.z = outside ? -1.36 : 2.2;
+    this.lean = this.yaw = 0; this.pitch = -.08; this.park();
+  }
   /** Cancel queued motion while leaving the patron's location and facing untouched. */
   park(): void { this.previousX=this.x;this.previousZ=this.z;this.vx=this.vz=0;this.target=null;this.path.length=0; }
-  walkTo(x: number, z: number): boolean { this.path=route(this,{x,z});this.target=this.path.shift()??null;return !!this.target; }
+  walkTo(x: number, z: number): boolean { this.path=this.map.route(this,{x,z});this.target=this.path.shift()??null;return !!this.target; }
   jumpTo(x:number,z:number):boolean {
-    if(Math.hypot(x-this.x,z-this.z)>controls.jumpMaxMeters||!route(this,{x,z}).length)return false;
+    if(Math.hypot(x-this.x,z-this.z)>controls.jumpMaxMeters||!this.map.route(this,{x,z}).length)return false;
     this.x=this.previousX=x;this.z=this.previousZ=z;this.vx=this.vz=0;this.target=null;this.path=[];return true;
   }
   /** Direct look follows the drag; touch is more sensitive than the mouse. */
@@ -37,7 +43,7 @@ export class Player {
     const length = Math.hypot(dx, dz); if (length > 0) { dx /= length; dz /= length; }
     const speed=this.target?Math.min(controls.walkMetersPerSecond,length/dt):controls.walkMetersPerSecond*Math.min(1,Math.hypot(side,forward));
     const smooth = 1 - Math.exp(-dt * 12); this.vx += (dx * speed - this.vx) * smooth; this.vz += (dz * speed - this.vz) * smooth;
-    slide(this, this.vx * dt, this.vz * dt);
+    this.map.slide(this, this.vx * dt, this.vz * dt);
     if (this.target && Math.abs(this.previousX - this.x) + Math.abs(this.previousZ - this.z) < .0001) this.target = null;
   }
 }

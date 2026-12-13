@@ -619,5 +619,21 @@
       "notes": "Sniffs the ground outdoors, head low, whiskers forward.",
       "firstUsedIn": "M5/M6"
     }
+  ],
+  "socialClips": [
+    {"name":"cat.social.approach_arc_l","layer":"action","loop":false,"durationS":1.2,"events":[{"t":0.1,"name":"offer"},{"t":1.1333333333333333,"name":"release"}],"overWalk":true},
+    {"name":"cat.social.approach_arc_r","layer":"action","loop":false,"durationS":1.2,"events":[{"t":0.1,"name":"offer"},{"t":1.1333333333333333,"name":"release"}],"overWalk":true},
+    {"name":"cat.social.nose_offer","layer":"action","loop":false,"durationS":1.2,"events":[{"t":0.06666666666666667,"name":"offer"},{"t":0.6,"name":"contact"},{"t":0.9,"name":"release"}]},
+    {"name":"cat.social.nose_receive","layer":"action","loop":false,"durationS":1.2,"events":[{"t":0.2,"name":"response"},{"t":0.6,"name":"contact"},{"t":0.9,"name":"release"}]},
+    {"name":"cat.social.cheek_pass_l","layer":"action","loop":false,"durationS":1.6,"events":[{"t":0.1,"name":"response"},{"t":0.5,"name":"contact"},{"t":0.5,"name":"sfx:cat.rub"},{"t":0.7,"name":"sfx:cat.purr.soft"},{"t":1.2,"name":"release"}],"overWalk":true},
+    {"name":"cat.social.cheek_pass_r","layer":"action","loop":false,"durationS":1.6,"events":[{"t":0.1,"name":"response"},{"t":0.5,"name":"contact"},{"t":0.5,"name":"sfx:cat.rub"},{"t":0.7,"name":"sfx:cat.purr.soft"},{"t":1.2,"name":"release"}],"overWalk":true},
+    {"name":"cat.social.groom_offer","layer":"action","loop":false,"durationS":1.2,"events":[{"t":0.16666666666666666,"name":"offer"},{"t":0.16666666666666666,"name":"sfx:cat.greet"},{"t":1.1,"name":"release"}]},
+    {"name":"cat.social.groom_accept","layer":"action","loop":false,"durationS":1.2,"events":[{"t":0.4,"name":"response"},{"t":0.6,"name":"sfx:cat.purr.soft"},{"t":1.1333333333333333,"name":"release"}]},
+    {"name":"cat.social.groom_lick","layer":"action","loop":true,"durationS":1,"events":[{"t":0.3,"name":"contact"},{"t":0.3,"name":"sfx:cat.groom"},{"t":0.7666666666666667,"name":"release"}]},
+    {"name":"cat.social.play_crouch","layer":"action","loop":false,"durationS":0.9,"events":[{"t":0.2,"name":"offer"},{"t":0.2,"name":"sfx:cat.greet"},{"t":0.8333333333333334,"name":"release"}]},
+    {"name":"cat.social.play_reply","layer":"action","loop":false,"durationS":0.9,"events":[{"t":0.4,"name":"response"},{"t":0.4,"name":"sfx:cat.reply"},{"t":0.8333333333333334,"name":"release"}]},
+    {"name":"cat.social.play_break","layer":"action","loop":false,"durationS":0.9,"events":[{"t":0.2,"name":"release"}]},
+    {"name":"cat.social.avert_gaze","layer":"action","loop":false,"durationS":0.8,"events":[{"t":0.13333333333333333,"name":"response"},{"t":0.6333333333333333,"name":"release"}]},
+    {"name":"cat.social.yield_sideways","layer":"action","loop":false,"durationS":1.2,"events":[{"t":0.16666666666666666,"name":"response"},{"t":1,"name":"release"}],"overWalk":true}
   ]
 }

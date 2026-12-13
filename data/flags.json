@@ -1,6 +1,8 @@
 {
   "version": 1,
+  "defaults": ["cats", "lifebreather"],
   "flags": [
-    { "id": "cats", "milestone": "M2", "description": "Resident cats in the café: instanced master mesh, animation runtime and IK (M2 in progress)" }
+    { "id": "cats", "milestone": "M2", "description": "Resident cast compatibility for existing visit links" },
+    { "id": "lifebreather", "milestone": "M5", "description": "Eight residents, social encounters, guided touch, downtown and perk previews" }
   ]
 }

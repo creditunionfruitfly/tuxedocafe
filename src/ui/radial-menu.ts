@@ -7,17 +7,30 @@ import { pieAngle } from './hover-menu.ts';
 export function mountRadialMenu(bus: EventBus, toggle: () => boolean): { readonly open: boolean; select(index: number): void } {
   const element = document.querySelector<HTMLElement>('#radial-menu')!;
   let items: readonly RadialItem[] = [], held = '', target = '';
-  const release = (): void => { if (held) bus.emit('radial:hold', { id: held, down: false }); held = ''; };
+  const release = (): void => {
+    if (!held) return;
+    const id = held; held = '';
+    element.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed', 'false');
+    bus.emit('radial:hold', { id, down: false });
+  };
+  window.addEventListener('blur', release);
+  document.addEventListener('visibilitychange', release);
+  window.addEventListener('keyup', event => {
+    if (!toggle() && items[Number(event.key) - 1]?.id === held) release();
+  });
+  bus.on('session', state => { if (!state.playing) release(); });
   const press = (item: RadialItem): void => {
     if (target) {
       if (item.id === 'cancel') bus.emit('radial', null);
       else bus.emit('action', { target, action: item.label });
       return;
     }
-    if (item.disabled) { bus.emit('notice', { text: `${item.label} is coming in a later update.` }); return; }
+    if (item.disabled) { bus.emit('notice', { text: item.hold ? `Wait until they offer that spot.` : `${item.label} is coming in a later update.` }); return; }
     if (!item.hold) { release(); bus.emit('radial:select', { id: item.id }); return; }
     const was = held; release();
-    if (!toggle() || was !== item.id) { held = item.id; bus.emit('radial:hold', { id: item.id, down: true }); }
+    if (!toggle() || was !== item.id) { held = item.id;
+      element.querySelector(`[data-id="${item.id}"]`)?.setAttribute('aria-pressed', 'true');
+      bus.emit('radial:hold', { id: item.id, down: true }); }
   };
   bus.on('radial', value => {
     release(); element.replaceChildren(); element.hidden = !value; items = value?.items ?? [];
@@ -40,6 +53,7 @@ export function mountRadialMenu(bus: EventBus, toggle: () => boolean): { readonl
       const button = document.createElement('button'), angle = pieAngle(index, items.length, !!target);
       button.type = 'button'; button.textContent = item.label; button.disabled = false; button.dataset.id = item.id;
       if (item.disabled) button.classList.add('soon');
+      if (item.hold) { button.setAttribute('aria-pressed', 'false'); button.setAttribute('aria-disabled', String(!!item.disabled)); }
       button.style.setProperty('--x', `${Math.cos(angle)}`); button.style.setProperty('--y', `${Math.sin(angle)}`);
       button.title = `${index + 1}`;
       if (index < 4) button.setAttribute('aria-keyshortcuts', String(index + 1));
@@ -53,9 +67,21 @@ export function mountRadialMenu(bus: EventBus, toggle: () => boolean): { readonl
           pressed = false;
         };
       } else {
-        button.onpointerdown = event => { event.stopPropagation(); press(item); };
-        button.onpointerup = button.onpointerleave = button.onpointercancel = () => { if (!toggle() && held === item.id) release(); };
-        button.onclick = event => { if (event.detail === 0) press(item); };
+        button.onpointerdown = event => { if (event.button === 0) { event.stopPropagation(); press(item); } };
+        if (item.hold) {
+          button.onkeydown = event => {
+            if (event.key !== ' ' && event.key !== 'Enter') return;
+            event.preventDefault(); if (!event.repeat) press(item);
+          };
+          button.onkeyup = event => {
+            if (event.key !== ' ' && event.key !== 'Enter') return;
+            event.preventDefault(); if (!toggle() && held === item.id) release();
+          };
+          button.onblur = () => { if (!toggle() && held === item.id) release(); };
+        }
+        button.onpointercancel = () => { if (held === item.id) release(); };
+        button.onpointerup = button.onpointerleave = () => { if (!toggle() && held === item.id) release(); };
+        button.onclick = event => { if (event.detail === 0 && (!item.hold || toggle())) press(item); };
       }
       element.append(button);
     });

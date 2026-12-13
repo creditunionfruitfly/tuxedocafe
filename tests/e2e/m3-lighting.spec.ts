@@ -10,8 +10,8 @@ for (const tier of Object.keys(TIER_CONFIG) as Tier[]) {
     const errors: string[] = [], bake: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
-    page.on('request', request => { if (/cafe-daylight\.(json|png)/.test(request.url())) bake.push(request.url()); });
-    await page.goto(`./?tier=${tier}&flags=cats`);
+    page.on('request', request => { if (/(cafe-daylight\.json|entry\.png)/.test(request.url())) bake.push(request.url()); });
+    await page.goto(`./?tier=${tier}&flags=lifebreather`);
     await expect(page.locator('body')).toHaveAttribute('data-ready', 'true', { timeout: STARTUP_TIMEOUT });
     await expect(page.locator('body')).toHaveAttribute('data-cats', 'mochi,waffles,pepper,biscuit,clementine,juniper,pixel,duchess');
     await expect(page.locator('body')).toHaveAttribute('data-lighting', tier === 'ultra' ? 'raycast' : 'baked');
@@ -20,9 +20,9 @@ for (const tier of Object.keys(TIER_CONFIG) as Tier[]) {
       draws: Number(body.dataset.drawCalls), triangles: Number(body.dataset.triangles),
     }));
     expect(frame.draws).toBeGreaterThan(0);
-    expect(frame.draws).toBeLessThanOrEqual(budgets.fullFrame.drawCalls);
+    expect(frame.draws).toBeLessThanOrEqual(mobileTier ? 80 : tier === 'ultra' ? budgets.fullFrame.drawCalls : 300);
     expect(frame.triangles).toBeGreaterThan(0);
-    expect(frame.triangles).toBeLessThanOrEqual(budgets.fullFrame.submittedTriangles);
+    expect(frame.triangles).toBeLessThanOrEqual(tier === 'ultra' ? budgets.fullFrame.submittedTriangles : 300_000);
     if (tier === 'ultra') {
       expect(bake).toEqual([]);
       expect(Number(await page.locator('body').getAttribute('data-gi-probes'))).toBeGreaterThan(0);
@@ -45,7 +45,7 @@ test('Ultra worker failure restores the playable baked café and posed shadows',
       }
     };
   });
-  await page.goto('./?tier=ultra&flags=cats');
+  await page.goto('./?tier=ultra&flags=lifebreather');
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true', { timeout: STARTUP_TIMEOUT });
   await expect(page.locator('body')).toHaveAttribute('data-lighting', 'baked-fallback');
   await expect(page.locator('body')).toHaveAttribute('data-cat-shadows', 'posed-atlas');

@@ -32,3 +32,7 @@ public/assets/audio/*
 !public/assets/audio/sfx/
 public/assets/audio/sfx/*
 !public/assets/audio/sfx/cat/
+
+public/assets/art/cats/cat_social.glb*
+public/assets/art/env_sidewalk.glb*
+public/assets/art/perks.glb*

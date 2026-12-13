@@ -31,7 +31,7 @@ export function installPointer(canvas: HTMLCanvasElement,camera: PerspectiveCame
     }
   });
   const escape=(e:KeyboardEvent):void=>{if(e.key==='Escape')hideMenu();};
-  const updateHit=():void=>{ndc.set(x/canvas.clientWidth*2-1,-y/canvas.clientHeight*2+1);raycaster.setFromCamera(ndc,camera);hit=raycastProxies(raycaster.ray,targets,holding.id??'');};
+  const updateHit=():void=>{ndc.set(x/canvas.clientWidth*2-1,-y/canvas.clientHeight*2+1);raycaster.setFromCamera(ndc,camera);hit=raycastProxies(raycaster.ray,targets,holding.id??'',undefined,player.map.bounds);};
   const isSurface=(target:ProxyTarget):boolean=>target.kind==='floor'||target.id.startsWith('table-');
   const showMenu=(pick:Selection|null=hit,px=x,py=y,hover=false):void=>{
     if(!pick||catMenu)return;
@@ -72,7 +72,7 @@ export function installPointer(canvas: HTMLCanvasElement,camera: PerspectiveCame
     if(!enabled)return;e.preventDefault();touchMode=e.pointerType==='touch';canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY});x=e.clientX;y=e.clientY;updateHit();lastTarget=hit?.target.id??'';pendingFloorTap=false;hideMenu();
     if(pointers.size===2){const values=[...pointers.values()];pinch=Math.hypot(values[0]!.x-values[1]!.x,values[0]!.y-values[1]!.y);Object.assign(middle,midpoint());}
     const kind=hit?.target.kind??'none';
-    gestures.press(kind==='object'&&!reachable()?'none':kind,e.button===2,pointers.size);
+    gestures.press(kind==='object'&&(!reachable()||hit?.target.id==='door')?'none':kind,e.button===2,pointers.size);
     if(gestures.state==='look'||gestures.state==='move')doubleTap.reset();
   };
   const move=(e:PointerEvent):void=>{

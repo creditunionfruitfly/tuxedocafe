@@ -46,3 +46,10 @@ body[data-tier=low] #radial-menu[data-target] button{background:linear-gradient(
   body #radial-menu[data-target]:has(button:nth-of-type(3)){--bottom:calc(166px + var(--ring) / 2)}
   #radial-menu[data-target] button{font-size:11px}
 }
+#radial-menu button[aria-pressed=true]{background:linear-gradient(#f1ffef,#a7ead1);box-shadow:inset 0 0 0 3px #fff,0 0 0 3px #196b55}
+#radial-menu button[aria-disabled=true]{cursor:default;opacity:.66}
+@media(max-height:480px){
+  body[data-touch-zone] #radial-menu:not([data-target]){--ring:clamp(66px,21vh,88px);top:44%}
+}
+body[data-cat-view] #cat-caption{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 42px)}
+body[data-location=downtown] #chore-card{visibility:hidden}

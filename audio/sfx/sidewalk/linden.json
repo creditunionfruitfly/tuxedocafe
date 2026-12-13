@@ -1,0 +1,14 @@
+{
+  "noiseSeconds": 3.5,
+  "fadeSeconds": 0.68,
+  "city": { "hz": 245, "gain": 0.12 },
+  "leaves": { "hz": 3150, "gain": 0.036, "radius": 3.2 },
+  "tires": { "hz": 1050, "gain": 0.18, "radius": 4.7 },
+  "motors": [84, 112],
+  "chime": [
+    { "hz": 1236, "gain": 0.054, "delay": 0, "decay": 0.185 },
+    { "hz": 3274, "gain": 0.018, "delay": 0, "decay": 0.059 },
+    { "hz": 1641, "gain": 0.028, "delay": 0.093, "decay": 0.137 },
+    { "hz": 4143, "gain": 0.008, "delay": 0.093, "decay": 0.042 }
+  ]
+}
