@@ -17,7 +17,7 @@ const nameOf = (id: string): string => cats.cats.find(cat => cat.id === id)?.nam
 
 /**
  * Tap a cat for a close-up: the camera eases in, the cat decides on its own terms whether to stay,
- * and a round menu offers petting by zone, a slow blink, play and the (coming) perks.
+ * and a round menu offers petting by zone, a slow blink, play and Perk previews.
  */
 export class CloseUp {
   target: Resident | null = null;
@@ -34,8 +34,8 @@ export class CloseUp {
     bus.on('radial:hold', ({ id, down }) => this.#hold(id as Zone, down));
   }
   /** The nearest resident a tap ray hits, within a few metres. */
-  pick(ray: Ray, residents: readonly Resident[], reach = REACH): Resident | null {
-    let best: Resident | null = null, distance = reach;
+  pick(ray: Ray, residents: readonly Resident[], reach = REACH, obstruction = Infinity): Resident | null {
+    let best: Resident | null = null, distance = Math.min(reach, obstruction);
     for (const cat of residents) {
       const s = cat.root.scale.x; this.#sphere.center.copy(cat.root.position).y += .18 * s; this.#sphere.radius = .24 * s;
       if (ray.intersectSphere(this.#sphere, this.#hit)) { const d = this.#hit.distanceTo(ray.origin); if (d < distance) { distance = d; best = cat; } }

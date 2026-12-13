@@ -34,18 +34,20 @@ function distantSkin(cat: Resident, source: Object3D | undefined, maps: Resident
 export function castDetail(cats: Resident[], source: Object3D | undefined, maps: ResidentTextures[], owned: Owned, tier: Tier, renderer: WebGLRenderer) {
   const entries = cats.map((cat, i) => distantSkin(cat,source,maps[i]!,owned));
   const projection = new Matrix4(), frustum = new Frustum(), bounds = new Sphere(new Vector3(),.84);
-  const maxNear = tier === 'ultra' ? 8 : TIER_CONFIG[tier].desktop ? 3 : 1;
   let loading = false, disposed = false;
   return {
     dispose() { disposed = true; },
-    view(camera: PerspectiveCamera, light: (root: Object3D) => void, stream: boolean) {
+    view(camera: PerspectiveCamera, light: (root: Object3D) => void, stream: boolean, activeTier = tier, focused?: Resident | null) {
+      const downshift = activeTier === 'low' && tier !== 'low';
+      const maxNear = downshift ? 0 : activeTier === 'ultra' ? 8 : TIER_CONFIG[activeTier].desktop ? 3 : 1;
       frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
       for (const item of entries) {
         const root = item.cat.root;
         bounds.center.copy(root.position); bounds.center.y += .2;
         item.visible = root.visible && frustum.intersectsSphere(bounds);
         item.distance = item.visible ? bounds.center.distanceTo(camera.position) : Infinity;
-        if (item.near) item.distance -= .18;
+        if (item.visible && item.cat === focused) item.distance = -1;
+        else if (item.near) item.distance -= .18;
       }
       entries.sort((a,b) => a.distance - b.distance);
       let slots = maxNear;

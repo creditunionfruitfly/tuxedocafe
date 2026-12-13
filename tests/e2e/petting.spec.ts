@@ -54,5 +54,16 @@ test('guided contact needs a hold, follows the mirrored hand and releases immedi
   if (isMobile) await cheek.tap(); else await page.mouse.up();
   await expect(body).toHaveAttribute('data-touch-zone', '');
   await expect(cheek).toHaveAttribute('aria-pressed', 'false');
+  await menu.locator('[data-id=pet]').click();
+  await menu.locator('[data-id=back]').click();
+  await menu.locator('[data-id=perks]').click();
+  await menu.locator('[data-id="perk:Coffee"]').click();
+  const studio = page.getByRole('dialog', { name: 'Perk preview' });
+  await expect(studio).toBeVisible({ timeout: 15_000 });
+  await studio.getByText('Show grip').click();
+  await expect(studio.getByText('Hide grip')).toBeVisible();
+  await studio.getByText('Done').click();
+  await expect(studio).toHaveCount(0);
+  await expect(menu).toBeHidden();
   expect(errors).toEqual([]);
 });

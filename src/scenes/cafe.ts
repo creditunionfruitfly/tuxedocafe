@@ -23,7 +23,7 @@ export interface Cafe {
   updateLighting(x: number, y: number, z: number): void;
   lightHand(root: Object3D): void;
   setResidents(residents: readonly Caster[]): void;
-  updateShadows(): void;
+  updateShadows(activeTier?: Tier): void;
   refreshClock(): void;
   dispose(): void;
 }
@@ -107,7 +107,12 @@ export function createCafe(renderer: WebGLRenderer, options: { lifebreather?: bo
       if (room && cast.length && !gi && tier !== 'low') shadows ??= createCatShadows(room, tier === 'ultra' ? 'high' : tier);
       stats.catShadows = cast.length ? gi ? 'shadow-map' : shadows ? 'posed-atlas' : 'off' : 'off';
     },
-    updateShadows() { shadows?.update(residents, direction, daylight.shadowStrength); },
+    updateShadows(activeTier = tier) {
+      if (activeTier === 'low' && shadows) {
+        shadows.dispose(); shadows = undefined; stats.catShadows = 'off';
+      }
+      shadows?.update(residents, direction, daylight.shadowStrength);
+    },
     async load(selected = parseTier(stats.tier ?? null) ?? 'desktop') {
       tier = selected;
       const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);

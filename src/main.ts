@@ -8,7 +8,7 @@ import { formatStamp } from './core/build-info.ts';
 import { assetUrl } from './core/assets.ts';
 import { FixedLoop,FIXED_STEP } from './core/loop.ts';
 import { EventBus } from './core/events.ts';
-import { parseFlags } from './core/flags.ts';
+import { cafeDefaults, parseFlags } from './core/flags.ts';
 import { watchUpdates } from './core/update-check.ts';
 import { SaveStore,browserStorage } from './core/storage.ts';
 import { TIER_CONFIG,TierBenchmark,chooseTier,parseTier,probeDevice,residentLod } from './core/tiers.ts';
@@ -44,7 +44,7 @@ import { mountCatView } from './ui/cat-view.ts';
 async function boot():Promise<void>{
 const body=document.body,bus=new EventBus();
 const stamp=document.querySelector<HTMLElement>('#build-stamp');if(stamp)stamp.textContent=formatStamp(buildInfo);
-const flags=parseFlags(buildInfo.flags,location.search);body.dataset.flags=[...flags].join(',');
+const flags=parseFlags(buildInfo.flags,location.search,console.warn,cafeDefaults);body.dataset.flags=[...flags].join(',');
 const lifebreather=flags.has('lifebreather');
 const store=new SaveStore(buildInfo.channel,browserStorage(),freshVisit,visitMigrations,text=>bus.emit('notice',{text}));
 await store.open();const visit=cleanVisit(await store.load('visit'));const save=():Promise<void>=>store.save('visit',visit);
@@ -69,7 +69,9 @@ try {
   const hand=createHand(camera),guided=lifebreather?new GuidedTouch(hand,visit.settings,()=>!!holding.id):undefined;
   const closeup=new CloseUp(bus,()=>visit.settings.reducedMotion,()=>visit.settings.leftHanded,()=>visit.settings.catMode,guided);let cast:Cast|null=null;
   // Any tap on a cat opens its close-up; a tap elsewhere during one steps back out.
-  const tapCat=(ray:Parameters<CloseUp['pick']>[0]):boolean=>{if(street||loadingStreet)return false;if(closeup.target){closeup.exit();return true;}const cat=cast&&closeup.pick(ray,cast.residents);if(!cat)return false;closeup.enter(cat,{x:player.x,z:player.z});return true;};
+  const tapCat=(ray:Parameters<CloseUp['pick']>[0]):boolean=>{if(street||loadingStreet||holding.id)return false;if(closeup.target){closeup.exit();return true;}const hit=pointer.hit();
+    const cat=cast&&closeup.pick(ray,cast.residents,undefined,hit?.target.kind==='object'?ray.origin.distanceTo(hit.point):Infinity);
+    if(!cat)return false;closeup.enter(cat,{x:player.x,z:player.z});return true;};
   const pointer=installPointer(canvas,camera,player,targets,bus,holding,water,visit.settings,tapCat,ray=>{
     if(street||loadingStreet)return;
     const cat=cast&&closeup.pick(ray,cast.residents,Infinity);if(cat)enterCatView(cat);
@@ -190,8 +192,8 @@ try {
       if(result!==null){
         const selected=chooseTier(probe,result);
         body.dataset.benchmarkMs=result.toFixed(1);
-        // Only the loaded cat assets still require a page reload to change profiles.
-        if(cast&&residentLod(tier)!==residentLod(selected)){
+        // The streamed cast already has the low meshes bound to its skeletons.
+        if(!lifebreather&&cast&&residentLod(tier)!==residentLod(selected)){
           tierReloadPending=true;const url=new URL(location.href);url.searchParams.set('tier',selected);location.replace(url.href);return;
         }
         benchmarkDone=true;continuous=playing||!!cast?.residents.length;
@@ -206,8 +208,8 @@ try {
       soundscape?.update(camera,street.cars,visit.settings.effects);
       body.dataset.traffic=street.cars[0]!.node.position.x.toFixed(2);
     }else{
-      cast?.view?.(watched?catView.camera:camera,cafe.lightHand,playing);
-      cafe.updateShadows();
+      cast?.view?.(watched?catView.camera:camera,cafe.lightHand,playing,tier,closeup.target);
+      cafe.updateShadows(tier);
     }
     display.render(street?.world??scene,watched?catView.camera:camera,watched?1.8:subject?-focusPoint.z:undefined);
     if(watched)submittedView=true;
@@ -311,6 +313,7 @@ try {
   // render() submits work; a fence also waits for the first GPU pipeline/draw.
   // Otherwise a fast click can enter play while that first frame is still cold.
   camera.aspect=canvas.clientWidth/Math.max(canvas.clientHeight,1);camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();cast?.view?.(camera,cafe.lightHand,false,tier);
   display.render(scene,camera);await waitForGpu(gl);body.dataset.gpuReady='true';
   display.renderer.setAnimationLoop(time=>{
     if(tierReloadPending)return;
