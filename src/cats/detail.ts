@@ -14,10 +14,11 @@ function distantSkin(cat: Resident, source: Object3D | undefined, maps: Resident
   source?.traverse(node => {
     if (!(node instanceof SkinnedMesh)) return;
     const copy = node.clone(false);
-    copy.name = 'far_' + node.name;
     copy.bind(body.skeleton, body.bindMatrix);
     copy.material = (node.material as MeshStandardMaterial).clone();
     applyResidentTextures(copy, copy.material, maps, cat.id);
+    // Coat binding identifies the batched irises by the original archive name.
+    copy.name = 'far_' + node.name;
     copy.frustumCulled = false;
     owned.add(copy.material); owned.add(copy.geometry); owned.add(node.material);
     for (const [key,to] of Object.entries(copy.morphTargetDictionary ?? {})) {
