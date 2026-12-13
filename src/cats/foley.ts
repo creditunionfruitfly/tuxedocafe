@@ -11,15 +11,18 @@ const voices = new Map([
   ['pixel', 'cat.pixel.meow'], ['duchess', 'cat.duchess.meow'],
 ]);
 const sounds = new Map(manifest.sounds.flatMap(sound => sound.events.map(event => [event, sound] as const)));
-const markers = new Map<string, { t: number; event: string }>();
-for (const clip of catalog.clips) {
-  const cue = clip.events?.find(e => e.name.startsWith('sfx:'));
-  if (cue) markers.set(clip.name, { t: cue.t, event: cue.name.slice(4) });
+const markers = new Map<string, { t: number; event: string }[]>();
+const release = new Map<string,number>();
+for (const clip of [...catalog.clips,...catalog.socialClips]) {
+  const cues = clip.events?.filter(e => e.name.startsWith('sfx:'));
+  if (cues?.length) markers.set(clip.name, cues.map(cue => ({ t: cue.t, event: cue.name.slice(4) })));
+  const end = clip.events?.find(e => e.name === 'release');
+  if (end) release.set(clip.name,end.t);
 }
 const strike = markers.get('cat.react.swat')!;
 markers.set('cat.play.bat_left', strike);
 markers.set('cat.play.bat_right', strike);
-const yawn = markers.get('cat.rest.yawn')!;
+const yawn = markers.get('cat.rest.yawn')![0]!;
 const breath = clipSeconds('cat.layer.purr_breath');
 
 /** Observe the fixed step after both movement and touch. Never advance a behavior RNG. */
@@ -50,6 +53,8 @@ class Track {
   #actionId = -1; #age = 0;
   #engaged = false; #warning = false; #eating = false;
   #stroke = 0; #yawn = Infinity; #run = 0; #voice = 0; #demand = 0;
+  #partner: Brain | null = null;
+  readonly #paired = new Set<string>();
   #running = false; #stride = 0;
 
   constructor(bus: EventBus, brain: Brain) {
@@ -57,6 +62,7 @@ class Track {
     this.#engaged = brain.engaged; this.#warning = brain.meter >= .6; this.#eating = brain.goal === 'eat';
   }
   #emit(event: string, gain = 1, stop = false): void {
+    if (this.#partner && !stop && !sounds.get(event)?.loop) this.#paired.add(event);
     this.#bus.emit('cat:sound', { id: this.#id, event, gain, stop });
   }
   #sustain(event: string, gain: number): void {
@@ -77,24 +83,34 @@ class Track {
     const changed = this.#actionId !== b.actionId || this.#action !== clip;
     // Ignore markers before the first audible frame (title screen or a paused session).
     const prev = changed ? age <= dt + 1e-8 ? -1 : age - dt : this.#age;
-    const marker = clip ? markers.get(clip) : undefined;
+    if (this.#partner !== b.partner) {
+      for (const event of this.#paired) this.#emit(event, 0, true);
+      this.#paired.clear();
+      this.#partner = b.partner;
+    }
+    if (changed && b.partner && clip === 'cat.react.hiss') this.#emit('cat.warn.growl');
+    const cues = clip ? markers.get(clip) : undefined;
     let loop = '', gain = 1;
     if (changed && this.#action) {
-      const old = markers.get(this.#action);
-      if (old && (old.event === 'cat.scratch' || old.event === 'cat.litter.cover' ||
+      const before = markers.get(this.#action);
+      if (before) for (const old of before) if ((old.event === 'cat.scratch' || old.event === 'cat.litter.cover' ||
           old.event === 'cat.litter.dig' || (old.event === 'cat.juniper.water' && b.id === 'juniper')) &&
           this.#age >= old.t && this.#age < old.t + sounds.get(old.event)!.seconds) this.#emit(old.event, 0, true);
     }
-    if (marker && age >= marker.t) {
-      const event = marker.event;
+    if (cues && clip) for (const {event, t} of cues) {
+      const end = release.get(clip);
+      if (end !== undefined && (!b.partner || age >= end)) continue;
+      if ((event === 'cat.rub' || event === 'cat.groom') && b.partner && !b.contact) continue;
+      // Independent self-grooming continues across a face/flank transition.
+      if (!b.partner && event === 'cat.groom' && this.#loop === event) loop = event;
+      if (age < t) continue;
       if (sounds.get(event)?.loop) loop = event;
-      else if (prev < marker.t) {
+      else if (prev < t) {
         const landingEcho = clip === 'cat.move.land' && this.#action?.startsWith('cat.move.jump_down');
-        if (!landingEcho && (event !== 'cat.juniper.water' || b.id === 'juniper')) this.#emit(event);
+        if (b.partner && (event === 'cat.greet' || event === 'cat.reply')) this.#meow(event);
+        else if (!landingEcho && (event !== 'cat.juniper.water' || b.id === 'juniper')) this.#emit(event);
       }
     }
-    // A groom sequence alternates face and flank without a gap between the licks.
-    if (marker?.event === 'cat.groom' && this.#loop === 'cat.groom') loop = this.#loop;
     if (b.pulses.includes('cat.rest.yawn')) this.#yawn = yawn.t;
     if (this.#yawn !== Infinity && (this.#yawn -= dt) <= 1e-8) {
       if (!b.blink.sleeping && !b.mover.moving && !loop) this.#emit(yawn.event);
@@ -130,7 +146,7 @@ class Track {
         this.#rng.next() < .2) this.#emit('cat.sneeze');
 
     const m = b.mover, threshold = catalog.gaitThresholdsMps.trotMax * b.scale;
-    const gallop = b.goal === 'zoomies' && !clip && m.speed > threshold &&
+    const gallop = (b.goal === 'zoomies' || !!b.partner) && !clip && m.speed > threshold &&
       Math.hypot(m.x - m.previousX, m.z - m.previousZ) > threshold * dt;
     // Confirm a quarter stride so a single corrective step cannot start a sprint recording.
     this.#stride = gallop ? this.#stride + dt : 0;

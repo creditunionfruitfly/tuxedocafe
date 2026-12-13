@@ -1,4 +1,5 @@
 import { Box3, Plane, Ray, Vector3 } from 'three';
+import { ROOM } from '../scenes/collision.ts';
 import controls from '../../data/interaction.json' with { type: 'json' };
 export interface ProxyTarget { id: string; region: string; kind: 'object' | 'floor' | 'cat'; box: Box3; actions: readonly string[] }
 export interface ProxyHit { target: ProxyTarget; region: string; point: Vector3; normal: Vector3 }
@@ -16,13 +17,13 @@ export function makeProxy(id: string, position: readonly number[], size: readonl
 const floorTarget: ProxyTarget = { id:'floor', region:'floor', kind:'floor', box:new Box3(), actions:[] };
 const defaultHit: ProxyHit={target:floorTarget,region:'floor',point:new Vector3(),normal:new Vector3(0,1,0)};
 /** Only analytic boxes/plane participate. Render mesh complexity never affects input. */
-export function raycastProxies(ray: Ray, targets: readonly ProxyTarget[], excluded = '', result: ProxyHit = defaultHit): ProxyHit | null {
+export function raycastProxies(ray: Ray, targets: readonly ProxyTarget[], excluded = '', result: ProxyHit = defaultHit, bounds = ROOM): ProxyHit | null {
   let distance = Infinity; let target: ProxyTarget | null=null; const hitPoint = result.point;
   for(const candidate of targets) {
     if(candidate.id===excluded || !ray.intersectBox(candidate.box,point))continue;
     const d=point.distanceToSquared(ray.origin); if(d<distance) { distance=d;target=candidate;hitPoint.copy(point); }
   }
-  if(ray.intersectPlane(floor,point) && point.x>=-5 && point.x<=5 && point.z>=-5 && point.z<=3 && point.distanceToSquared(ray.origin)<distance) { target=floorTarget;hitPoint.copy(point); }
+  if(ray.intersectPlane(floor,point) && point.x>=bounds.minX && point.x<=bounds.maxX && point.z>=bounds.minZ && point.z<=bounds.maxZ && point.distanceToSquared(ray.origin)<distance) { target=floorTarget;hitPoint.copy(point); }
   // Objects answer within 7 m; the floor answers across the room so a tap can walk anywhere in view.
   if(!target || hitPoint.distanceToSquared(ray.origin)>(target===floorTarget?controls.floorTapMaxMeters**2:49))return null;
   const normal=result.normal;normal.set(0,1,0);

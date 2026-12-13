@@ -29,13 +29,13 @@ const usesKtx = (id: string): boolean => id === 'juniper' || id === 'pixel' || u
 
 const bodySize = (tier: Tier): number => TIER_CONFIG[tier].desktop ? 2048 : 1024;
 
-async function loadCompressed(id: string, size: number, loader: KTX2Loader): Promise<BaseTextures> {
+async function loadCompressed(id: string, size: number, loader: KTX2Loader, compact = false): Promise<BaseTextures> {
   const ktx = async (name: string): Promise<Texture> => loader.loadAsync(assetUrl(`${ROOT}/${id}/${name}.ktx2`));
   const separateIrises = id === 'juniper';
   const results = await Promise.allSettled([
     ktx(`body-${size}`),
     ktx(separateIrises ? 'eye-left-512' : 'eye-512'),
-    id === 'pepper' ? undefined : ktx(`normal-${size}`),
+    compact || id === 'pepper' ? undefined : ktx(`normal-${size}`),
     separateIrises ? ktx('eye-right-512') : undefined,
   ]);
   const failure = results.find(result => result.status === 'rejected');
@@ -47,16 +47,16 @@ async function loadCompressed(id: string, size: number, loader: KTX2Loader): Pro
   return { body: body!, eye: eye!, normal, rightEye };
 }
 
-async function loadBase(id: string, tier: Tier, compressed: KTX2Loader | undefined, loader: TextureLoader): Promise<BaseTextures> {
+async function loadBase(id: string, tier: Tier, compressed: KTX2Loader | undefined, loader: TextureLoader, compact = false): Promise<BaseTextures> {
   const map = async (name: string): Promise<Texture> => {
     const texture = await loader.loadAsync(assetUrl(`${ROOT}/${id}/${name}`));
     texture.flipY = false;
     texture.colorSpace = SRGBColorSpace;
     return texture;
   };
-  if (compressed && usesKtx(id)) {
+  if (compressed && (compact || usesKtx(id))) {
     try {
-      return await loadCompressed(id, bodySize(tier), compressed);
+      return await loadCompressed(id, bodySize(tier), compressed, compact);
     } catch (error) {
       console.warn(`${id} compressed textures could not load`, error);
     }
@@ -77,7 +77,7 @@ async function loadResident(id: string, tier: Tier, compressed: KTX2Loader | und
 }
 
 /** One transcoder and worker pool for the whole cast, including phone tiers. */
-export async function loadResidentTextures(ids: readonly string[], tier: Tier, renderer: WebGLRenderer): Promise<ResidentTextures[]> {
+export async function loadResidentTextures(ids: readonly string[], tier: Tier, renderer: WebGLRenderer, compact = false): Promise<ResidentTextures[]> {
   let compressed: KTX2Loader | undefined;
   const furFiles = ['flow-1024.ktx2', 'strand-256.ktx2', 'coat-1024.ktx2'];
   if (ids.some(id => usesKtx(id) || furFiles.some(file => optionalAssetUrl(`${ROOT}/${id}/${file}`)))) {
@@ -89,7 +89,7 @@ export async function loadResidentTextures(ids: readonly string[], tier: Tier, r
     }
   }
   try {
-    const results = await Promise.allSettled(ids.map(id => loadResident(id, tier, compressed)));
+    const results = await Promise.allSettled(ids.map(id => compact ? loadBase(id, 'phone', compressed, new TextureLoader(), true) : loadResident(id, tier, compressed)));
     const failure = results.find(result => result.status === 'rejected');
     if (failure) {
       for (const result of results) {

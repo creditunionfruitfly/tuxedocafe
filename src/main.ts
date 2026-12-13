@@ -1,3 +1,4 @@
+import roster from '../data/cats.json' with { type:'json' };
 import buildInfo from 'virtual:build-info';
 import './ui/styles.css';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -24,6 +25,7 @@ import { installPointer } from './input/pointer.ts';
 import { makeProxy } from './interaction/proxies.ts';
 import { HoldDrag } from './interaction/hold-drag.ts';
 import { TapFill } from './interaction/tap-fill.ts';
+import { GuidedTouch } from './interaction/guided.ts';
 import { createHand } from './interaction/hand.ts';
 import { mountAbout } from './ui/about.ts';
 import { mountShell } from './ui/shell.ts';
@@ -43,6 +45,7 @@ async function boot():Promise<void>{
 const body=document.body,bus=new EventBus();
 const stamp=document.querySelector<HTMLElement>('#build-stamp');if(stamp)stamp.textContent=formatStamp(buildInfo);
 const flags=parseFlags(buildInfo.flags,location.search);body.dataset.flags=[...flags].join(',');
+const lifebreather=flags.has('lifebreather');
 const store=new SaveStore(buildInfo.channel,browserStorage(),freshVisit,visitMigrations,text=>bus.emit('notice',{text}));
 await store.open();const visit=cleanVisit(await store.load('visit'));const save=():Promise<void>=>store.save('visit',visit);
 watchUpdates(buildInfo,save,reload=>{const button=document.querySelector<HTMLButtonElement>('#update');if(button){button.hidden=false;button.onclick=reload;}});
@@ -52,18 +55,25 @@ const failBoot=(error:unknown):void=>{
 };
 try {
   let redraw=true;
-  const canvas=document.querySelector<HTMLCanvasElement>('#view')!,display=createRenderer(canvas),cafe=createCafe(display.renderer,{invalidate:()=>{redraw=true;},timeMinutes:()=>visit.settings.timeMinutes}),{scene,camera}=cafe;
+  const canvas=document.querySelector<HTMLCanvasElement>('#view')!,display=createRenderer(canvas),cafe=createCafe(display.renderer,{lifebreather,invalidate:()=>{redraw=true;},timeMinutes:()=>visit.settings.timeMinutes}),{scene,camera}=cafe;
   rendererReady=true;const player=new Player(),holding=new HoldDrag(),water=new TapFill();water.completed=visit.waterDone;
   const targets=[makeProxy('water-bowl',[1.4,.13,-.7],[.5,.26,.5],['Pick up','Fill']),makeProxy('food-bowl',[1.9,.13,-.7],[.45,.26,.45],['Pick up','Fill']),makeProxy('tap',[-2,1.2,-3.55],[.9,.65,.75],['Fill']),makeProxy('litter-1',[4.25,.2,-3.6],[.8,.4,.55],['Clean']),makeProxy('litter-2',[4.25,.2,-4.3],[.8,.4,.55],['Clean']),makeProxy('scoop',[4.65,.4,-3.9],[.35,.25,.5],['Pick up']),makeProxy('table-1',[-2,.75,-.6],[1.3,.12,1.3],['Place']),makeProxy('table-2',[.5,.75,-3.1],[1.3,.12,1.3],['Place'])];
+  if(lifebreather)targets.push(makeProxy('door',[0,1.11,2.98],[1.2,2.22,.1],['Go outside']));
+  const indoor=targets.slice();
+  let street:Awaited<ReturnType<typeof import('./scenes/downtown.ts').downtown>>|undefined;
+  let loadingStreet=false,previewing=false;
+  let soundscape:ReturnType<typeof import('./audio/street.ts').createStreetSound>|undefined;
   const targetMap=new Map(targets.map(target=>[target.id,target]));
   const catView=new CatView(camera),updateLids=mountCatView(bus);
-  const radial=mountRadialMenu(bus,()=>visit.settings.holdToggle),keyboard=installKeys(radial.select,()=>!!catView.target);
-  const closeup=new CloseUp(bus,()=>visit.settings.reducedMotion,()=>visit.settings.leftHanded,()=>visit.settings.catMode);let cast:Cast|null=null;
+  const radial=mountRadialMenu(bus,()=>visit.settings.holdToggle),keyboard=installKeys(radial.select,()=>!!catView.target||previewing);
+  const hand=createHand(camera),guided=lifebreather?new GuidedTouch(hand,visit.settings,()=>!!holding.id):undefined;
+  const closeup=new CloseUp(bus,()=>visit.settings.reducedMotion,()=>visit.settings.leftHanded,()=>visit.settings.catMode,guided);let cast:Cast|null=null;
   // Any tap on a cat opens its close-up; a tap elsewhere during one steps back out.
-  const tapCat=(ray:Parameters<CloseUp['pick']>[0]):boolean=>{if(closeup.target){closeup.exit();return true;}const cat=cast&&closeup.pick(ray,cast.residents);if(!cat)return false;closeup.enter(cat,{x:player.x,z:player.z});return true;};
+  const tapCat=(ray:Parameters<CloseUp['pick']>[0]):boolean=>{if(street||loadingStreet)return false;if(closeup.target){closeup.exit();return true;}const cat=cast&&closeup.pick(ray,cast.residents);if(!cat)return false;closeup.enter(cat,{x:player.x,z:player.z});return true;};
   const pointer=installPointer(canvas,camera,player,targets,bus,holding,water,visit.settings,tapCat,ray=>{
+    if(street||loadingStreet)return;
     const cat=cast&&closeup.pick(ray,cast.residents,Infinity);if(cat)enterCatView(cat);
-  }),hand=createHand(camera);
+  });
   const gl=display.renderer.getContext() as WebGL2RenderingContext,probe=probeDevice(gl),benchmark=new TierBenchmark();
   const override=parseTier(new URLSearchParams(location.search).get('tier')),requestedTier=override??parseTier(visit.settings.tier);
   let tier=requestedTier??(probe.mobile?'phone':'desktop');
@@ -82,15 +92,16 @@ try {
     }catch{ /* Captions stay available without an audio device. */ }
   });
   bus.on('cat:sound',cue=>{void effects?.play(cue);});
-  bus.on('session',value=>{if(!value.playing)stopSounds();});
+  bus.on('session',value=>{if(!value.playing)stopSounds();soundscape?.mute(!value.playing||paused||document.hidden);});
   document.addEventListener('visibilitychange',()=>{
+    soundscape?.mute(document.hidden||paused||!playing);
     if(document.hidden)stopSounds();
     else if(playing&&effects)void mixer.context.resume().catch(()=>{});
   });
   window.addEventListener('pagehide',stopSounds);
   let frameTime=0,frameDelta=0,previousDraw=0,drawFrames=0,frameSum=0,continuous=false,contextLost=false;
   let submittedView=false,presentedView=false;
-  const syncInput=():void=>{pointer.active(playing&&!paused&&!catView.target);keyboard.keys.clear();redraw=true;};
+  const syncInput=():void=>{pointer.active(playing&&!paused&&!catView.target&&!previewing&&!loadingStreet);keyboard.keys.clear();redraw=true;};
   const enterCatView=(cat:Resident):void=>{
     if(!playing||paused||catView.target||!visit.settings.catMode)return;
     closeup.exit(true);player.park();catView.enter(cat);syncInput();
@@ -103,6 +114,15 @@ try {
   };
   bus.on('radial:select',({id})=>{if(id==='cat-view'&&closeup.target)enterCatView(closeup.target);});
   bus.on('cat-view:exit',leaveCatView);
+  bus.on('radial:select',({id})=>{
+    if(!lifebreather||!id.startsWith('perk:')||!closeup.target||previewing)return;
+    const selected=roster.cats.find(c=>c.id===closeup.target?.id);
+    previewing=true;closeup.exit();player.park();syncInput();stopSounds();
+    void import('./scenes/perks.ts').then(({previewPerks})=>
+      previewPerks(id.slice(5),{...visit.settings,...visit.profile,build:selected?.model.build}))
+      .catch(()=>bus.emit('notice',{text:'Couldn’t load the preview. Try again from Perks.'}))
+      .finally(()=>{previewing=false;syncInput();canvas.focus({preventScroll:true});});
+  });
   let pendingFrame:WebGLSync|null=null;
   const releaseFrame=():void=>{
     if(pendingFrame&&!contextLost)gl.deleteSync(pendingFrame);
@@ -114,11 +134,14 @@ try {
   };
   const forwardVector=new Vector3(),focusPoint=new Vector3();
   const loop=new FixedLoop(dt=>{
-    cast?.step(dt,playing?{x:player.x,z:player.z}:null);closeup.step(dt,{x:player.x,z:player.z});body.dataset.closeup=closeup.target?.id??'';
-    if(playing&&cast&&!document.hidden)foley.step(dt,cast.residents);
-    if(!playing||catView.target)return;
+    guided?.restore();hand.step(dt);
+    cast?.step(dt,playing&&!street?{x:player.x,z:player.z}:null);closeup.step(dt,{x:player.x,z:player.z});body.dataset.closeup=closeup.target?.id??'';
+    if(guided)body.dataset.touchZone=guided.contact??'';
+    if(cast?.encounters)body.dataset.encounter=cast.encounters.summary;
+    if(playing&&cast&&!street&&!previewing&&!document.hidden)foley.step(dt,cast.residents);
+    if(!playing||catView.target||loadingStreet||previewing)return;
     const k=keyboard.keys;const stick=pointer.stick;if(!closeup.target)player.step(dt,Math.max(-1,Math.min(1,Number(k.has('d'))-Number(k.has('a'))+stick.side)),Math.max(-1,Math.min(1,Number(k.has('w'))-Number(k.has('s'))+stick.forward)));player.steer(dt,Number(k.has('arrowleft'))-Number(k.has('arrowright')),Number(k.has('arrowup'))-Number(k.has('arrowdown')));
-    pointer.step(dt);hand.step(dt);bus.emit('player',{x:player.x,z:player.z});body.dataset.player=`${player.x.toFixed(2)},${player.z.toFixed(2)}`;
+    pointer.step(dt);bus.emit('player',{x:player.x,z:player.z});body.dataset.player=`${player.x.toFixed(2)},${player.z.toFixed(2)}`;
     body.dataset.carry=holding.id??'';body.dataset.look=`${player.yaw.toFixed(3)},${player.pitch.toFixed(3)},${player.lean.toFixed(3)}`;
     for(const [id,placed] of holding.placements){
       const p=holding.id===id?holding.position:placed,model=cafe.object(id),proxy=targetMap.get(id);
@@ -126,6 +149,7 @@ try {
       if(model){const follow=holding.id===id?1:.35;model.position.x+=(p.x-model.position.x)*follow;model.position.y+=(p.y-.08-model.position.y)*follow;model.position.z+=(p.z-model.position.z)*follow;}
     }
   },alpha=>{
+    if(previewing)return;
     for(const cat of cast?.residents??[])cat.render(alpha);
     const watched=catView.target,aspect=canvas.clientWidth/Math.max(canvas.clientHeight,1);
     const blink=watched?.brain.blink,closed=blink?.closed(alpha*FIXED_STEP)??0;
@@ -136,7 +160,7 @@ try {
     }else{
       camera.position.set(player.previousX+(player.x-player.previousX)*alpha,1.6,player.previousZ+(player.z-player.previousZ)*alpha);player.orientation(camera.quaternion);
       // Leaning never pushes the near plane through a wall when the patron faces it.
-      forwardVector.set(0,0,-player.lean).applyQuaternion(camera.quaternion);camera.position.add(forwardVector);camera.position.x=Math.max(ROOM.minX+.1,Math.min(ROOM.maxX-.1,camera.position.x));camera.position.z=Math.max(ROOM.minZ+.1,Math.min(ROOM.maxZ-.1,camera.position.z));closeup.apply(camera);camera.aspect=aspect;camera.updateProjectionMatrix();camera.updateMatrixWorld();
+      forwardVector.set(0,0,-player.lean).applyQuaternion(camera.quaternion);camera.position.add(forwardVector);if(street)street.clamp(camera,player.x,player.z);else{camera.position.x=Math.max(ROOM.minX+.1,Math.min(ROOM.maxX-.1,camera.position.x));camera.position.z=Math.max(ROOM.minZ+.1,Math.min(ROOM.maxZ-.1,camera.position.z));}closeup.apply(camera);camera.aspect=aspect;camera.updateProjectionMatrix();camera.updateMatrixWorld();
     }
     if(effects&&cast)for(const cat of cast.residents){
       if(!effects.tracking(cat.id))continue;
@@ -177,8 +201,15 @@ try {
     const elapsed=previousDraw&&continuous?frameTime-previousDraw:0;
     if(elapsed>0)display.adapt(elapsed);
     previousDraw=frameTime;
-    cafe.updateShadows();
-    display.render(scene,watched?catView.camera:camera,watched?1.8:subject?-focusPoint.z:undefined);
+    if(street){
+      street.frame(frameDelta,cafe.daylight,visit.settings.reducedMotion);
+      soundscape?.update(camera,street.cars,visit.settings.effects);
+      body.dataset.traffic=street.cars[0]!.node.position.x.toFixed(2);
+    }else{
+      cast?.view?.(watched?catView.camera:camera,cafe.lightHand,playing);
+      cafe.updateShadows();
+    }
+    display.render(street?.world??scene,watched?catView.camera:camera,watched?1.8:subject?-focusPoint.z:undefined);
     if(watched)submittedView=true;
     // Keep the cast (including its title-screen idle) from queuing draws ahead of input.
     if(!benchmarkDone||cast?.residents.length||(tier==='low'&&playing)){
@@ -201,15 +232,48 @@ try {
   bus.on('settings',value=>{if(!value.catMode)leaveCatView();if(value.tier!==tierPreference){tierPreference=value.tier;const url=new URL(location.href);if(value.tier==='auto')url.searchParams.delete('tier');else url.searchParams.set('tier',value.tier);void save().then(()=>location.assign(url.href));}player.reducedMotion=value.reducedMotion;redraw=true;});
   bus.on('clock:change',()=>cafe.refreshClock());
   bus.on('profile',profile=>hand.customize(profile.skin,profile.sleeve));
-  bus.on('player',({x,z})=>cafe.updateLighting(x,1.3,z));
+  bus.on('player',({x,z})=>{if(!street)cafe.updateLighting(x,1.3,z);});
+  async function crossDoor(){
+    if(loadingStreet||holding.id||!playing||closeup.target)return;
+    loadingStreet=true;pointer.active(false);player.park();
+    try{
+      if(street){
+        soundscape?.leave(visit.settings.effects);scene.add(camera);street.dispose();street=undefined;
+        targets.splice(0,targets.length,...indoor);delete body.dataset.traffic;
+      }else{
+        bus.emit('notice',{text:'Opening the courtyard…'});
+        const [exterior,audio]=await Promise.all([
+          import('./scenes/downtown.ts'),
+          import('./audio/street.ts').catch(()=>undefined),
+        ]);
+        const block=await exterior.downtown();
+        if(!playing||paused){block.dispose();return;}
+        street=block;street.world.add(camera);stopSounds();
+        if(audio && typeof AudioContext!=='undefined'){
+          try{
+            soundscape??=audio.createStreetSound(mixer);soundscape.mute(document.hidden);
+            soundscape.enter(visit.settings.effects);
+          }catch{ /* A blocked output must not strand the visitor. */ }
+        }
+        targets.splice(0,targets.length,makeProxy('door',[0,1.11,0],[1.2,2.22,.20],['Go inside']));
+      }
+      player.relocate(street?.map);
+      body.dataset.location=street?'downtown':'cafe';
+      bus.emit('notice',{text:street?'Linden Row · Turn around to return to the café.':'Welcome back to the café.'});
+    }catch(error){
+      console.warn('Courtyard unavailable',error);
+      bus.emit('notice',{text:'The courtyard couldn’t load. Try the door again in a moment.'});
+    }finally{loadingStreet=false;syncInput();}
+  }
   bus.on('action',({target,action})=>{
     if(!pointer.interact(target,action))return;
+    if(target==='door'){void crossDoor();return;}
     body.dataset.lastAction=`${target}:${action}`;
     if(action==='Pick up'){bus.emit('notice',{text:'Carrying. Walk to the tap, choose Fill, then return to the mat and choose Place.'});}
     else if(action==='Fill')bus.emit('notice',{text:target==='tap'&&holding.id==='water-bowl'?'Filling. Stay close to the tap until the bowl is full.':target==='water-bowl'?'Pick up the blue bowl and carry it to the tap.':'The water tap is ready. Bring the blue bowl here.'});
     else if(action==='Clean')bus.emit('notice',{text:'This station is tidy. Staff keep every cat comfortable.'});else bus.emit('notice',{text:'A lovely spot for a quiet cup.'});
   });
-  installOrientation(value=>{paused=value;if(paused)stopSounds();loop.paused=value;loop.reset();syncInput();});
+  installOrientation(value=>{paused=value;soundscape?.mute(value||!playing||document.hidden);if(paused)stopSounds();loop.paused=value;loop.reset();syncInput();});
   canvas.addEventListener('webglcontextlost',()=>{contextLost=true;releaseFrame();submittedView=presentedView=false;delete body.dataset.catViewReady;previousDraw=0;});
   canvas.addEventListener('webglcontextrestored',()=>{contextLost=false;redraw=true;});
   mountShell(bus,visit,save);mountAbout(buildInfo);
@@ -228,8 +292,8 @@ try {
   });
   const roomReady=cafe.load(tier),handLoader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const loadResidents=async():Promise<Cast|undefined>=>{
-    if(!flags.has('cats'))return;
-    try{return await loadCast(tier,createRng('cafe'),display.renderer);}
+    if(!lifebreather&&!flags.has('cats'))return;
+    try{return await loadCast(tier,createRng('cafe'),display.renderer,lifebreather);}
     catch(error){console.warn('The cats could not load',error);return;}
   };
   // Ultra can decode the cast while its independent room-lighting worker traces.
@@ -254,7 +318,7 @@ try {
     if(!continuous&&!redraw){if(previousDraw){previousDraw=0;loop.reset();}return;}
     redraw=false;frameDelta=frameTime&&!paused?Math.min(.1,Math.max(0,(time-frameTime)/1000)):0;frameTime=time;loop.frame(time);
   });
-  window.addEventListener('pagehide',event=>{releaseFrame();void save();if(!event.persisted)cafe.dispose();});
+  window.addEventListener('pagehide',event=>{releaseFrame();void save();if(!event.persisted){soundscape?.dispose();street?.dispose();cast?.dispose();hand.dispose();cafe.dispose();}});
 } catch(error) {
   failBoot(error);
 }
@@ -262,4 +326,11 @@ try {
 }
 const query=new URLSearchParams(location.search),lookdev=query.get('lookdev');
 if(query.get('listen')==='cat')await (await import('./audio/listen-cat.ts')).mountCatListen();
+else if(lookdev==='perks'){
+  document.querySelector<HTMLElement>('#title-screen')!.hidden=true;
+  document.body.dataset.phase='lookdev';
+  await (await import('./scenes/perks.ts')).previewPerks(query.get('perk')??'coffee',{
+    standalone:true,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,leftHanded:false,
+  });
+}
 else if(lookdev)await mountLookdev(lookdev);else await boot();

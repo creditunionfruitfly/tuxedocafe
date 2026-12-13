@@ -26,6 +26,13 @@ export class Mover {
   #wait = 0;
   #retry = false;
   readonly radius: number;
+  /** Only the two cats in reserved, parallel passing lanes may share shoulder clearance. */
+  passing: Mover | null = null;
+  shoulder = 0;
+  reserved: readonly Waypoint[] = [];
+  gap(other: Mover): number {
+    return this.passing === other && other.passing === this ? this.shoulder + other.shoulder : this.radius + other.radius;
+  }
   constructor(start: Waypoint, yaw = 0, scale = 1) { this.radius = .22 * scale; this.x = this.previousX = start.x; this.z = this.previousZ = start.z; this.yaw = this.previousYaw = yaw; }
   get moving(): boolean { return this.#path.length > 0; }
   get target(): Waypoint | null { return this.#path.at(-1) ?? null; }
@@ -82,6 +89,15 @@ export class Mover {
         !clear(this, { x: this.x + dx * advance / distance, z: this.z + dz * advance / distance }, this.radius)) {
       this.#retry = true; this.speed = 0; return;
     }
+    if (!this.#direct && this.reserved.length && advance > 0) {
+      const x = this.x + dx * advance / distance, z = this.z + dz * advance / distance;
+      for (const p of this.reserved) {
+        const d = (x - p.x) ** 2 + (z - p.z) ** 2;
+        if (d < (this.radius + .22) ** 2 && d < (this.x - p.x) ** 2 + (this.z - p.z) ** 2) {
+          this.#retry = true; this.speed = 0; return;
+        }
+      }
+    }
     this.#attempt = advance;
     if (distance > 1e-6) { this.x += dx / distance * advance; this.z += dz / distance * advance; }
     if (distance - advance < 1e-6) this.#path.shift();
@@ -125,7 +141,7 @@ export class Mover {
         if (other === this) { before = false; continue; }
         const target = other.target;
         const d = Math.hypot(other.x - goal.x, other.z - goal.z);
-        if (d < this.radius + other.radius ||
+        if (d < this.gap(other) ||
             (target && target.x === goal.x && target.z === goal.z &&
              (d < distance || (d === distance && before)))) {
           this.#queued = true;
@@ -154,8 +170,13 @@ export class Mover {
         if (other === this) continue;
         const x = other.x - from.x, z = other.z - from.z;
         const t = Math.max(0, Math.min(1, (x * dx + z * dz) / (length2 || 1)));
-        const gap = this.radius + other.radius;
+        const gap = this.gap(other);
         if ((x - t * dx) ** 2 + (z - t * dz) ** 2 < gap * gap - 1e-9) return false;
+      }
+      for (const p of this.reserved) {
+        const x = p.x - from.x, z = p.z - from.z;
+        const t = Math.max(0, Math.min(1, (x * dx + z * dz) / (length2 || 1)));
+        if ((x - t * dx) ** 2 + (z - t * dz) ** 2 < (this.radius + .22) ** 2) return false;
       }
       return true;
     };
@@ -175,7 +196,7 @@ function fits(cat: Mover, x: number, z: number): boolean {
 // Only used when a straight push was blocked or a third cat closed the gap.
 // Try the nearest clear point on the contact circle, alternating sides.
 function settle(cat: Mover, anchor: Mover, all: readonly Mover[], nx: number, nz: number, straight: boolean): boolean {
-  const gap = cat.radius + anchor.radius;
+  const gap = cat.gap(anchor);
   for (let k = 0; k < (straight ? 1 : 32); k++) {
     const angle = (k % 2 ? k + 1 : -k) * Math.PI / 32;
     const c = Math.cos(angle), s = Math.sin(angle);
@@ -185,7 +206,7 @@ function settle(cat: Mover, anchor: Mover, all: readonly Mover[], nx: number, nz
     let clear = true;
     for (const other of all) {
       if (other === cat || other === anchor) continue;
-      if ((x - other.x) ** 2 + (z - other.z) ** 2 < (cat.radius + other.radius) ** 2 - 1e-10) {
+      if ((x - other.x) ** 2 + (z - other.z) ** 2 < (cat.gap(other)) ** 2 - 1e-10) {
         clear = false;
         break;
       }
@@ -200,7 +221,7 @@ export function separateCats(all: readonly Mover[]): void {
   for (let pass = 0; pass < 2; pass++) {
     for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
       const a = all[i]!, b = all[j]!;
-      const dx = b.x - a.x, dz = b.z - a.z, gap = a.radius + b.radius;
+      const dx = b.x - a.x, dz = b.z - a.z, gap = a.gap(b);
       const d2 = dx * dx + dz * dz;
       if (d2 >= gap * gap - 1e-10) continue;
       const distance = Math.sqrt(d2);
@@ -242,7 +263,7 @@ function guardInterpolation(all: readonly Mover[]): void {
       const x = b.previousX - a.previousX, z = b.previousZ - a.previousZ;
       const dx = b.x - a.x - x, dz = b.z - a.z - z;
       const travel = dx * dx + dz * dz;
-      const gap = a.radius + b.radius;
+      const gap = a.gap(b);
       // Never restore an initially overlapping pair (e.g. a coincident spawn).
       if (!travel || x * x + z * z < gap * gap - 1e-9) continue;
       const t = Math.max(0, Math.min(1, -(x * dx + z * dz) / travel));

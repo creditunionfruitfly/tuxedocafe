@@ -5,19 +5,23 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import cats from '../../data/cats.json' with { type: 'json' };
 import builds from '../../data/cat-builds.json' with { type: 'json' };
 import catalog from '../../data/animation-catalog.json' with { type: 'json' };
-import { assetUrl } from '../core/assets.ts';
+import { SocialPose } from './social-pose.ts';
+import { Encounters, muzzle } from './encounter.ts';
+import { assetUrl, optionalAssetUrl } from '../core/assets.ts';
 import type { Rng } from '../core/rng.ts';
 import { residentLod, type Tier } from '../core/tiers.ts';
 import { reachable, type Waypoint } from '../scenes/navigation.ts';
 import { separateCats } from './mover.ts';
 import { Brain, type World } from './brain.ts';
+import { castDetail } from './detail.ts';
 import { addDuchessFur } from './duchess-fur.ts';
 import { applyResidentTextures, loadResidentTextures } from './surfaces.ts';
 
 export interface Resident { readonly id: string; readonly name: string; readonly root: Object3D; readonly brain: Brain; step(dt: number, world: World): void; render(alpha: number): void; eyes(position: Vector3, orientation: Quaternion): void }
-export interface Cast { readonly residents: readonly Resident[]; step(dt: number, player: { x: number; z: number } | null): void; dispose(): void }
+export interface Cast { readonly encounters?: Encounters | null; view?: ReturnType<typeof castDetail>['view']; readonly residents: readonly Resident[]; step(dt: number, player: { x: number; z: number } | null): void; dispose(): void }
 const SPACING = .8, FADE = .25;
-const CATALOG = new Map(catalog.clips.map(clip => [clip.name, clip]));
+const CATALOG = new Map<string,{layer:string; loop:boolean; durationS:number; authoredSpeed?:number; overWalk?:boolean}>(
+  [...catalog.clips, ...catalog.socialClips].map(clip => [clip.name, clip]));
 const EYE_FORWARD = new Quaternion(0, 1, 0, 0); // The rig faces +Z; a Three camera looks down -Z.
 /** Bands that pick the base gait clip from real speed (m/s at adult scale). */
 const gaitFor = (speed: number): string => speed < .05 ? 'cat.loco.idle' : speed < 1.15 ? 'cat.loco.walk' : speed < 2.5 ? 'cat.loco.trot' : 'cat.loco.gallop';
@@ -144,14 +148,19 @@ export function startSpot(rng: Rng, taken: readonly Waypoint[]): Waypoint {
 }
 
 /** Every resident on the shared master mesh, each with its own coat, iris, build scale and RNG stream. */
-export async function loadCast(tier: Tier, world: Rng, renderer: WebGLRenderer): Promise<Cast> {
+export async function loadCast(tier: Tier, world: Rng, renderer: WebGLRenderer, lifebreather = false): Promise<Cast> {
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
-  const [model, anims, maps] = await Promise.all([
+  const supplement = lifebreather && optionalAssetUrl('art/cats/cat_social.glb');
+  const [model, anims, maps, social, far] = await Promise.all([
     loader.loadAsync(assetUrl(`art/cats/cat_master_${residentLod(tier)}.glb`)), loader.loadAsync(assetUrl('art/cats/cat_anims.glb')),
-    loadResidentTextures(cats.cats.map(cat => cat.id), tier, renderer),
+    loadResidentTextures(cats.cats.map(cat => cat.id), tier, renderer, lifebreather),
+    supplement ? loader.loadAsync(supplement).catch(() => null) : null,
+    lifebreather && tier !== 'low' ? loader.loadAsync(assetUrl('art/cats/cat_master_lod2.glb')) : null,
   ]);
   // Additive layers are authored against a reference pose; convert them once for every cat's mixer.
   const clips = new Map<string, AnimationClip>(anims.animations.map(clip => [clip.name, clip]));
+  if (social) for (const clip of social.animations) clips.set(clip.name,clip);
+  const encounters = social && catalog.socialClips.every(clip => clips.has(clip.name)) ? new Encounters() : null;
   for (const [name, clip] of clips) {
     if (CATALOG.get(name)?.layer !== 'additive') continue;
     const additive = clip.clone(), [refName, refSeconds] = String(clip.userData?.additiveReference ?? '').split('@'), ref = clips.get(refName ?? '');
@@ -177,6 +186,7 @@ export async function loadCast(tier: Tier, world: Rng, renderer: WebGLRenderer):
     });
     if (cat.id === 'duchess') addDuchessFur(root, tier, maps[index]!.body, owned);
     const brain = new Brain(cat.id, rng, start, scale), mover = brain.mover, mixer = new AnimationMixer(root), actions = new Map<string, AnimationAction>();
+    const pose = encounters ? new SocialPose(root) : null;
     brains.push(brain);
     const action = (name: string): AnimationAction | null => {
       let found = actions.get(name);
@@ -189,6 +199,7 @@ export async function loadCast(tier: Tier, world: Rng, renderer: WebGLRenderer):
     for (const gait of gaits) { gait.play(); gait.setEffectiveWeight(0); }
     gaits[0]!.time = rng.range(0, gaits[0]!.getClip().duration);
     const weights = new Map<AnimationAction, number>();
+    let accumulated = 0;
     let current: AnimationAction | null = null, currentId = -1, transition = 0, transitionName: string | null = null;
     const fade = (target: AnimationAction, goal: number, dt: number, rate: number): void => {
       const w = weights.get(target) ?? 0, next = w + Math.max(-dt * rate, Math.min(dt * rate, goal - w));
@@ -201,7 +212,15 @@ export async function loadCast(tier: Tier, world: Rng, renderer: WebGLRenderer):
         if (eyeL?.parent === head && eyeR?.parent === head) position.copy(eyeL.position).lerp(eyeR.position, .5);
         else if (head === root) position.set(0, .29, .29); // Standing placeholder without a head joint.
         else position.set(0, .0215, .0535);
-        position.z += .025; // Behind the eyes' centers is inside the skinned face.
+        position.z += .025;
+        // During a greeting the other muzzle can be millimetres from the eye
+        // socket. Ease back inside the hidden viewer before the near plane cuts it.
+        const peer = brain.partner;
+        if (peer) {
+          const clearance = Math.hypot(mover.x - peer.mover.x, mover.z - peer.mover.z) - muzzle(brain) - muzzle(peer);
+          const t = Math.max(0, Math.min(1, (.24 - clearance) / .24));
+          position.z -= .13 * t * t * (3 - 2 * t) / scale;
+        }
         position.applyMatrix4(head.matrixWorld);
         orientation.setFromRotationMatrix(rotation.extractRotation(head.matrixWorld)).multiply(EYE_FORWARD);
       },
@@ -209,6 +228,7 @@ export async function loadCast(tier: Tier, world: Rng, renderer: WebGLRenderer):
         brain.step(dt, shared);
       },
       animate(dt) {
+        pose?.restore();
         for (const pulse of brain.pulses) {
           if (pulse === 'cat.loco.start' || pulse === 'cat.loco.stop') { if (!brain.action) { transitionName = pulse; transition = CATALOG.get(pulse)?.durationS ?? .5; } continue; }
           action(pulse)?.reset().setEffectiveWeight(1).play();
@@ -220,7 +240,7 @@ export async function loadCast(tier: Tier, world: Rng, renderer: WebGLRenderer):
           current?.reset().setEffectiveWeight(1).fadeIn(FADE).play();
         }
         if (current && wanted === 'cat.react.walk_away') current.timeScale = Math.max(.3, mover.speed / (.85 * scale * strideScale));
-        const speed = mover.speed / scale, gait = gaitFor(speed), base = current ? 0 : 1;
+        const speed = mover.speed / scale, gait = gaitFor(speed), base = current && !CATALOG.get(current.getClip().name)?.overWalk ? 0 : 1;
         for (const g of gaits) {
           fade(g, g.getClip().name === gait ? base : 0, dt, 1 / FADE);
           const authored = CATALOG.get(g.getClip().name)?.authoredSpeed ?? 0;
@@ -228,7 +248,11 @@ export async function loadCast(tier: Tier, world: Rng, renderer: WebGLRenderer):
         }
         for (const [name, layer] of actions) if (CATALOG.get(name)?.layer === 'additive' && CATALOG.get(name)?.loop) fade(layer, brain.layers.includes(name) ? 1 : 0, dt, 4);
         for (const name of brain.layers) { const layer = action(name); if (layer && !weights.has(layer)) fade(layer, 0, dt, 4); }
-        mixer.update(dt);
+        accumulated += dt;
+        if (!root.userData.distant || brain.partner || brain.engaged || brain.pulses.length || accumulated >= 1 / 15) {
+          mixer.update(accumulated); accumulated = 0;
+          pose?.apply(brain);
+        }
       },
       render(alpha) {
         let turn = mover.yaw - mover.previousYaw; turn = Math.atan2(Math.sin(turn), Math.cos(turn));
@@ -237,15 +261,17 @@ export async function loadCast(tier: Tier, world: Rng, renderer: WebGLRenderer):
       },
     };
   });
+  const detail = lifebreather ? castDetail(residents, far?.scene, maps, owned, tier, renderer) : undefined;
   const movers = brains.map(brain => brain.mover);
   return {
-    residents,
+    residents, encounters, view: detail?.view,
     step(dt, player) {
-      const shared: World = { player, cats: brains };
+      const shared: World = { player, cats: brains, social: !!encounters };
+      encounters?.step(dt,shared);
       for (const resident of residents) resident.step(dt, shared);
       separateCats(movers);
       for (const resident of residents) resident.animate(dt);
     },
-    dispose() { for (const item of owned) item.dispose(); },
+    dispose() { detail?.dispose(); for (const item of owned) item.dispose(); },
   };
 }
