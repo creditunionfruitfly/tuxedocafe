@@ -1,0 +1,18 @@
+source: https://elevenlabs.io/app/sound-effects
+tool: ElevenLabs Sound Effects
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: Close-mic recording of an adult house cat giving one loud, insistent,
+  drawn-out meow, asking for food, isolated.
+sha256: d4c2b9cc6ddee951a42072fdd99b6f26237f4d7ef9be1de9111acf78dae2e8ca
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 30
+  seconds: 1.5
+  looping: false
+  take: 2
+  promptEnhancement: false
+notes: Created via Safari by Codex at the project owner’s explicit request in
+  the owner’s paid workspace. Original download.

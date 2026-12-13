@@ -1,0 +1,25 @@
+source: audio/sfx/cat/src/sfx_cat_trill_greet_01.wav
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: Close-mic recording of a real domestic cat trilling through its closed
+  mouth, a very brief melodic rolling chirrup with a rising pitch and a
+  vibrating tongue, natural feline greeting call, isolated.
+sha256: 135be10b98cd26dacd94d5a92b76875626d2a8381000a069a71247541b686989
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 70
+  seconds: 1
+  looping: false
+  take: 1
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.2
+  truePeak: -10.3
+  gainDb: 3.5
+  samples: 47529
+  sourceSha256: 1dc684d312a1b5d8d3883c1f3a40c237895362b915ce2f91960b058b24ce3ced

@@ -1,0 +1,24 @@
+source: audio/sfx/cat/src/sfx_cat_duchess_meow_old_02.wav
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: Close-mic recording of an elderly house cat giving a slow, low, slightly
+  hoarse meow, isolated.
+sha256: 104561580e80012f2c411e08a0c2fac6ad90db107546e03c885bdc2766997fbe
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 30
+  seconds: 1.5
+  looping: false
+  take: 3
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.5
+  truePeak: -11.3
+  gainDb: 8.8
+  samples: 71040
+  sourceSha256: 1f49338770443b2d530232cfba065d404104993fb67cd411326f1b413547e1bf

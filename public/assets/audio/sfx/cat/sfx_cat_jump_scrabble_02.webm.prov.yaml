@@ -1,0 +1,25 @@
+source: audio/sfx/cat/src/sfx_cat_jump_scrabble_02.wav
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: Close-mic recording of cat paws landing on a wool rug. Soft muted thud
+  and a split second of claws scuffing soft carpet fibers, very close, dry,
+  isolated.
+sha256: 51cf422a01dde0c1c176142a27d391dd97082e9b51bc97ab88d04f289c70c2cb
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 70
+  seconds: 1
+  looping: false
+  take: 3
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.4
+  truePeak: -3.8
+  gainDb: 15.6
+  samples: 48000
+  sourceSha256: 0e5cf92de37e3ba58f8d7e73cd7948ec77d561c96e3db4baa597d254b54fc76f

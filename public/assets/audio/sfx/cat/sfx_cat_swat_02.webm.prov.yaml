@@ -1,0 +1,24 @@
+source: audio/sfx/cat/src/sfx_cat_swat_02.wav
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: "Close-mic recording of a cat's quick paw swipe: a soft, fast swish of
+  fur through the air, isolated."
+sha256: 11263b28f77ca746674d14bf84eef758100e4a9f0ac68927a4aa5db1dc849af6
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 30
+  seconds: 0.5
+  looping: false
+  take: 3
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.3
+  truePeak: -4.5
+  gainDb: 27.2
+  samples: 23352
+  sourceSha256: ea7cc1d633e8a3dfac0550abcf8bd6d1812f6c79880434cc469ac88722d92081

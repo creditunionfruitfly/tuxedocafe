@@ -1,0 +1,18 @@
+source: https://elevenlabs.io/app/sound-effects
+tool: ElevenLabs Sound Effects
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: Close-mic recording of a house cat giving a low, quiet warning growl
+  that slowly rises, isolated.
+sha256: 11aff719984827254baca78e2737286a7aad9cad699964e4667d2ccab691ed37
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 30
+  seconds: 2
+  looping: false
+  take: 1
+  promptEnhancement: false
+notes: Created via Safari by Codex at the project owner’s explicit request in
+  the owner’s paid workspace. Original download.

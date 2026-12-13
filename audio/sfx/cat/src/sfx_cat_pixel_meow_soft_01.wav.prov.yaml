@@ -1,0 +1,18 @@
+source: https://elevenlabs.io/app/sound-effects
+tool: ElevenLabs Sound Effects
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: Close-mic recording of an affectionate house cat giving a quiet, sweet,
+  short meow, isolated.
+sha256: 9e46723ba0849b1bcc51df02d29e77cb79f6cce1c9b2697f899bdfde9fb99ae8
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 30
+  seconds: 1
+  looping: false
+  take: 1
+  promptEnhancement: false
+notes: Created via Safari by Codex at the project owner’s explicit request in
+  the owner’s paid workspace. Original download.

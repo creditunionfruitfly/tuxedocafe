@@ -1,0 +1,18 @@
+source: https://elevenlabs.io/app/sound-effects
+tool: ElevenLabs Sound Effects
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: "Close-mic recording of a cat sprinting across a wooden floor: fast,
+  padded footfalls and claws skidding on a turn, isolated."
+sha256: e529b1f554ccb19d4e4825c7035aa4254d440e0dd11927d0b70e49583f582354
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 30
+  seconds: 3
+  looping: false
+  take: 2
+  promptEnhancement: false
+notes: Created via Safari by Codex at the project owner’s explicit request in
+  the owner’s paid workspace. Original download.

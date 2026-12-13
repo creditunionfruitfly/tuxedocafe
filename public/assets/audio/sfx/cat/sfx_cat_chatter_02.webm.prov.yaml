@@ -1,0 +1,25 @@
+source: audio/sfx/cat/src/sfx_cat_chatter_02.wav
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: Close-mic recording of a real house cat watching birds out the window
+  making rapid little stuttering squeaky meows and chirps with its jaw
+  trembling, natural feline vocalizations, isolated.
+sha256: 25a1fc422ae9e934751877629cd663ac3597e6cc639044bcb2f56bb8436a4043
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 70
+  seconds: 2
+  looping: false
+  take: 2
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.2
+  truePeak: -8.8
+  gainDb: 8.5
+  samples: 96000
+  sourceSha256: d93c52f54ff1dd61a19cead37cf09f4f35d88146cb2897f6ab9a9722abc6e78f

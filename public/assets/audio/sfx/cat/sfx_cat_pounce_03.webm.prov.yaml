@@ -1,0 +1,25 @@
+source: audio/sfx/cat/src/sfx_cat_pounce_03.wav
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: Close-mic recording of a small cat landing with its front paws on a
+  plush toy. One delicate cushioned impact followed by a short shuffle of fur
+  and cloth, dry quiet room, isolated.
+sha256: b7b940c60fdeda75807964474110db1670e43bbfd49e07e7776bdbbcd9d746c6
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 70
+  seconds: 1
+  looping: false
+  take: 4
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.5
+  truePeak: -3.2
+  gainDb: -2.38
+  samples: 29179
+  sourceSha256: 2ec27647d5f674bbfe29f387920ae7b10cce2e78a6fc8719910652dc2ebfb1e5

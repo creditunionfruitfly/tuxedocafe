@@ -1,0 +1,19 @@
+source: https://elevenlabs.io/app/sound-effects
+tool: ElevenLabs Sound Effects
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: Close-mic recording of one soft padded thump as a tiny cat lands on the
+  floor, low soft muffled impact with a little floor resonance, quiet indoor
+  foley, isolated.
+sha256: 1cc25605476ba46433e91c4c6704923dfaf97f57e363dad1717b72ae80747af5
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 70
+  seconds: 1
+  looping: false
+  take: 2
+  promptEnhancement: false
+notes: Created via Safari by Codex at the project owner’s explicit request in
+  the owner’s paid workspace. Original download.

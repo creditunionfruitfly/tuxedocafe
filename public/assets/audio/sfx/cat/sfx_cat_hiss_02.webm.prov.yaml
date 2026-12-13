@@ -1,0 +1,24 @@
+source: audio/sfx/cat/src/sfx_cat_hiss_02.wav
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: Close-mic recording of a startled house cat giving one short, sharp,
+  breathy hiss, isolated.
+sha256: 875e2f6625de77bd3e7487a5ecbea0b828a7cc3e67e3e88e2783faf7223df599
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 30
+  seconds: 1
+  looping: false
+  take: 3
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.1
+  truePeak: -7.4
+  gainDb: 14
+  samples: 37140
+  sourceSha256: cd45c9b34d8193e1c611da962d86097988033846ca441b92a6ab68da01aad422

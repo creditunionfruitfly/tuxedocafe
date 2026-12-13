@@ -1,0 +1,19 @@
+source: https://elevenlabs.io/app/sound-effects
+tool: ElevenLabs Sound Effects
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: Close-mic recording of cat paws landing on a wool rug. Soft muted thud
+  and a split second of claws scuffing soft carpet fibers, very close, dry,
+  isolated.
+sha256: 0e5cf92de37e3ba58f8d7e73cd7948ec77d561c96e3db4baa597d254b54fc76f
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 70
+  seconds: 1
+  looping: false
+  take: 3
+  promptEnhancement: false
+notes: Created via Safari by Codex at the project owner’s explicit request in
+  the owner’s paid workspace. Original download.

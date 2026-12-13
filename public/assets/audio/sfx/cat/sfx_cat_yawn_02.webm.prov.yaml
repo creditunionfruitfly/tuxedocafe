@@ -1,0 +1,24 @@
+source: audio/sfx/cat/src/sfx_cat_yawn_02.wav
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: Close-mic recording of a sleepy house cat yawning widely and ending with
+  a tiny, high squeak, isolated.
+sha256: 7164587b61e99067a4047c4a99555006c8c5e8bf02f64e25ad80b1419dd33079
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 30
+  seconds: 1.5
+  looping: false
+  take: 3
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.3
+  truePeak: -9.2
+  gainDb: 4.6
+  samples: 71040
+  sourceSha256: 22903d722cf2e02988bd5f01310f2b2a2b1756f5d1f97e2fe5c27fc1205a5064

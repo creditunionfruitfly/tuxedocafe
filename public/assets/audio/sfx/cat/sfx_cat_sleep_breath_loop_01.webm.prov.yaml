@@ -1,0 +1,24 @@
+source: audio/sfx/cat/src/sfx_cat_sleep_breath_loop_01.mp3
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: "Close-mic recording of a house cat fast asleep: slow, soft breathing
+  with a faint snore on some breaths, isolated."
+sha256: 8ff9893f77770f3104c8abde12e127f29c70c8f1526d24300bde85a1729d81fc
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 30
+  seconds: 10
+  looping: true
+  take: 4
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.5
+  truePeak: -4.9
+  gainDb: 25.4
+  samples: 483840
+  sourceSha256: 12ac1879904ec0e62b289c7148777dfc8e21c42c82daa5091e7f9e4b88d8f327

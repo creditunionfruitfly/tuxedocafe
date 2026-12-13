@@ -1,0 +1,18 @@
+source: https://elevenlabs.io/app/sound-effects
+tool: ElevenLabs Sound Effects
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: "Close-mic recording of a small kitten purring: a light, quick,
+  fluttering purr, isolated."
+sha256: 60d35bc2c58c19c93e99f522c3b695af503cd20f864415fa536cb22596d69d0e
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 30
+  seconds: 8
+  looping: true
+  take: 3
+  promptEnhancement: false
+notes: Created via Safari by Codex at the project owner’s explicit request in
+  the owner’s paid workspace. Original download.

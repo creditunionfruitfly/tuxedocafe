@@ -1,0 +1,24 @@
+source: audio/sfx/cat/src/sfx_cat_growl_low_01.wav
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: Close-mic recording of a house cat giving a low, quiet warning growl
+  that slowly rises, isolated.
+sha256: f7c9a88cc2fd840b7695d46296fded9d2f926eab1d018c02df470ec49a4f3b3f
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 30
+  seconds: 2
+  looping: false
+  take: 1
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.2
+  truePeak: -6.3
+  gainDb: 9.9
+  samples: 94941
+  sourceSha256: 11aff719984827254baca78e2737286a7aad9cad699964e4667d2ccab691ed37

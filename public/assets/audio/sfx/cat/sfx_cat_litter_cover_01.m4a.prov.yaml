@@ -1,0 +1,24 @@
+source: audio/sfx/cat/src/sfx_cat_litter_cover_01.wav
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: "Close-mic recording of a cat covering in a litter box: slow, sweeping
+  paw strokes pushing clay litter, isolated."
+sha256: 87b4c03b9629f0b51271c2c3ba089f7ef0115bb16b0f1886e573cf2ca49fac4f
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 30
+  seconds: 3
+  looping: false
+  take: 1
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.4
+  truePeak: -3.7
+  gainDb: 19.3
+  samples: 144000
+  sourceSha256: e77d982183337be349e598ad0bfb6c957ec671efc735324f1dd46ab104735e74
