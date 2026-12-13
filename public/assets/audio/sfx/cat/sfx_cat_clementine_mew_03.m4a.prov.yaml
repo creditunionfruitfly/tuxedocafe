@@ -1,0 +1,24 @@
+source: audio/sfx/cat/src/sfx_cat_clementine_mew_03.wav
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: Close-mic recording of a tiny eight-week-old kitten giving two thin,
+  high, insistent mews, isolated.
+sha256: dfe2c9ddcf67f2548d564964f2920bdd4e6ebe02a2749ed3bae671cc0ff88c41
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 30
+  seconds: 1
+  looping: false
+  take: 4
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.2
+  truePeak: -9.7
+  gainDb: -8.3
+  samples: 30505
+  sourceSha256: 024d57592517a4ae582f04d284da00f49c453c60c2549fb0cb1686087cfe4139

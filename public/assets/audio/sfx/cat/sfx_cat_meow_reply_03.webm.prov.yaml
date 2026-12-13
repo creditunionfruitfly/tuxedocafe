@@ -1,0 +1,25 @@
+source: audio/sfx/cat/src/sfx_cat_meow_reply_03.wav
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: Close-mic recording of one very short quiet questioning meow from a
+  gentle adult domestic cat, a soft throaty chirp with pitch rising slightly,
+  dry natural animal field recording, isolated.
+sha256: daed67bf66a85189e9df8a6b5f93a7bacef92b1d2e9988d49110b121869871ac
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 70
+  seconds: 1
+  looping: false
+  take: 4
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.3
+  truePeak: -12.8
+  gainDb: 3.2
+  samples: 47416
+  sourceSha256: 876e7e44349626cf6279eb8ba28c18b9769c3200c56068a0a86858f0f3aeae5f

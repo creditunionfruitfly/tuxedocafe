@@ -1,0 +1,19 @@
+source: https://elevenlabs.io/app/sound-effects
+tool: ElevenLabs Sound Effects
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: Close-mic recording of a real house cat watching birds out the window
+  making rapid little stuttering squeaky meows and chirps with its jaw
+  trembling, natural feline vocalizations, isolated.
+sha256: e42887c1d5516e3a5960378a06c362a9319cd14e0416ec442ec097b029bc5dc1
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 70
+  seconds: 2
+  looping: false
+  take: 1
+  promptEnhancement: false
+notes: Created via Safari by Codex at the project owner’s explicit request in
+  the owner’s paid workspace. Original download.

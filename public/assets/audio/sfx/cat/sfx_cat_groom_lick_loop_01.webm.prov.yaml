@@ -1,0 +1,24 @@
+source: audio/sfx/cat/src/sfx_cat_groom_lick_loop_01.mp3
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: "Close-mic recording of a cat grooming its fur: slow, rhythmic licks of
+  a rough tongue, isolated."
+sha256: 78e5ff6a4ee9665919395c791e3a31d23c13afc06fc956a55b60cd829d93a1d5
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 30
+  seconds: 6
+  looping: true
+  take: 4
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.4
+  truePeak: -5.8
+  gainDb: 15.7
+  samples: 291840
+  sourceSha256: 96f6d4db314e87a39e6a28d84fdfa46528fec15081dc8c42d9e6f2d869b1e614

@@ -1,0 +1,19 @@
+source: https://elevenlabs.io/app/sound-effects
+tool: ElevenLabs Sound Effects
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: Close-mic recording of one tiny real domestic cat sneeze. Single high
+  short nasal puff of air from a kitten, very soft breathy snuffle, natural
+  field audio, isolated.
+sha256: 09b3e1a544f09d1b1860baf2e5f1463194ec96ced70213ae11a719c03590d189
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 70
+  seconds: 1
+  looping: false
+  take: 3
+  promptEnhancement: false
+notes: Created via Safari by Codex at the project owner’s explicit request in
+  the owner’s paid workspace. Original download.

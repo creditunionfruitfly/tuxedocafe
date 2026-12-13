@@ -1,0 +1,18 @@
+source: https://elevenlabs.io/app/sound-effects
+tool: ElevenLabs Sound Effects
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: "Close-mic recording of a cat drinking from a water bowl: quick,
+  rhythmic tongue lapping, isolated."
+sha256: 02de3859e187e70df6ced8a84376b01615a38ad3fd63ce7a67921828667d60c7
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 30
+  seconds: 6
+  looping: true
+  take: 2
+  promptEnhancement: false
+notes: Created via Safari by Codex at the project owner’s explicit request in
+  the owner’s paid workspace. Original download.

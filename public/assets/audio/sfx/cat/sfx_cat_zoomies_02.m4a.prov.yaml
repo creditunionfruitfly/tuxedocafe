@@ -1,0 +1,24 @@
+source: audio/sfx/cat/src/sfx_cat_zoomies_02.wav
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: "Close-mic recording of a cat sprinting across a wooden floor: fast,
+  padded footfalls and claws skidding on a turn, isolated."
+sha256: 3695f4f928bfb98ef9fc7289e6061dd4649185dc31ea4418408e36281c134820
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 30
+  seconds: 3
+  looping: false
+  take: 2
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.4
+  truePeak: -4
+  gainDb: 13.3
+  samples: 141442
+  sourceSha256: e529b1f554ccb19d4e4825c7035aa4254d440e0dd11927d0b70e49583f582354

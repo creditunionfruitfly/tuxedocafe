@@ -1,0 +1,24 @@
+source: audio/sfx/cat/src/sfx_cat_meow_demand_03.wav
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: Close-mic recording of an adult house cat giving one loud, insistent,
+  drawn-out meow, asking for food, isolated.
+sha256: 4c955a5d0cfc02e62b9b3da2191aa0f189bc7aa25207851c8c666ba4476ce29c
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 30
+  seconds: 1.5
+  looping: false
+  take: 4
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.4
+  truePeak: -10.8
+  gainDb: -2.43
+  samples: 55027
+  sourceSha256: 0bdd615cbd358800e3b645246b4c55e82830a6e8ad404c1f58464f861cd131f8

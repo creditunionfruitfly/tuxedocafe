@@ -1,0 +1,18 @@
+source: https://elevenlabs.io/app/sound-effects
+tool: ElevenLabs Sound Effects
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: "Close-mic recording of a cat eating dry kibble from a ceramic bowl:
+  steady crunching and chewing with small bowl clinks, isolated."
+sha256: 0822290efd4255eda9ab5fbe42c4e5a421007d21d5ab2e4a108cddd9e3cbb1ff
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 30
+  seconds: 6
+  looping: true
+  take: 2
+  promptEnhancement: false
+notes: Created via Safari by Codex at the project owner’s explicit request in
+  the owner’s paid workspace. Original download.

@@ -1,0 +1,25 @@
+source: audio/sfx/cat/src/sfx_cat_juniper_meow_chatty_03.wav
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: Close-mic recording of a real talkative adult domestic cat meowing twice
+  in quick succession, loud raspy nasal meow followed by a shorter high chirping
+  meow. Clean dry feline vocalizations, isolated.
+sha256: 8cf2c34e279a2d80b30c1f3522f339bcf34f17e4326e4cf445becaa33e11d43a
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 70
+  seconds: 2.5
+  looping: false
+  take: 3
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.3
+  truePeak: -11.5
+  gainDb: -1
+  samples: 119040
+  sourceSha256: 7cec38a9a578c10cc8d0132e34f2cf720ff8072ec41f067c274afbab30c4e4b8
