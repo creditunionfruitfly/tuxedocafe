@@ -18,7 +18,7 @@ async function loadEngine(mixer: AudioMixer, initialBank: SoundfontId): Promise<
   const context = mixer.context, gain = context.createGain();
   await context.audioWorklet.addModule(processorUrl);
   const synth = new WorkletSynthesizer(context);
-  synth.connect(gain); gain.connect(mixer.output);
+  synth.connect(gain); gain.connect(mixer.music);
   const loaded = new Set<SoundfontId>();
   const loadBank = async (id: SoundfontId): Promise<void> => {
     if (loaded.has(id)) return;

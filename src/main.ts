@@ -2,7 +2,7 @@ import buildInfo from 'virtual:build-info';
 import './ui/styles.css';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { Vector3 } from 'three';
+import { Quaternion, Vector3 } from 'three';
 import { formatStamp } from './core/build-info.ts';
 import { assetUrl } from './core/assets.ts';
 import { FixedLoop,FIXED_STEP } from './core/loop.ts';
@@ -10,7 +10,7 @@ import { EventBus } from './core/events.ts';
 import { parseFlags } from './core/flags.ts';
 import { watchUpdates } from './core/update-check.ts';
 import { SaveStore,browserStorage } from './core/storage.ts';
-import { TierBenchmark,chooseTier,parseTier,probeDevice,residentLod } from './core/tiers.ts';
+import { TIER_CONFIG,TierBenchmark,chooseTier,parseTier,probeDevice,residentLod } from './core/tiers.ts';
 import { createRenderer } from './render/renderer.ts';
 import { waitForGpu } from './render/warmup.ts';
 import { mountLookdev } from './scenes/lookdev.ts';
@@ -27,7 +27,6 @@ import { TapFill } from './interaction/tap-fill.ts';
 import { createHand } from './interaction/hand.ts';
 import { mountAbout } from './ui/about.ts';
 import { mountShell } from './ui/shell.ts';
-import { mountHoverMenu } from './ui/hover-menu.ts';
 import { freshVisit,cleanVisit,visitMigrations } from './save/visit.ts';
 import { createRng } from './core/rng.ts';
 import { loadCast,type Cast,type Resident } from './cats/resident.ts';
@@ -35,6 +34,9 @@ import { CloseUp } from './interaction/closeup.ts';
 import { mountRadialMenu } from './ui/radial-menu.ts';
 import { Jukebox } from './audio/music.ts';
 import { AudioMixer } from './audio/mixer.ts';
+import { CatPlayer } from './audio/cat-player.ts';
+import { CatFoley } from './cats/foley.ts';
+import { mountCatCaptions } from './ui/cat-captions.ts';
 import { mountMusicPill } from './ui/music-pill.ts';
 import { mountCatView } from './ui/cat-view.ts';
 async function boot():Promise<void>{
@@ -55,7 +57,7 @@ try {
   const targets=[makeProxy('water-bowl',[1.4,.13,-.7],[.5,.26,.5],['Pick up','Fill']),makeProxy('food-bowl',[1.9,.13,-.7],[.45,.26,.45],['Pick up','Fill']),makeProxy('tap',[-2,1.2,-3.55],[.9,.65,.75],['Fill']),makeProxy('litter-1',[4.25,.2,-3.6],[.8,.4,.55],['Clean']),makeProxy('litter-2',[4.25,.2,-4.3],[.8,.4,.55],['Clean']),makeProxy('scoop',[4.65,.4,-3.9],[.35,.25,.5],['Pick up']),makeProxy('table-1',[-2,.75,-.6],[1.3,.12,1.3],['Place']),makeProxy('table-2',[.5,.75,-3.1],[1.3,.12,1.3],['Place'])];
   const targetMap=new Map(targets.map(target=>[target.id,target]));
   const catView=new CatView(camera),updateLids=mountCatView(bus);
-  const menu=mountHoverMenu(bus),radial=mountRadialMenu(bus,()=>visit.settings.holdToggle),keyboard=installKeys(index=>radial.open?radial.select(index):menu.select(index),()=>!!catView.target);
+  const radial=mountRadialMenu(bus,()=>visit.settings.holdToggle),keyboard=installKeys(radial.select,()=>!!catView.target);
   const closeup=new CloseUp(bus,()=>visit.settings.reducedMotion,()=>visit.settings.leftHanded,()=>visit.settings.catMode);let cast:Cast|null=null;
   // Any tap on a cat opens its close-up; a tap elsewhere during one steps back out.
   const tapCat=(ray:Parameters<CloseUp['pick']>[0]):boolean=>{if(closeup.target){closeup.exit();return true;}const cat=cast&&closeup.pick(ray,cast.residents);if(!cat)return false;closeup.enter(cat,{x:player.x,z:player.z});return true;};
@@ -67,6 +69,25 @@ try {
   let tier=requestedTier??(probe.mobile?'phone':'desktop');
   if(requestedTier)display.configure(tier);
   let playing=false,paused=false,benchmarkDone=!!requestedTier,tierReloadPending=false,waitForFinalFrame=false,tierPreference=visit.settings.tier;
+  const mixer=new AudioMixer(visit.settings.master);
+  const foley=new CatFoley(bus),clearCaptions=mountCatCaptions(bus,visit.settings.captions);
+  const head=new Vector3(),orientation=new Quaternion();
+  let effects:CatPlayer|undefined;
+  const stopSounds=():void=>{effects?.stopAll();foley.reset();clearCaptions();};
+  document.querySelector('#start')!.addEventListener('click',()=>{
+    if(!cast||typeof AudioContext==='undefined')return;
+    try{
+      effects??=new CatPlayer(mixer,TIER_CONFIG[tier].desktop,visit.settings.effects);
+      void mixer.context.resume().catch(()=>{});
+    }catch{ /* Captions stay available without an audio device. */ }
+  });
+  bus.on('cat:sound',cue=>{void effects?.play(cue);});
+  bus.on('session',value=>{if(!value.playing)stopSounds();});
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)stopSounds();
+    else if(playing&&effects)void mixer.context.resume().catch(()=>{});
+  });
+  window.addEventListener('pagehide',stopSounds);
   let frameTime=0,frameDelta=0,previousDraw=0,drawFrames=0,frameSum=0,continuous=false,contextLost=false;
   let submittedView=false,presentedView=false;
   const syncInput=():void=>{pointer.active(playing&&!paused&&!catView.target);keyboard.keys.clear();redraw=true;};
@@ -94,6 +115,7 @@ try {
   const forwardVector=new Vector3(),focusPoint=new Vector3();
   const loop=new FixedLoop(dt=>{
     cast?.step(dt,playing?{x:player.x,z:player.z}:null);closeup.step(dt,{x:player.x,z:player.z});body.dataset.closeup=closeup.target?.id??'';
+    if(playing&&cast&&!document.hidden)foley.step(dt,cast.residents);
     if(!playing||catView.target)return;
     const k=keyboard.keys;const stick=pointer.stick;if(!closeup.target)player.step(dt,Math.max(-1,Math.min(1,Number(k.has('d'))-Number(k.has('a'))+stick.side)),Math.max(-1,Math.min(1,Number(k.has('w'))-Number(k.has('s'))+stick.forward)));player.steer(dt,Number(k.has('arrowleft'))-Number(k.has('arrowright')),Number(k.has('arrowup'))-Number(k.has('arrowdown')));
     pointer.step(dt);hand.step(dt);bus.emit('player',{x:player.x,z:player.z});body.dataset.player=`${player.x.toFixed(2)},${player.z.toFixed(2)}`;
@@ -115,6 +137,13 @@ try {
       camera.position.set(player.previousX+(player.x-player.previousX)*alpha,1.6,player.previousZ+(player.z-player.previousZ)*alpha);player.orientation(camera.quaternion);
       // Leaning never pushes the near plane through a wall when the patron faces it.
       forwardVector.set(0,0,-player.lean).applyQuaternion(camera.quaternion);camera.position.add(forwardVector);camera.position.x=Math.max(ROOM.minX+.1,Math.min(ROOM.maxX-.1,camera.position.x));camera.position.z=Math.max(ROOM.minZ+.1,Math.min(ROOM.maxZ-.1,camera.position.z));closeup.apply(camera);camera.aspect=aspect;camera.updateProjectionMatrix();camera.updateMatrixWorld();
+    }
+    if(effects&&cast)for(const cat of cast.residents){
+      if(!effects.tracking(cat.id))continue;
+      // Keep the resident's own voice centered when watching through its eyes.
+      if(cat===watched)head.set(0,0,-.1);
+      else{cat.eyes(head,orientation);head.applyMatrix4((watched?catView.camera:camera).matrixWorldInverse);}
+      effects.position(cat.id,head.x,head.y,head.z);
     }
     hand.update(playing&&!watched,!!holding.id,visit.settings.leftHanded);
     const subject=closeup.target?.root;
@@ -180,15 +209,14 @@ try {
     else if(action==='Fill')bus.emit('notice',{text:target==='tap'&&holding.id==='water-bowl'?'Filling. Stay close to the tap until the bowl is full.':target==='water-bowl'?'Pick up the blue bowl and carry it to the tap.':'The water tap is ready. Bring the blue bowl here.'});
     else if(action==='Clean')bus.emit('notice',{text:'This station is tidy. Staff keep every cat comfortable.'});else bus.emit('notice',{text:'A lovely spot for a quiet cup.'});
   });
-  installOrientation(value=>{paused=value;loop.paused=value;loop.reset();syncInput();});
+  installOrientation(value=>{paused=value;if(paused)stopSounds();loop.paused=value;loop.reset();syncInput();});
   canvas.addEventListener('webglcontextlost',()=>{contextLost=true;releaseFrame();submittedView=presentedView=false;delete body.dataset.catViewReady;previousDraw=0;});
   canvas.addEventListener('webglcontextrestored',()=>{contextLost=false;redraw=true;});
   mountShell(bus,visit,save);mountAbout(buildInfo);
-  const mixer=new AudioMixer(visit.settings.master);
   const jukebox=new Jukebox(visit.settings.music,mixer,undefined,visit.settings.soundfont);
   mountMusicPill(jukebox);
   bus.on('settings',value=>{
-    mixer.setVolume(value.master);void jukebox.setVolume(value.music);
+    mixer.setVolume(value.master);effects?.setVolume(value.effects);void jukebox.setVolume(value.music);
     const selected = value.soundfont;
     void jukebox.setSoundfont(selected).catch(error=>{
       console.warn('SoundFont could not load',error);
@@ -232,5 +260,6 @@ try {
 }
 
 }
-const lookdev=new URLSearchParams(location.search).get('lookdev');
-if(lookdev)await mountLookdev(lookdev);else await boot();
+const query=new URLSearchParams(location.search),lookdev=query.get('lookdev');
+if(query.get('listen')==='cat')await (await import('./audio/listen-cat.ts')).mountCatListen();
+else if(lookdev)await mountLookdev(lookdev);else await boot();

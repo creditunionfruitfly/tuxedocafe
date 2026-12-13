@@ -1,7 +1,7 @@
 # M1-3 Hand, proxies and hover menus
 
 Role: engine
-Status: Waiting on M1-1
+Status: Object pie menus in review in [#103](https://github.com/creditunionfruitfly/tuxedocafe/pull/103)
 Budget share: 3% of week A
 Model tier: GPT-6 Sol
 Depends on: M1-1
@@ -9,6 +9,12 @@ Depends on: M1-1
 ## Goal
 
 The hand rides the surface under the pointer, rays hit cheap proxies instead of meshes, and resting on an object opens README's hover menu.
+
+## Object controls
+
+Use the same circular buttons as cat interactions for all café objects. Leave the tutorial guide and HUD in place. The water chore uses **Pick up** on the bowl, **Fill** at the tap and **Place** on the mat. Other valid surfaces also offer **Place** while carrying an object.
+
+Hovering another object for the configured dwell time switches the pie. A tap or click pins the choice to that spot, so moving toward a button cannot change the drop point. Cancel or Escape closes the pie without dropping a carried object. The left-handed layout mirrors the buttons and preserves the shortcut order.
 
 ## Read
 
@@ -25,9 +31,9 @@ The hand rides the surface under the pointer, rays hit cheap proxies instead of 
 
 ## Done when
 
-- [ ] Smoke test: hovering a bowl for 250 ms shows its menu, and key 1 triggers its first action event
-- [ ] No raycasts against render meshes (proxies only)
-- [ ] Merged behind flag `hover-menu` until M1-6, if it lands before the actions do anything
+- [x] Hovering a bowl for 250 ms shows its menu and key 1 triggers its first action event.
+- [x] Object picking still uses proxies only.
+- [x] The object actions are playable. No new flag is needed for this follow-up.
 
 ## Acceptance
 

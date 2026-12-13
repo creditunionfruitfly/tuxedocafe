@@ -47,6 +47,9 @@ export class Brain {
   #cooldown: Record<string, number> = {}; #playerDistance = Infinity; #committed = false;
   /** Close-up state: the cat chose to stay with the patron, and its overstimulation meter (README). */
   engaged = false; meter = 0; #petting = false; #extra: string[] = []; #queued: string[] = [];
+  /** Read after close-up input on the same fixed step. Zero when there is no contented stroke. */
+  strokeQuality = 0;
+  get actionSeconds(): number { return this.#time; }
   readonly id: string; readonly rng: Rng; readonly scale: number;
   constructor(id: string, rng: Rng, start: Waypoint, scale = 1) {
     this.id = id; this.rng = rng; this.scale = scale;
@@ -89,7 +92,7 @@ export class Brain {
     if (this.engaged) this.layers = [...this.layers, ...this.#extra];
     const relaxed = this.meter < .6 && (this.#petting || (this.action ? RESTING.has(this.action) || this.action === 'cat.social.head_rub' : !this.mover.moving));
     if (this.blink.step(dt, this.action === SLEEP ? 'asleep' : relaxed ? 'relaxed' : 'alert', this.pulses.includes(SLOW_BLINK))) this.pulses.push(SLOW_BLINK);
-    this.#petting = false; this.#extra = [];
+    this.#petting = false; this.#extra = []; this.strokeQuality = 0;
   }
   /** A patron came close for a close-up. The cat decides, on its own terms, whether to stay. */
   engage(patron: Waypoint): boolean {
@@ -120,6 +123,7 @@ export class Brain {
     }
     if (this.meter >= .6) { this.#extra = [C('layer.tail_lash'), C('layer.ears_back')]; if (this.rng.next() < dt * 2) this.#queued.push(C('layer.skin_twitch')); return 'warning'; }
     this.affinity += p.bondRate * (1 / factor) * (this.cap - this.affinity) * dt;
+    this.strokeQuality = Math.min(1, p.zones.cheeks / factor);
     this.#extra = [C('layer.purr_breath'), C('layer.lean_in')];
     return 'content';
   }
@@ -310,7 +314,7 @@ export class Brain {
         else plan.push({ kind: 'clip', clip: C('rest.sit_idle'), seconds: 2, layers: ears, satisfy: { social: .05 } });
         return plan;
       }
-      case 'scratch': this.#cooldown.scratch = 90; return [{ kind: 'go', to: s.scratch, gait: 'walk' }, { kind: 'face', yaw: s.scratch.yaw }, { kind: 'clip', clip: C('care.scratch_post'), seconds: r.range(4, 6) }];
+      case 'scratch': return [{ kind: 'go', to: s.scratch, gait: 'walk' }, { kind: 'face', yaw: s.scratch.yaw }, { kind: 'clip', clip: C('care.scratch_post'), seconds: r.range(4, 6) }];
     }
   }
   #run(dt: number, world: World): void {
@@ -349,7 +353,11 @@ export class Brain {
         if (fresh && step.pulse) this.pulses.push(...step.pulse);
         this.action = step.clip; this.layers = step.layers ?? []; satisfy(step.satisfy);
         if (RESTING.has(step.clip)) this.#ambient(dt);
-        if (this.#time >= (step.seconds ?? clipSeconds(step.clip))) next();
+        if (this.#time >= (step.seconds ?? clipSeconds(step.clip))) {
+          // Charging on departure collapses scratch utility before a cat can use the post.
+          if (step.clip === 'cat.care.scratch_post') this.#cooldown.scratch = 90;
+          next();
+        }
         return;
       }
       case 'jump': {
