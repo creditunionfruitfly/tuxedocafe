@@ -1,4 +1,5 @@
 import type { Settings } from '../input/settings.ts';
+import type { CatSound } from '../cats/foley.ts';
 
 export interface GameEvents {
   'notice': { text: string };
@@ -16,6 +17,7 @@ export interface GameEvents {
   'radial:hold': { id: string; down: boolean };
   'cat-view': { id: string; name: string } | null;
   'cat-view:exit': undefined;
+  'cat:sound': CatSound;
 }
 export class EventBus<Events extends object = GameEvents> {
   #listeners = new Map<keyof Events, Set<(value: never) => void>>();
