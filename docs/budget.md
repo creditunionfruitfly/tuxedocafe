@@ -24,6 +24,7 @@ One line per Codex session (AGENTS.md, Token budget). Shares come from `/status`
 | 2026-12-05 | M3 café lighting and resident faces | master, engine and artist | Codex / GPT-6.1 Sol | A | Not reported | Runtime raycast lighting, posed cat shadows, a local-time sky and photo-referenced facial details. |
 | 2026-12-05 | M3 graphics follow-up | master and engine | Codex / GPT-6.1 Sol / GPT-6 Sol | A | Not reported | Full-frame ceiling, incandescent night lighting and a manual café clock. |
 | 2026-12-13 | M5-foley | master, composer and engine | GPT-6 | B | Not reported | No /status allowance available. 43 ElevenLabs generations used 1,554 Creator credits. |
+| 2026-12-13 | M1-3 object pie menus | master and engine | GPT-6 | A | Not reported | Weekly usage unavailable from /status. Shared the cat menu with café objects and tested the water chore on mouse and touch. |
 
 ## Running totals
 
