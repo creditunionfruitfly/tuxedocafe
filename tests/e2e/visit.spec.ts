@@ -90,13 +90,23 @@ test('walk, proxy hover action and room collision stay playable',async({page,isM
  await info.attach('render-metrics',{body:JSON.stringify(await page.locator('body').evaluate(body=>({tier:body.dataset.tier,drawCalls:body.dataset.drawCalls,triangles:body.dataset.triangles,softwareFrameMs:body.dataset.frameMs}))),contentType:'application/json'});
  expect(Number(await page.locator('body').getAttribute('data-draw-calls'))).toBeLessThanOrEqual(80);
 });
+async function pieAction(page:Page, isMobile:boolean, label:string, info?:TestInfo):Promise<void>{
+ const pie=page.locator('#radial-menu[data-target]'), button=pie.getByRole('button',{name:label,exact:true});
+ await expect(button).toBeVisible();
+ await expect(pie.getByRole('button',{name:'Cancel',exact:true})).toBeVisible();
+ await expect(button).toHaveCSS('border-radius','50%');
+ await expect(button).toBeInViewport({ratio:1});
+ if(info)await page.screenshot({path:info.outputPath('pie-'+label.replace(' ','-')+'.png')});
+ if(isMobile)await button.tap();else await button.click();
+ await expect(pie).toHaveCount(0);
+}
 test('water chore requires approaching, carrying to the tap, filling and returning',async({page,isMobile},info)=>{
  test.slow(); // Live phone-landscape runs take ~1.6 min, past the 90 s default (pages run 38954271674).
- await enter(page);await tapPoint(page,isMobile,1.4,.13,-.7);await expect(page.locator('#hover-menu')).toBeHidden();await expect(page.locator('#notice')).toContainText('Move closer');await expect(page.locator('body')).toHaveAttribute('data-carry','');
- await jump(page,isMobile,1.4,.5);await tapPoint(page,isMobile,1.4,.13,-.7);await page.getByRole('button',{name:'1 Pick up',exact:true}).click();await expect(page.locator('body')).toHaveAttribute('data-carry','water-bowl');
- await jump(page,isMobile,2.4,-.5);await tapPoint(page,isMobile,-2,1.2,-3.55);await expect(page.locator('#hover-menu')).toBeHidden();await expect(page.locator('#water-progress')).toBeHidden();
- await jump(page,isMobile,-1.2,-2.25);await expect(page.locator('body')).toHaveAttribute('data-carry','water-bowl');await tapPoint(page,isMobile,-2,1.2,-3.55);await page.getByRole('button',{name:'1 Fill',exact:true}).click();
- await expect(page.locator('#task-copy')).toContainText('Bring the bowl back',{timeout:15000});await jump(page,isMobile,1.4,.5);await tapPoint(page,isMobile,1.4,0,-.7);await page.getByRole('button',{name:'1 Place',exact:true}).click();
+ await enter(page);await tapPoint(page,isMobile,1.4,.13,-.7);await expect(page.locator('#radial-menu [data-id]')).toBeHidden();await expect(page.locator('#notice')).toContainText('Move closer');await expect(page.locator('body')).toHaveAttribute('data-carry','');
+ await jump(page,isMobile,1.4,.5);await tapPoint(page,isMobile,1.4,.13,-.7);await pieAction(page,isMobile,'Pick up',info);await expect(page.locator('body')).toHaveAttribute('data-carry','water-bowl');
+ await jump(page,isMobile,2.4,-.5);await tapPoint(page,isMobile,-2,1.2,-3.55);await expect(page.locator('#radial-menu [data-id]')).toBeHidden();await expect(page.locator('#water-progress')).toBeHidden();
+ await jump(page,isMobile,-1.2,-2.25);await expect(page.locator('body')).toHaveAttribute('data-carry','water-bowl');await tapPoint(page,isMobile,-2,1.2,-3.55);await pieAction(page,isMobile,'Fill',info);
+ await expect(page.locator('#task-copy')).toContainText('Bring the bowl back',{timeout:15000});await jump(page,isMobile,1.4,.5);await tapPoint(page,isMobile,1.4,0,-.7);await pieAction(page,isMobile,'Place',info);
  await expect(page.locator('#chore-card')).toHaveClass(/complete/);await expect(page.locator('body')).toHaveAttribute('data-carry','');await page.screenshot({path:info.outputPath('water-complete.png')});
 });
 test('a held radial drag turns to the enclosed entry and looks up, and floor taps walk the room',async({page,isMobile},info)=>{
@@ -112,13 +122,44 @@ test('a held radial drag turns to the enclosed entry and looks up, and floor tap
 test('portrait pauses behind the landscape guide',async({page})=>{await page.goto('./?tier=low');await page.setViewportSize({width:390,height:844});await expect(page.locator('#rotate')).toBeVisible();await page.setViewportSize({width:844,height:390});await expect(page.locator('#rotate')).toBeHidden();});
 
 test('placed props can be picked up again and carry survives settings without remote drops',async({page,isMobile})=>{
- test.slow();await enter(page);await jump(page,isMobile,1.4,.5);await tapPoint(page,isMobile,1.4,.13,-.7);await page.getByRole('button',{name:'1 Pick up',exact:true}).click();await expect(page.locator('body')).toHaveAttribute('data-carry','water-bowl');
- await tapPoint(page,isMobile,2.4,0,-.4);await page.getByRole('button',{name:'1 Place',exact:true}).click();await expect(page.locator('body')).toHaveAttribute('data-carry','');
- await tapPoint(page,isMobile,2.4,.13,-.4);await page.getByRole('button',{name:'1 Pick up',exact:true}).click();await expect(page.locator('body')).toHaveAttribute('data-carry','water-bowl');
+ test.slow();await enter(page);await jump(page,isMobile,1.4,.5);await tapPoint(page,isMobile,1.4,.13,-.7);await pieAction(page,isMobile,'Pick up');await expect(page.locator('body')).toHaveAttribute('data-carry','water-bowl');
+ await tapPoint(page,isMobile,2.4,0,-.4);
+ if(!isMobile)await page.mouse.move(20,20); // Moving before the pie opens must not move the drop point.
+ await pieAction(page,isMobile,'Place');await expect(page.locator('body')).toHaveAttribute('data-carry','');
+ await tapPoint(page,isMobile,2.4,.13,-.4);await pieAction(page,isMobile,'Pick up');await expect(page.locator('body')).toHaveAttribute('data-carry','water-bowl');
  await page.locator('.top-settings').click();await page.locator('#close-settings').click();await expect(page.locator('body')).toHaveAttribute('data-carry','water-bowl');
- await tapPoint(page,isMobile,-3.2,0,1.8);await expect(page.locator('#hover-menu')).toBeHidden();await walkedTo(page,-3.2,1.8);await expect(page.locator('body')).toHaveAttribute('data-carry','water-bowl');
+ await tapPoint(page,isMobile,-3.2,0,1.8);await expect(page.locator('#radial-menu [data-id]')).toBeHidden();await walkedTo(page,-3.2,1.8);await expect(page.locator('body')).toHaveAttribute('data-carry','water-bowl');
  await tapPoint(page,isMobile,2.4,0,.4);await walkedTo(page,2.4,.4);await expect(page.locator('body')).toHaveAttribute('data-carry','water-bowl');
- await tapPoint(page,isMobile,2.4,0,-.4);await page.getByRole('button',{name:'1 Place',exact:true}).click();await expect(page.locator('body')).toHaveAttribute('data-carry','');
+ await tapPoint(page,isMobile,2.4,0,-.4);await pieAction(page,isMobile,'Place');await expect(page.locator('body')).toHaveAttribute('data-carry','');
+});
+test('object pie mirrors for left-handed play and waits for a choice after hover or long press',async({page,isMobile},info)=>{
+ test.slow();await enter(page);await page.locator('.top-settings').click();
+ await page.locator('input[name="leftHanded"]').check();await page.locator('input[name="holdToggle"]').check();
+ await page.locator('#close-settings').click();await jump(page,isMobile,1.4,.5);
+ await lookAt(page,isMobile,1.4,.13,-.7);
+ const point=await screenPoint(page,1.4,.13,-.7),pie=page.locator('#radial-menu[data-target="water-bowl"]');
+ const pickup=pie.getByRole('button',{name:'Pick up'});
+ if(isMobile)await hold(page,true,point,point,async()=>{await expect(pickup).toBeVisible();});
+ else await page.mouse.move(point.x,point.y);
+ await expect(pickup).toBeVisible();
+ await expect(page.locator('body')).toHaveAttribute('data-carry','');
+ const fill=await pie.getByRole('button',{name:'Fill'}).boundingBox();
+ expect(fill!.x+fill!.width).toBeLessThan(point.x);
+ if(!isMobile){
+  const food=await screenPoint(page,1.9,.13,-.7);
+  await page.mouse.move(food.x,food.y);
+  await expect(page.locator('#radial-menu')).toHaveAttribute('data-target','food-bowl');
+  await page.mouse.move(point.x,point.y);await expect(pickup).toBeVisible();
+ }
+ await pieAction(page,isMobile,'Cancel',info);
+ await expect(page.locator('body')).toHaveAttribute('data-carry','');
+ await tapPoint(page,isMobile,1.4,.13,-.7);
+ await expect(pickup).toHaveAttribute('aria-keyshortcuts','1');
+ await page.keyboard.press('Escape');await expect(pickup).toBeHidden();
+ await tapPoint(page,isMobile,1.4,.13,-.7);await expect(pickup).toBeVisible();
+ await page.keyboard.press('1');
+ await expect(page.locator('body')).toHaveAttribute('data-carry','water-bowl');
+ await expect(pickup).toBeHidden();
 });
 test('lookdev loads the actual 65-bone capsule rig',async({page,isMobile},info)=>{await page.goto(`./?lookdev=cat&tier=${isMobile?'low':'desktop'}`);await expect(page.locator('body')).toHaveAttribute('data-ready','true',{timeout:STARTUP_TIMEOUT});await expect(page.locator('body')).toHaveAttribute('data-bones','65');await expect(page.locator('#lookdev-status')).toContainText('capsule rig diagnostic');await page.screenshot({path:info.outputPath('capsule-lookdev.png')});});
 const furAssets = (lod: string) => ['coat-1024.ktx2', 'flow-1024.ktx2', 'strand-256.ktx2', `phase-${lod}.bin`];
