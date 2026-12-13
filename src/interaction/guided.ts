@@ -3,13 +3,15 @@ import behavior from '../../data/behavior.json' with { type: 'json' };
 import type { Resident } from '../cats/resident.ts';
 import type { Zone } from '../cats/brain.ts';
 import type { Settings } from '../input/settings.ts';
-import { clear, type Waypoint } from '../scenes/navigation.ts';
+import { clear, walkable, type Waypoint } from '../scenes/navigation.ts';
 import { ContactPath, exposed, TouchResponse } from './contact.ts';
 import type { Hand } from './hand.ts';
 
 const up = new Vector3(0, 1, 0), view = new Matrix4(), look = new Vector3(), side = new Vector3();
 const handClearance = .025;
 const alternateAngles = [30, -30, 60, -60, 90, -90].map(degrees => degrees * Math.PI / 180);
+const clearReach = (eye: Vector3, spot: Vector3) =>
+  walkable(eye.x, eye.z, handClearance) && clear(eye, spot, handClearance);
 const timing = behavior.petting;
 const ease = (t: number): number => t * t * (3 - 2 * t);
 export const zoneGroups = [
@@ -52,11 +54,11 @@ export class GuidedTouch {
     this.#eye.y = Math.max(.075, this.#eye.y);
     // A chair or wall can occupy the preferred view. Try nearby angles
     // around the same contact point once, before starting the stroke.
-    if (!clear(this.#eye, position, handClearance)) {
+    if (!clearReach(this.#eye, position)) {
       side.subVectors(this.#eye, position);
       for (const angle of alternateAngles) {
         this.#eye.copy(side).applyAxisAngle(up, angle * sign).add(position);
-        if (clear(this.#eye, position, handClearance)) break;
+        if (clearReach(this.#eye, position)) break;
       }
     }
     side.subVectors(this.#eye, position).cross(up).normalize();
@@ -91,7 +93,7 @@ export class GuidedTouch {
     // The hand moves with the close-up camera. The walking position only
     // determines which side we approach from, never the length of the reach.
     if (this.#time === 0) this.#compose(cat, path);
-    if (!clear(this.#eye, p, handClearance)) return 'That spot is blocked.';
+    if (!clearReach(this.#eye, p)) return 'That spot is blocked.';
     const weight = ease(Math.min(1, this.#time / timing.reachSeconds));
     const reached = this.#hand.reach(path, this.#eye, this.#orientation, this.#settings.leftHanded, weight);
     if (!reached && weight === 1) return 'That spot is out of reach.';

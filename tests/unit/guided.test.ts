@@ -112,7 +112,7 @@ it('reaches from the accepted close-up even when the walking spot is across a ta
 });
 
 it('finds a clear angle by a table but never reaches through the furniture', () => {
-  const { cat, guided, hand, settings } = fixture('mochi');
+  const { cat, guided, hand, settings, camera } = fixture('mochi');
   settings.holdToggle = true;
   // Facing the table edge at z = -1.25, the default camera would be inside it.
   const cheek = ContactPath.bind(cat.root, 'cheeks', 1)!;
@@ -123,6 +123,8 @@ it('finds a clear angle by a table but never reaches through the furniture', () 
     expect(guided.step(dt, cat, patron, 'cheeks')).toBeNull();
   }
   expect(guided.contact).toBe('cheeks');
+  guided.apply(camera);
+  expect(camera.position.z).toBeLessThanOrEqual(-1.25 - .025);
   guided.release();
   cat.root.position.z += .15;
   expect(guided.step(dt, cat, patron, 'cheeks')).toBe('That spot is blocked.');
