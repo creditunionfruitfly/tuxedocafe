@@ -1,0 +1,24 @@
+source: audio/sfx/cat/src/sfx_cat_drink_lap_loop_01.mp3
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: "Close-mic recording of a cat drinking from a water bowl: quick,
+  rhythmic tongue lapping, isolated."
+sha256: 2ac316ac350f3fdb0212847f3f1f30091ea9aaccb6eaad8fa22331d55aa717e5
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 30
+  seconds: 6
+  looping: true
+  take: 2
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.5
+  truePeak: -2.9
+  gainDb: 12.97
+  samples: 291840
+  sourceSha256: 02de3859e187e70df6ced8a84376b01615a38ad3fd63ce7a67921828667d60c7

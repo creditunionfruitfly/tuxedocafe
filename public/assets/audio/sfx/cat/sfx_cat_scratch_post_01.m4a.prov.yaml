@@ -1,0 +1,25 @@
+source: audio/sfx/cat/src/sfx_cat_scratch_post_01.wav
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: Close-mic recording of a real cat vigorously scratching rough rope with
+  its claws. Several distinct downward strokes tearing through coarse fibers,
+  dry rhythmic rasps with short pauses between them, isolated.
+sha256: 5cd88cbe6823f5c85709d11fb9089d0ec6de1596dbab1b838a77dceec790820c
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 70
+  seconds: 3
+  looping: false
+  take: 2
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.4
+  truePeak: -2.6
+  gainDb: 20.1
+  samples: 129875
+  sourceSha256: 485b3dba2b6801307a62ea21fe1b6ea7343767593f26f63787083c28112af540

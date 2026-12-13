@@ -1,0 +1,25 @@
+source: audio/sfx/cat/src/sfx_cat_juniper_water_paddle_01.wav
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: Close-mic recording of a cat paw gently patting the surface of still
+  water twice. Two light liquid splashes then a few tiny water droplets falling
+  back into the water, quiet and clear, isolated.
+sha256: c095ce0e20dd97fc260fa7090c2f8fdb47669e6607a1d527d6d38358d78677c8
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 70
+  seconds: 2
+  looping: false
+  take: 2
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.7
+  truePeak: -2.7
+  gainDb: 22.56
+  samples: 91152
+  sourceSha256: eeae5e3b3d6c74c5de1d1ec3cc01f687aca1666ed58a6cc422315b89d6ffddb2

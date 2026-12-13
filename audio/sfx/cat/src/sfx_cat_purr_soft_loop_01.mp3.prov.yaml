@@ -1,0 +1,18 @@
+source: https://elevenlabs.io/app/sound-effects
+tool: ElevenLabs Sound Effects
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: "Close-mic recording of a relaxed house cat purring softly: a slow,
+  steady, low rumble that rises and falls with each breath, isolated."
+sha256: a9940fd5bbc2b301f117d4fbf39a0dbe70ebb71db6d8b1c4f7e33160fa559b53
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 30
+  seconds: 10
+  looping: true
+  take: 4
+  promptEnhancement: false
+notes: Created via Safari by Codex at the project owner’s explicit request in
+  the owner’s paid workspace. Original download.

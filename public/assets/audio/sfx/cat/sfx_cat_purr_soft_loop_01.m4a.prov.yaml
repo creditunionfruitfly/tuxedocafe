@@ -1,0 +1,24 @@
+source: audio/sfx/cat/src/sfx_cat_purr_soft_loop_01.mp3
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: "Close-mic recording of a relaxed house cat purring softly: a slow,
+  steady, low rumble that rises and falls with each breath, isolated."
+sha256: 6d7da0d964a3a4957f5877fc2ef798e4b71fe94690a8c8abe2aec43323d7e489
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 30
+  seconds: 10
+  looping: true
+  take: 4
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.1
+  truePeak: -4.1
+  gainDb: 16.2
+  samples: 483840
+  sourceSha256: a9940fd5bbc2b301f117d4fbf39a0dbe70ebb71db6d8b1c4f7e33160fa559b53

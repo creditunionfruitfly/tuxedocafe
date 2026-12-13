@@ -1,0 +1,24 @@
+source: audio/sfx/cat/src/sfx_cat_pixel_meow_soft_01.wav
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: Close-mic recording of an affectionate house cat giving a quiet, sweet,
+  short meow, isolated.
+sha256: 0289af925e202f36b076668345e50d8fd5db871ed25ff45f2f62a2ee2225001f
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 30
+  seconds: 1
+  looping: false
+  take: 1
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.2
+  truePeak: -10
+  gainDb: 6.3
+  samples: 47808
+  sourceSha256: 9e46723ba0849b1bcc51df02d29e77cb79f6cce1c9b2697f899bdfde9fb99ae8

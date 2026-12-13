@@ -1,0 +1,24 @@
+source: audio/sfx/cat/src/sfx_cat_litter_dig_02.wav
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: "Close-mic recording of a cat digging in a plastic litter box of
+  clumping clay litter: quick paw scratches and granular rustling, isolated."
+sha256: cd457c043745a148e36145ecd370c67406f8cb4d575001e3387c1802d3900145
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 30
+  seconds: 3
+  looping: false
+  take: 3
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.3
+  truePeak: -3.9
+  gainDb: 19.5
+  samples: 144000
+  sourceSha256: ed2583130d5d80af8966997c259334c9be935fe4682d3bece46db30cb05dfbb2

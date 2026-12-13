@@ -1,0 +1,19 @@
+source: https://elevenlabs.io/app/sound-effects
+tool: ElevenLabs Sound Effects
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: Close-mic recording of a small cat landing with its front paws on a
+  plush toy. One delicate cushioned impact followed by a short shuffle of fur
+  and cloth, dry quiet room, isolated.
+sha256: 71e4ab5f375c7fbe48d9af8ec660617ff173d6dafe09a8fdccaccfb671976661
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 70
+  seconds: 1
+  looping: false
+  take: 2
+  promptEnhancement: false
+notes: Created via Safari by Codex at the project owner’s explicit request in
+  the owner’s paid workspace. Original download.

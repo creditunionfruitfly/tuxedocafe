@@ -1,0 +1,19 @@
+source: https://elevenlabs.io/app/sound-effects
+tool: ElevenLabs Sound Effects
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: Close-mic recording of a real domestic cat trilling through its closed
+  mouth, a very brief melodic rolling chirrup with a rising pitch and a
+  vibrating tongue, natural feline greeting call, isolated.
+sha256: 1dc684d312a1b5d8d3883c1f3a40c237895362b915ce2f91960b058b24ce3ced
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 70
+  seconds: 1
+  looping: false
+  take: 1
+  promptEnhancement: false
+notes: Created via Safari by Codex at the project owner’s explicit request in
+  the owner’s paid workspace. Original download.

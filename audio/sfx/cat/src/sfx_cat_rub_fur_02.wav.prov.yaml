@@ -1,0 +1,18 @@
+source: https://elevenlabs.io/app/sound-effects
+tool: ElevenLabs Sound Effects
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: "Close-mic recording of a cat rubbing its cheek against a hand: a soft
+  brushing of short fur on skin, isolated."
+sha256: ffa3846ce1827ed8ead2c2c6859bb276653b983f6441260f6a73d73e540504ce
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 30
+  seconds: 1
+  looping: false
+  take: 2
+  promptEnhancement: false
+notes: Created via Safari by Codex at the project owner’s explicit request in
+  the owner’s paid workspace. Original download.

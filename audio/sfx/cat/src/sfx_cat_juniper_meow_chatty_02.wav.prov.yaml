@@ -1,0 +1,19 @@
+source: https://elevenlabs.io/app/sound-effects
+tool: ElevenLabs Sound Effects
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: Close-mic recording of a real talkative adult domestic cat meowing twice
+  in quick succession, loud raspy nasal meow followed by a shorter high chirping
+  meow. Clean dry feline vocalizations, isolated.
+sha256: 9f463e5bc506ac3971180da6d424c997af5a55c9f0d254e4d40445edaed2d646
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 70
+  seconds: 2.5
+  looping: false
+  take: 2
+  promptEnhancement: false
+notes: Created via Safari by Codex at the project owner’s explicit request in
+  the owner’s paid workspace. Original download.

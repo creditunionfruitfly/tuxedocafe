@@ -1,0 +1,18 @@
+source: https://elevenlabs.io/app/sound-effects
+tool: ElevenLabs Sound Effects
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: "Close-mic recording of a cat's quick paw swipe: a soft, fast swish of
+  fur through the air, isolated."
+sha256: 01248d284e117a6bb1de1906a5a319a2ad6e23b5aa4e83e99ec58f7e88dbc5ed
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 30
+  seconds: 0.5
+  looping: false
+  take: 1
+  promptEnhancement: false
+notes: Created via Safari by Codex at the project owner’s explicit request in
+  the owner’s paid workspace. Original download.

@@ -1,0 +1,25 @@
+source: audio/sfx/cat/src/sfx_cat_sneeze_01.wav
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: Close-mic recording of one tiny real domestic cat sneeze. Single high
+  short nasal puff of air from a kitten, very soft breathy snuffle, natural
+  field audio, isolated.
+sha256: da94b3db893f1425fd4d21c652218be7ce6e090307b4bab0aef91a4eccd23d41
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 70
+  seconds: 1
+  looping: false
+  take: 1
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.3
+  truePeak: -4.4
+  gainDb: 6.6
+  samples: 45247
+  sourceSha256: 9b5f896aab49bed0d978182ddfaacf0b16a595804550060e9798277a42f4c614

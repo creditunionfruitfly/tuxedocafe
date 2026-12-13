@@ -1,0 +1,24 @@
+source: audio/sfx/cat/src/sfx_cat_purr_deep_loop_01.mp3
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: "Close-mic recording of a very content house cat purring loudly on a
+  lap: a deep, strong, even rumble with audible breathing, isolated."
+sha256: 20596560ff43089a80afabf36959f8572f5d01bb0aacdabf6e2a90968611c962
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 30
+  seconds: 10
+  looping: true
+  take: 2
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.1
+  truePeak: -4.3
+  gainDb: 15.6
+  samples: 483840
+  sourceSha256: 514114d67b14580cce2d980a15ffa352921e897b7c544f9c831d1aaea6acd117

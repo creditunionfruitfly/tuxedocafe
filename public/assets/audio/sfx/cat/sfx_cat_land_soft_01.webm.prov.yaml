@@ -1,0 +1,25 @@
+source: audio/sfx/cat/src/sfx_cat_land_soft_01.wav
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: Close-mic recording of one soft padded thump as a tiny cat lands on the
+  floor, low soft muffled impact with a little floor resonance, quiet indoor
+  foley, isolated.
+sha256: 118d1109e49d745068ade0bfc5541432ba4c68ee458ca8c35a5e3c42a59b7d00
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 70
+  seconds: 1
+  looping: false
+  take: 1
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.4
+  truePeak: -3.8
+  gainDb: 5.86
+  samples: 20769
+  sourceSha256: cca00f21357fe03dbcf23a89ec1d7d3f672fb505ca7aef9525d17d28dde6e3d9

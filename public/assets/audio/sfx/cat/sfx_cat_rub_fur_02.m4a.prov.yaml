@@ -1,0 +1,24 @@
+source: audio/sfx/cat/src/sfx_cat_rub_fur_02.wav
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: "Close-mic recording of a cat rubbing its cheek against a hand: a soft
+  brushing of short fur on skin, isolated."
+sha256: dbb6930bf73e89757ddc2517b75d8317d8837f40c5dbf32cc3ec21c055ceeb70
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 30
+  seconds: 1
+  looping: false
+  take: 2
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.3
+  truePeak: -7.3
+  gainDb: 32.4
+  samples: 47088
+  sourceSha256: ffa3846ce1827ed8ead2c2c6859bb276653b983f6441260f6a73d73e540504ce

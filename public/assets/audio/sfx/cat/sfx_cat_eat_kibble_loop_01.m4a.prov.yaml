@@ -1,0 +1,24 @@
+source: audio/sfx/cat/src/sfx_cat_eat_kibble_loop_01.mp3
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: "Close-mic recording of a cat eating dry kibble from a ceramic bowl:
+  steady crunching and chewing with small bowl clinks, isolated."
+sha256: 9372d7b212158c4f37e721383f78bc55fabbb3964b6f011e0b890be30b5f6860
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 30
+  seconds: 6
+  looping: true
+  take: 2
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.4
+  truePeak: -1.7
+  gainDb: 14.16
+  samples: 291840
+  sourceSha256: 0822290efd4255eda9ab5fbe42c4e5a421007d21d5ab2e4a108cddd9e3cbb1ff

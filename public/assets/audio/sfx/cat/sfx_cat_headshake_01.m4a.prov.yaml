@@ -1,0 +1,24 @@
+source: audio/sfx/cat/src/sfx_cat_headshake_01.wav
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: Close-mic recording of a cat shaking its head quickly, ears flapping
+  softly, isolated.
+sha256: ff87167c877c4536dad5deb4dfcebf33d66ecac4523b0865bf71cbbe728e2011
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 30
+  seconds: 1
+  looping: false
+  take: 1
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.4
+  truePeak: -3.5
+  gainDb: 19.5
+  samples: 45746
+  sourceSha256: c7e85889f90ecb2e5bb8753b6fa8c5d0e2c4faa048bdbe49ebe7c7679171a7aa

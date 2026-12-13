@@ -1,0 +1,25 @@
+source: audio/sfx/cat/src/sfx_cat_catnip_roll_02.wav
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: Close-mic recording of a happy cat rolling over a soft cloth catnip toy.
+  Quiet fabric crinkles, rustle of fur brushing cotton, soft padded body shifts
+  and a brief happy feline chirp, isolated.
+sha256: 0f5afcaded096b5bd951712c48258a045893c6b11811871118fc0942c3a2e99e
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 70
+  seconds: 4
+  looping: false
+  take: 3
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.4
+  truePeak: -4.2
+  gainDb: 16.6
+  samples: 191520
+  sourceSha256: 61749e89e1e8be1675ce9763be7ceccad61cd5164a07f753a5f0d65da2a5d260

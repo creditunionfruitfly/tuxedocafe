@@ -1,4 +1,5 @@
-// M0 source validation. M3 adds runtime listening and automated Opus/AAC delivery.
+// Validate original sources and the two shipped formats, even in CI with source LFS pointers.
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import YAML from 'yaml';
 import { checkSidecar } from '../provenance/sidecar.ts';
@@ -16,7 +17,7 @@ interface Cue {
 interface CatSound {
   stem: string; sourceFormat: string; seconds: number; takes: number;
   events: string[]; caption: string; loop: boolean; loopStart: number;
-  loopEnd: number | null; requiredBy: string; status: string;
+  loopEnd: number | null; gainDb: number; requiredBy: string; status: string;
 }
 const json = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'));
 const problems: string[] = [];
@@ -64,7 +65,16 @@ check('cue manifest', () => {
   console.log(`SF3: ${bank.length} bytes; ${presets.size} presets, within 12 MB.`);
 });
 
+function digest(file: string): string {
+  const bytes = readFileSync(file);
+  const oid = bytes.length < 256 && bytes.toString().match(/^version https:\/\/git-lfs.github.com\/spec\/v1\noid sha256:([a-f0-9]{64})/);
+  return oid ? oid[1]! : createHash('sha256').update(bytes).digest('hex');
+}
 check('owner cat manifest', () => {
+  const delivery = 'public/assets/audio/sfx/cat';
+  const shipped = new Set<string>(), events = new Set<string>();
+  const sizes = { webm: 0, m4a: 0 };
+  let decoded = 0;
   const manifest = json('audio/sfx/cat/manifest.json') as { version: number; sounds: CatSound[] };
   assert(manifest.version === 1 && Array.isArray(manifest.sounds), 'Expected v1 sounds array');
   const expected = [...readFileSync('README.md', 'utf8').matchAll(/\| `(sfx_cat_[a-z0-9_]+)_01\.(wav|mp3)` \| ([\d.]+) \| (\d+) \|/g)];
@@ -78,14 +88,37 @@ check('owner cat manifest', () => {
     assert(sound.sourceFormat === row[2] && ['pending', 'ready'].includes(sound.status), `${sound.stem}: invalid source/status`);
     assert(typeof sound.caption === 'string' && sound.caption.trim().length > 0, `${sound.stem}: missing caption`);
     assert(Array.isArray(sound.events) && sound.events.length > 0 && sound.events.every((event) => /^cat\.[a-z_.]+$/.test(event)), `${sound.stem}: invalid events`);
-    assert(sound.loop === sound.stem.endsWith('_loop') && sound.loopStart === 0 && sound.loopEnd === (sound.loop ? sound.seconds : null), `${sound.stem}: invalid loop points`);
+    for (const id of sound.events) { assert(!events.has(id), 'Duplicate event ' + id); events.add(id); }
+    assert(sound.loop === sound.stem.endsWith('_loop') && (sound.loop
+      ? sound.loopStart >= 0 && sound.loopEnd !== null && Math.abs(sound.loopEnd - sound.loopStart - sound.seconds) < .25
+      : sound.loopStart === 0 && sound.loopEnd === null), `${sound.stem}: invalid loop points`);
     assert(sound.requiredBy === (index < 20 ? 'M2' : 'M5'), `${sound.stem}: invalid milestone`);
     for (let take = 1; take <= sound.takes; take++) {
       const stem = `${sound.stem}_${String(take).padStart(2, '0')}`;
       const names = [`${stem}.${sound.sourceFormat}`];
       if (sound.loop) names.push(`${stem}.wav`); // Owner's documented alternative to MP3 loops.
       names.forEach((name) => allowedFiles.add(name));
-      if (sound.status === 'ready') assert(names.some((name) => existsSync(`audio/sfx/cat/src/${name}`)), `${stem}: missing owner take`);
+      if (sound.status === 'ready') {
+        assert(Number.isFinite(sound.gainDb), stem + ': missing mix gain');
+        const sources = names.map(n => 'audio/sfx/cat/src/' + n).filter(p => existsSync(p));
+        assert(sources.length === 1, stem + ': expected one original');
+        const source = sources[0]!, hash = digest(source);
+        const meta = YAML.parse(readFileSync(source + '.prov.yaml', 'utf8'));
+        assert(hash === meta.sha256 && meta.prompt && meta.settings?.plan, source + ': missing or stale provenance');
+        for (const ext of ['webm','m4a'] as const) {
+          const name = stem + '.' + ext, file = delivery + '/' + name;
+          shipped.add(name);
+          provenance(file, true);
+          const stamp = YAML.parse(readFileSync(file + '.prov.yaml','utf8')), info = stamp.processing;
+          assert(stamp.sha256 === digest(file) && stamp.source === source && info.sourceSha256 === hash, file + ': stale encode');
+          assert(info.truePeak <= -1 && info.momentary <= -20 && info.momentary > -35, file + ': out of level');
+          assert(info.samples > (sound.loopEnd ?? 0) * 48000, file + ': invalid length');
+          const bytes = readFileSync(file);
+          assert(bytes.includes(ext === 'webm' ? 'OpusHead' : 'mp4a'), file + ': wrong codec or unresolved pointer');
+          sizes[ext] += bytes.length;
+          if (ext === 'webm') decoded += info.samples * 4;
+        }
+      }
     }
     if (sound.status === 'pending') pending++;
     takes += sound.takes;
@@ -97,9 +130,14 @@ check('owner cat manifest', () => {
     assert(allowedFiles.has(file), `${file}: violates README file naming / take count`);
     provenance(`${source}/${file}`, true);
   }
+  if (existsSync(delivery)) for (const file of readdirSync(delivery)) {
+    if (!file.startsWith('.')) assert(shipped.has(file.replace(/\.prov\.yaml$/, '')), file + ': unexpected cat delivery');
+  }
+  console.log('Cat audio bytes', { ...sizes, decoded });
+  assert(Math.max(sizes.m4a,sizes.webm) < 1_000_000 && decoded < 30_000_000, 'Cat audio exceeds budget');
   if (process.argv.includes('--milestone=M7')) assert(pending === 0, 'M7 requires every cat sound');
   console.log(`Cat sounds: ${manifest.sounds.length} entries / ${takes} takes; ${pending} pending owner deliveries (warning until M7).`);
 });
 
 if (problems.length > 0) { console.error(`Audio check failed:\n${problems.join('\n')}`); process.exit(1); }
-console.log('Audio source checks passed. Runtime listening and fallback delivery are M3.');
+console.log('Audio source and cat delivery checks passed.');

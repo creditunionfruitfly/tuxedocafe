@@ -1,0 +1,24 @@
+source: audio/sfx/cat/src/sfx_cat_clementine_purr_loop_01.mp3
+tool: ffmpeg version 9.0
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: "Close-mic recording of a small kitten purring: a light, quick,
+  fluttering purr, isolated."
+sha256: 99543473df1fe15a75ceeb156c975c954484056b688846437c8900ab22c5eb03
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 30
+  seconds: 8
+  looping: true
+  take: 3
+  promptEnhancement: false
+notes: Prepared by tools/audio/import-sfx.ts from the selected ElevenLabs
+  download. Mono 48 kHz.
+processing:
+  momentary: -20.4
+  truePeak: -4.4
+  gainDb: 7.1
+  samples: 387840
+  sourceSha256: 60d35bc2c58c19c93e99f522c3b695af503cd20f864415fa536cb22596d69d0e

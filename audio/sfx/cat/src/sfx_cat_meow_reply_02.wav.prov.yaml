@@ -1,0 +1,19 @@
+source: https://elevenlabs.io/app/sound-effects
+tool: ElevenLabs Sound Effects
+date: 2026-12-13
+author_role: owner
+license: elevenlabs-paid
+prompt: Close-mic recording of one very short quiet questioning meow from a
+  gentle adult domestic cat, a soft throaty chirp with pitch rising slightly,
+  dry natural animal field recording, isolated.
+sha256: c26c44079547d5b5871ab288888426b3b7fa6add1e6636795274f11d6aead170
+settings:
+  plan: Creator
+  model: v3
+  influencePercent: 70
+  seconds: 1
+  looping: false
+  take: 2
+  promptEnhancement: false
+notes: Created via Safari by Codex at the project owner’s explicit request in
+  the owner’s paid workspace. Original download.
