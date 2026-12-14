@@ -248,6 +248,7 @@ def sculpt():
             a=(h*(1-concentration)+h**3*concentration)*pi/2 if front else pi/2+pi*u
             x=rx*sin(a);z+=rz*cos(a)
             if front:z=mix(z,faceShape(x,y,z),smooth(cos(a)*3))
+            if not front:z+=14*G(x,y,0,1624,46,40)*smooth(-cos(a)*2)
             m.point((x,y,z),"face" if front else "skin","Head",(x+90)/180,(y-1450)/240,mimics(x,y,z) if front else {})
         m.grid(N(68,52,38,26) if front else N(18,12,10,8),len(ringsY)-1,point)
     for s,l in SIDES:
