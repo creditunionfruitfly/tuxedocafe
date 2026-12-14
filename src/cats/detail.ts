@@ -41,7 +41,11 @@ export function castDetail(cats: Resident[], source: Object3D | undefined, maps:
       const downshift = activeTier === 'low' && tier !== 'low';
       const maxNear = downshift ? 0 : activeTier === 'ultra' ? 8 : TIER_CONFIG[activeTier].desktop ? 3 : 1;
       frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+      const travelling=focused?.brain.walk?.outside;
       for (const item of entries) {
+        if(travelling&&item.cat!==focused){
+          item.visible=false;item.distance=Infinity;continue;
+        }
         const root = item.cat.root;
         bounds.center.copy(root.position); bounds.center.y += .2;
         item.visible = root.visible && frustum.intersectsSphere(bounds);

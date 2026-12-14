@@ -105,6 +105,7 @@ export class MavenShift {
   #clear=(a:Waypoint,b:Waypoint,anticipate=false):boolean=>{
     if (this.player && !misses(a.x,a.z,b.x,b.z,this.player,this.radius+.23)) return false;
     for (const cat of this.cats) {
+      if(cat.walk?.outside)continue;
       const m=cat.mover,gap=this.radius+m.radius;
       if (!misses(a.x,a.z,b.x,b.z,m,gap) || cat.reserves(b,this.radius)) return false;
       if (anticipate && m.speed>0) {
@@ -119,10 +120,10 @@ export class MavenShift {
     if (job==='water' && this.#away) return true;
     if (job==='litter') {
       const p=behavior.litter[tray]!;
-      return this.cats.some(c=>c.tray===tray ||
-        (Math.abs(c.mover.x-p.x)<.52 && Math.abs(c.mover.z-p.z)<.35));
+      return this.cats.some(c=>!c.walk?.outside&&(c.tray===tray ||
+        (Math.abs(c.mover.x-p.x)<.52 && Math.abs(c.mover.z-p.z)<.35)));
     }
-    return this.cats.some(c=>distance(c.mover,behavior.spots[job])<c.mover.radius+.1);
+    return this.cats.some(c=>!c.walk?.outside&&distance(c.mover,behavior.spots[job])<c.mover.radius+.1);
   }
   #act(action:MavenAction):void {
     if (this.action!==action) {this.action=action; this.actionSeconds=0;}

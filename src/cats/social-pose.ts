@@ -32,7 +32,7 @@ export class SocialPose {
   readonly #neck: Object3D[];
   readonly #ears: Object3D[];
   readonly #tail: Object3D[];
-  readonly #feet: { paw: Object3D; chain: Object3D[]; plant: Vector3 }[];
+  readonly #feet: { paw: Object3D; chain: Object3D[]; plant: Vector3; planted: boolean }[];
   readonly #saved: {bone:Object3D; q:Quaternion}[];
   readonly #faces: {values:number[]; index:number; original:number; angry:boolean}[] = [];
   readonly #nose = new Vector3(0,-.011,.084);
@@ -46,7 +46,7 @@ export class SocialPose {
     this.#ears = ['ear_L_01','ear_R_01'].map(bone);
     this.#tail = ['tail_08','tail_09','tail_10','tail_11'].map(bone);
     this.#feet = legs.map(leg => ({
-      paw:bone(leg + '_paw'), plant:new Vector3(),
+      paw:bone(leg + '_paw'), plant:new Vector3(), planted:false,
       chain:(leg.startsWith('front') ? ['wrist','fore','upper'] : ['metatarsal','hock','shin']).map(j => bone(leg + '_' + j)),
     }));
     this.#saved = [...this.#neck,...this.#ears,...this.#tail,...this.#feet.flatMap(f=>f.chain)]
@@ -65,12 +65,48 @@ export class SocialPose {
     for (const face of this.#faces) face.values[face.index] = face.original;
     this.#applied = false;
   }
+  /** Hold a stance paw against the level pavement, accounting for travel
+   * and yaw in simulation space. Never feed an interpolated render pose back
+   * into the next tick. Release on toe-off or a large correction. */
+  #walking(cat: Brain) {
+    const walk=cat.walk!, age=walk.seconds, m=cat.mover;
+    const sniff=cat.action==='cat.perk.harness_sniff';
+    const turn=Math.sin(m.yaw-m.previousYaw);
+    for (const f of this.#faces) {
+      f.original=f.values[f.index]!;
+      if (!f.angry && sniff) f.values[f.index]=Math.max(f.original,.15+.07*Math.sin(9*age));
+    }
+    for (let i=0;i<this.#ears.length;i++) this.#ears[i]!.rotateY(.055*Math.sin(3*age+2*i));
+    for (let i=0;i<this.#tail.length;i++) this.#tail[i]!.rotateY(turn*.45+.036*Math.sin(5*age-.45*i));
+    const c=Math.cos(m.yaw),s=Math.sin(m.yaw);
+    for (const foot of this.#feet) {
+      if (m.speed<.04 || (cat.action && cat.action!=='cat.perk.harness_low_walk')) {
+        foot.planted=false; continue;
+      }
+      foot.paw.getWorldPosition(tip);
+      this.#root.worldToLocal(tip);
+      const x=m.x+(tip.x*c+tip.z*s)*cat.scale,z=m.z+(tip.z*c-tip.x*s)*cat.scale;
+      const drift=Math.hypot(x-foot.plant.x,z-foot.plant.z);
+      if (tip.y>.019 || (foot.planted && drift>.014)) { foot.planted=false; continue; }
+      if (!foot.planted) {
+        if (tip.y>.015) continue;
+        foot.plant.set(x,.014,z);
+        foot.planted=true;
+      }
+      const dx=foot.plant.x-m.x,dz=foot.plant.z-m.z;
+      aim.set((dx*c-dz*s)/cat.scale,foot.plant.y,(dx*s+dz*c)/cat.scale);
+      this.#root.localToWorld(aim);
+      reach(foot.paw,this.#origin,aim,foot.chain,.045);
+    }
+  }
   apply(cat: Brain) {
     cat.contact = false;
     const peer = cat.partner, clip = cat.action;
-    if (!peer || !clip || (!clip.startsWith('cat.social.') && !clip.startsWith('cat.react.'))) return;
+    if (!cat.walk && (!peer || !clip || (!clip.startsWith('cat.social.') && !clip.startsWith('cat.react.')))) return;
     this.#applied = true;
     for (const {bone,q} of this.#saved) q.copy(bone.quaternion);
+    if (cat.walk) return this.#walking(cat);
+    if (!peer || !clip) return;
     const age = cat.actionSeconds, danger = clip.startsWith('cat.react.');
     const rub = clip.startsWith('cat.social.cheek_pass'), licking = clip === 'cat.social.groom_lick';
     const nose = clip.startsWith('cat.social.nose_') || licking || peer.action === 'cat.social.groom_lick';
