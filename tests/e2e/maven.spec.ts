@@ -101,7 +101,7 @@ test('profile and overhead inspection preserve the paused face when the tab chan
   await studio.getByRole('button',{name:'Profile',exact:true}).click();
   await expect(studio.locator('output')).toContainText('90°');
   await studio.getByRole('button',{name:'Above',exact:true}).click();
-  await expect(studio.locator('output')).toContainText('45°');
+  await expect(studio.locator('output')).toContainText('elevation 55° · 0°');
   await page.keyboard.press('h');
   const shot=()=>page.locator('#view').screenshot();
   const portrait=await shot();
@@ -109,6 +109,6 @@ test('profile and overhead inspection preserve the paused face when the tab chan
   expect((await shot()).equals(portrait)).toBe(true);
   await page.keyboard.press('h');
   await studio.getByRole('button',{name:'Spin',exact:true}).click();
-  await expect(studio.locator('output')).not.toContainText('· 45°');
+  await expect(studio.locator('output')).not.toContainText('· 0°');
   expect(errors).toEqual([]);
 });

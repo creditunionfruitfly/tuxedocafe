@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { Mesh, Object3D, Vector3 } from 'three';
+import { Mesh, Object3D, Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { MavenMotion, motionNames, type MavenPose } from '../../src/anim/maven-motion.ts';
 import { FIXED_STEP } from '../../src/core/loop.ts';
@@ -96,6 +96,19 @@ describe('Maven rig and authored motion',()=>{
         const palm=f.position('Hand'+side,-.084);
         expect(palm.distanceTo(new Vector3(side==='L'?.126:-.126,target.y,target.z))).toBeLessThan(.014);
       }
+    }
+    f.motion.dispose();
+  });
+  it.each([['greet','R'],['goodbye','L']] as const)('keeps wrist roll continuous across the %s wave',(action,side)=>{
+    const f=fixture(),hand=f.root.getObjectByName('Hand'+side)!;
+    const rest=new Quaternion(),last=new Quaternion();
+    f.pose.action=action;
+    for(let i=0;i<66;i++){
+      f.pose.actionSeconds=i*FIXED_STEP;
+      f.motion.step(FIXED_STEP,f.pose,false);
+      expect(hand.quaternion.angleTo(rest)).toBeLessThan(Math.PI/4);
+      if(i)expect(hand.quaternion.angleTo(last)).toBeLessThan(.26);
+      last.copy(hand.quaternion);
     }
     f.motion.dispose();
   });

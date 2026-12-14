@@ -10,7 +10,7 @@ Each resident can initiate or decline a visit during optional floor trips. Maven
 
 ## Studio
 
-Open `/tuxedocafe/?lookdev=maven&tier=ultra`. Drag to orbit, scroll or pinch to zoom, and use H to toggle the controls. Choose a tier to see its actual export. Use **Face** for Profile, Above and Front or specify `&view=face&angle=45&elevation=38&play=0`. The face and costume can be examined with wireframe or clay materials. **Expressions** pairs the illustrations with the rig. **Motions** plays each animation, including starts and stops.
+Open `/tuxedocafe/?lookdev=maven&tier=ultra`. Drag to orbit, scroll or pinch to zoom, and use H to toggle the controls. Choose a tier to see its actual export. Use **Face** for Profile, Above and Front. The **Above** control reproduces the steep inspection angle with `&view=face&angle=0&elevation=55&play=0`. The face and costume can be examined with wireframe or clay materials. **Expressions** pairs the illustrations with the rig. **Motions** plays each animation, including starts and stops.
 
 The following studio views use an isolated cast and ledger. They do not write to the visit. Restart repeats the same initial conditions.
 

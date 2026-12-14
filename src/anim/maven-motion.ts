@@ -1,4 +1,4 @@
-import { Mesh, Object3D, Quaternion, Vector3 } from 'three';
+import { Euler, Mesh, Object3D, Quaternion, Vector3 } from 'three';
 import motion from '../../data/maven-motion.json' with { type:'json' };
 import shift from '../../data/maven-shift.json' with { type:'json' };
 import { createRng } from '../core/rng.ts';
@@ -25,6 +25,7 @@ const tracks: Record<string,number[][]> = motion.tracks;
 const periods: Record<string,number> = motion.cycles;
 const serviceSeconds: Record<string,number> = shift.service;
 const origin=new Vector3(), identity=new Quaternion(), down=new Vector3(0,-1,0);
+const waveAngles=new Euler(0,0,0,'XZY');
 const temp=new Vector3(),u=new Vector3(),pole=new Vector3(),elbow=new Vector3(),q=new Quaternion();
 
 /** The authored rig has identity bind rotations. Keep FK and IK in model space,
@@ -241,14 +242,26 @@ export class MavenMotion {
     if(carrying)this.#direction.lerp(this.#wrist.set(-s*.72,-.32+.32*pose.lift,.25+.62*pose.lift),clamp(squat+pose.lift));
     if(a==='wipe'||a==='lean'||a==='rinse')this.#direction.set(-s*.23,-.16,1);
     if(a==='idle'&&s>0)this.#direction.set(-.61,-.48,.35);
-    if(wave)this.#direction.set(.32*Math.sin(t*13),raise*1.7-.6,.51);
+    const lift=wave?smooth((p.y-.96)/.44):0;
+    if(wave)this.#direction.set(-s*.15+lift*.31*Math.sin(t*13),lift*1.32-.24,.62);
     if(a==='hair'&&s===1)this.#direction.set(-.18,.94,-.47);
     this.#direction.normalize();
     this.#wrist.copy(p).addScaledVector(this.#direction,-.084);
-    solve(l.upper,l.arm,l.hand,this.#wrist,s*(.38+.32*under-(carrying?.79*squat:0)),-.8,-.85+(carrying?1.15*squat:0));
-    q.setFromUnitVectors(down,this.#direction);
-    const twist=(a==='wipe'||a==='lean')?s*1.17:carrying?-s*(.15+.77*pose.lift):wave?s*.93:0;
-    q.multiply(this.#footTilt.setFromAxisAngle(down,twist));
+    solve(l.upper,l.arm,l.hand,this.#wrist,s*(.38+.32*under-(carrying?.79*squat:0)-.37*lift),-.8,-.85+(carrying?1.15*squat:0));
+    if(wave){
+      // A shortest arc from hanging to raised flips the palm as the hand
+      // crosses vertical. Use a common pitch/roll frame along both links.
+      const roll=-s*(.25+lift*1.01);
+      const axis=temp.subVectors(l.hand.p,l.arm.p).normalize();
+      q.setFromEuler(waveAngles.set(-Math.atan2(axis.z,-axis.y),roll,Math.asin(axis.x)));
+      l.arm.orient(q.multiply(this.#footTilt.setFromUnitVectors(u.copy(l.hand.rest).normalize(),down)));
+      const d=this.#direction;
+      q.setFromEuler(waveAngles.set(-Math.atan2(d.z,-d.y),roll,Math.asin(d.x)));
+    }else{
+      q.setFromUnitVectors(down,this.#direction);
+      const twist=(a==='wipe'||a==='lean')?s*1.17:carrying?-s*(.15+.77*pose.lift):0;
+      q.multiply(this.#footTilt.setFromAxisAngle(down,twist));
+    }
     l.hand.orient(q);
     p.copy(l.hand.p).addScaledVector(this.#direction,.084);
     const bend=(carrying?.19:atBar||low?.46:wave?.04:.21)+.045*Math.sin(this.#clock*1.7+s);

@@ -132,7 +132,7 @@ export async function studio(query:URLSearchParams){
     button(transport,'−15°',()=>rotateStep(-15));button(transport,'+15°',()=>rotateStep(15));
     if(face){
       button(transport,'Profile',()=>{angle=90;rotateStep(0);frame(0);});
-      button(transport,'Above',()=>{angle=45;rotateStep(0);frame(38);});
+      button(transport,'Above',()=>{angle=0;rotateStep(0);frame(55);});
       button(transport,'Front',()=>{angle=0;rotateStep(0);frame(0);});
     }
     button(transport,reduced?'Motion reduced':'Full motion',b=>{reduced=!reduced;settle();b.textContent=reduced?'Motion reduced':'Full motion';});
@@ -167,7 +167,8 @@ export async function studio(query:URLSearchParams){
     const info=display.renderer.info.render;
     stats.drawCalls=String(info.calls);stats.triangles=String(info.triangles);
     stats.maven=pose.action;stats.ready='true';stats.mood=pose.mood;
-    const note='LOD '+model.lod+' · '+model.triangles.toLocaleString('en-US')+' triangles · '+(demo?elapsed.toFixed(1)+' s · '+pose.action:Math.round(angle)+'°');
+    const elevation=face?'elevation '+Math.round(90-orbit.getPolarAngle()*180/Math.PI)+'° · ':'';
+    const note='LOD '+model.lod+' · '+model.triangles.toLocaleString('en-US')+' triangles · '+(demo?elapsed.toFixed(1)+' s · '+pose.action:elevation+Math.round(angle)+'°');
     if(readout.textContent!==note)readout.textContent=note;
   });
   document.addEventListener('visibilitychange',()=>{loop.reset();if(!paused)motion.reset();});
