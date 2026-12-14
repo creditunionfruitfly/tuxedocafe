@@ -59,3 +59,16 @@ describe('engine core', () => {
     } finally { vi.unstubAllGlobals(); }
   });
 });
+
+it('keeps an older tab from overwriting paid activities and hourly claims',async()=>{
+  let raw:string|null=null;
+  const storage={getItem:()=>raw,setItem:(_:string,next:string)=>{raw=next;}};
+  const fresh=()=>({schemaVersion:1,cash:10,ready:0});
+  const a=new SaveStore('main',storage,fresh),b=new SaveStore('main',storage,fresh);
+  await a.load('visit');await b.load('visit');
+  await a.save('visit',{...fresh(),cash:60,ready:3600000});
+  const stale=vi.fn();b.onConflict=stale;
+  await b.save('visit',fresh());await b.save('visit',fresh());
+  expect(stale).toHaveBeenCalledTimes(1);
+  expect(await a.load('visit')).toMatchObject({cash:60,ready:3600000});
+});

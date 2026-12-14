@@ -10,6 +10,7 @@ export function mountCatCaptions(bus: EventBus, enabled: boolean): () => void {
   const names = new Map(cast.cats.map(cat => [cat.id, cat.name]));
   let timer = 0;
   const hide = (): void => { display.hidden = true; clearTimeout(timer); };
+  bus.on('caption',text=>{if(!enabled)return;display.textContent=text;display.hidden=false;clearTimeout(timer);timer=window.setTimeout(hide,2200);});
   bus.on('settings', settings => { enabled = settings.captions; if (!enabled) hide(); });
   bus.on('cat:sound', ({ id, event, stop }) => {
     const sound = sounds.get(event), key = id + '/' + event;

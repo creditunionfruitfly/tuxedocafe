@@ -17,6 +17,8 @@ export interface GameEvents {
   'cat-view': { id: string; name: string } | null;
   'cat-view:exit': undefined;
   'cat:sound': CatSound;
+  'cafe:sound': string;
+  'caption': string;
 }
 export class EventBus<Events extends object = GameEvents> {
   #listeners = new Map<keyof Events, Set<(value: never) => void>>();
