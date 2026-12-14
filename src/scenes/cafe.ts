@@ -123,6 +123,19 @@ export function createCafe(renderer: WebGLRenderer, options: { lifebreather?: bo
         if (node.name === 'water-bowl' || node.name === 'food-bowl' || node.name === 'scoop' || node.name === 'bin-lid') node.userData.giExclude = true;
         if (node instanceof Mesh) {
           const materials = Array.isArray(node.material) ? node.material : [node.material];
+          // The 1 mm bevels are subpixel at standing height. Blend their
+          // specular normals toward the boards to avoid dotted glints while
+          // keeping the grain, clear coat and baked seams intact.
+          if (materials.length === 1 && materials[0]?.name === 'pine') {
+            const normals = node.geometry.getAttribute('normal'), normal = new Vector3();
+            for (let i = 0; i < normals.count; i++) {
+              if (normals.getY(i) > .99) continue;
+              normal.fromBufferAttribute(normals, i);
+              normal.y += 4;
+              normal.normalize();
+              normals.setXYZ(i, normal.x, normal.y, normal.z);
+            }
+          }
           node.receiveShadow = true; node.castShadow = materials.some(m => m.name !== 'sky' && !m.transparent);
         }
       });
