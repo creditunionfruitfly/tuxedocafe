@@ -1,0 +1,96 @@
+name: Candidate
+on:
+  push:
+    branches: ['master/rc1-loadingzone']
+  workflow_dispatch:
+    inputs:
+      signing:
+        type: boolean
+        description: Build protected signed packages on main without publishing
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: candidate-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  package:
+    if: ${{ !inputs.signing }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: windows, runner: windows-2025 }
+          - { platform: macos, runner: macos-15 }
+          - { platform: linux, runner: ubuntu-24.04 }
+          - { platform: android, runner: ubuntu-24.04 }
+          - { platform: ios, runner: macos-15 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/native
+        with:
+          platform: ${{ matrix.platform }}
+      - shell: bash
+        run: bash .github/scripts/package.sh "${{ matrix.platform }}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: rc-${{ matrix.platform }}-${{ github.sha }}
+          path: candidate/sealed/*.tux
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+  sign:
+    if: github.event_name == 'workflow_dispatch' && inputs.signing && github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: windows, runner: windows-2025 }
+          - { platform: macos, runner: macos-15 }
+          - { platform: android, runner: ubuntu-24.04 }
+          - { platform: ios, runner: macos-15 }
+    environment: signing-${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/native
+        with:
+          platform: ${{ matrix.platform }}
+      - shell: bash
+        env:
+          WINDOWS_PFX: ${{ secrets.WINDOWS_PFX }}
+          WINDOWS_PASSWORD: ${{ secrets.WINDOWS_PASSWORD }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_PRIVATE_KEY: ${{ secrets.APPLE_API_PRIVATE_KEY }}
+          APPLE_DEVELOPMENT_TEAM: ${{ secrets.APPLE_DEVELOPMENT_TEAM }}
+          APPLE_MOBILE_PROVISION: ${{ secrets.APPLE_MOBILE_PROVISION }}
+          ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          ANDROID_ALIAS: ${{ secrets.ANDROID_ALIAS }}
+          ANDROID_PASSWORD: ${{ secrets.ANDROID_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [[ "${{ matrix.platform }}" = macos ]]; then
+            export APPLE_API_KEY_PATH="$RUNNER_TEMP/AuthKey.p8"
+            printf '%s' "$APPLE_API_PRIVATE_KEY" > "$APPLE_API_KEY_PATH"
+          fi
+          bash .github/scripts/package.sh "${{ matrix.platform }}" sign
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: signed-${{ matrix.platform }}-${{ github.sha }}
+          path: candidate/sealed/*.tux
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error

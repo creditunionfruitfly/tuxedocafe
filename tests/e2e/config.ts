@@ -29,6 +29,8 @@ export function makeConfig(options: { live: boolean }): PlaywrightTestConfig {
     reporter: process.env.CI ? [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]] : 'list',
     use: {
       baseURL,
+      // Distribution tests exercise the worker separately from network failure tests.
+      serviceWorkers: 'block',
       screenshot: 'only-on-failure',
       trace: 'retain-on-failure',
       launchOptions: {

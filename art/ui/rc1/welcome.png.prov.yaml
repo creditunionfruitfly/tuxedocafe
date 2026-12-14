@@ -1,0 +1,57 @@
+source: art/ui/maven/expressions.png and data/cats.json
+tool: ImageGen
+date: 2026-12-14
+author_role: artist
+license: original
+prompt: >-
+  Use case: illustration-story. Make a NEW high-resolution 16:9 widescreen
+  landscape title illustration, edge to edge, one unified scene. Use attached
+  Maven emote sheet for precise face, hair, clothing and ink-and-gouache
+  treatment only. No grid. This is the cozy illustrated heart of an original cat
+  café game. The only text, exactly “Tuxedo Café”, is a LARGE, beautiful,
+  specially drawn retro hand-lettered flowing ivory script with a rich evergreen
+  outline and gold accents on the sunlight-filled café window upper left,
+  optically readable even at thumbnail size. No other text or logos, no UI.
+  Bottom center leave the last 15% of the height as quiet warm honey wood
+  countertop for a real button later.
+
+  At center-right, Maven smiles over the counter toward the viewer, expressive
+  green eyes, freckles, crimson messy bun with a thin braid around her head,
+  loose tendrils, ribbed ivory sweater, olive green apron, two tiny cream and
+  ginger cat pins, gently offering a celadon cappuccino cup on a saucer. She's
+  surrounded by EXACTLY EIGHT domestic cats. Every cat face visible and
+  distinctive; natural anatomy. Carefully arrange these four pairs at different
+  depths:
+
+  (1+2) Upper right, on elevated wooden shelves behind Maven, shy brown mackerel
+  tabby Pepper with dark forehead M, next to a tiny playful calico kitten
+  Clementine with split orange and black ears and white blaze pawing at ivy.
+
+  (3+4) Lower right on the counter, regal reclining fluffy long-haired cream cat
+  Duchess with blue eyes and a sleek slim golden brown spotted Bengal Juniper
+  with bold dark rosettes and green eyes.
+
+  (5+6) Mid-left by the sunny window below the lettering, plump all-ginger
+  classic tabby Biscuit with orange swirls sniffing a treat and a separate small
+  completely solid black cat Pixel with big copper eyes.
+
+  (7+8) Foreground left and center left two DIFFERENT black and white tuxedo
+  cats: Waffles a chubby sleepy loaf with a broad white facial blaze, pink nose,
+  broad white belly and white paws, and Mochi the adult mascot closest to the
+  viewer, a sociable, curious black-faced tuxedo with black nose, tiny white
+  patch UNDER nose, white bib, white socks and round chartreuse eyes, one white
+  paw extended to us. No collars. Exactly eight.
+
+  Sunbeams pool on warm wood, ivory, amber and mint, jade plants and warm
+  frosted pendant lights in the distance, a few delicate sparkling aqua glass
+  bubbles against the window. Luminous, airy early morning. Precise ink line and
+  rich painterly gouache, nuanced colors, atmospheric distance, joyful timeless
+  illustration. Full bleed, no frame, no split panels.
+
+  Precise object edit to this wide painting. Remove the stray disconnected human
+  hand and the biscuit treat between the ginger tabby and black cat under the
+  word Café, filling in with the sunny window behind. Remove the hand AND the
+  treat. Preserve the ginger cat, the solid black cat and all six other cats.
+  Keep absolutely everything else identical, including the exact lettering, the
+  composition, original eight cats, the barista and BOTH her hands offering the
+  cup. Full-bleed landscape, same aspect ratio 16:9, high resolution.

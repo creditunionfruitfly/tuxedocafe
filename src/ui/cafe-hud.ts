@@ -11,7 +11,7 @@ const descriptions={
  feather:'Sweep the wand to invite a chase. Three minutes of play with a catch at the end.'
 };
 const lessons=[
- ['Welcome to the café','You have C$'+rules.player.stipend+' to spend. Helping the regulars earns more. Start with the blue water bowl.'],
+ ['Welcome to the café','New visitors get C$'+rules.player.stipend+'. Helping the regulars earns more. Start with the blue water bowl.'],
  ['Water the regulars','Pick up the blue bowl. Carry it to the tap, choose Fill, then return it to its mat.'],
  ['Serve breakfast','Choose Fill at the terracotta food bowl. Tilt the bag to pour kibble to the line.'],
  ['Tidy the litter','Choose Clean at the glowing tray. Scoop the clumps, tip them into the bin and rake the litter level.'],
@@ -58,7 +58,7 @@ export function cafeHud(economy:Economy,save:()=>void,go:(place:string)=>void,st
     }
     if(d.cash!==lastCash){
       lastCash=d.cash;get('balance').textContent='C$'+d.cash;
-      get('stipend').textContent='Starting stipend · C$'+rules.player.stipend;
+      get('stipend').textContent='First visit bonus · C$'+rules.player.stipend;
     }
     for(const job of jobs){
       const b=get('find-'+job);b.hidden=!economy.due(job);

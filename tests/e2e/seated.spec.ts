@@ -11,15 +11,15 @@ test('one coffee purchase and a free reading session use the continuous seated c
   const body=page.locator('body'),cash=page.locator('#balance');
   await page.goto('./?tier=phone&flags=tranquility&time=13:00');
   await expect(body).toHaveAttribute('data-ready','true',{timeout:STARTUP_TIMEOUT});
-  await choose('#start');await page.locator('#patron-name').fill('Maple');
+  await choose('#start');await choose('#welcome-continue');await page.locator('#patron-name').fill('Maple');
   await page.getByRole('button',{name:'Make yourself at home'}).click();
-  await choose('#dismiss-guide');await expect(cash).toHaveText('C$10');
+  await choose('#dismiss-guide');await expect(cash).toHaveText('C$5');
   for(const activity of ['coffee','reading']){
     await choose('#open-perks');
     if(activity==='coffee'){
       await choose('[data-perk=coffee]');
-      await expect(page.locator('.receipt')).toContainText('C$5 left');
-      await expect(cash).toHaveText('C$10');
+      await expect(page.locator('.receipt')).toContainText('C$0 left');
+      await expect(cash).toHaveText('C$5');
       await choose('#purchase');
     }else await choose('#read');
     await expect(page.locator('dialog.shop')).toBeHidden();
@@ -35,7 +35,7 @@ test('one coffee purchase and a free reading session use the continuous seated c
     await choose('#stop-activity');
     await expect(body).toHaveAttribute('data-optics','off');
     await expect(page.locator('#cat-eyelids')).toBeHidden();
-    await expect(cash).toBeVisible();await expect(cash).toHaveText('C$5');
+    await expect(cash).toBeVisible();await expect(cash).toHaveText('C$0');
   }
   expect(errors).toEqual([]);
 });

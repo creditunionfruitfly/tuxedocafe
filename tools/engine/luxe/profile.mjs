@@ -26,7 +26,7 @@ try {
     initialBytes:performance.getEntriesByType('resource').reduce((n,r)=>n+r.encodedBodySize,performance.getEntriesByType('navigation')[0].encodedBodySize)};
   });
   await page.locator('#start').click();
-  await page.locator('#patron-name').fill('Fern');
+  await page.locator('#welcome-continue').click();await page.locator('#patron-name').fill('Fern');
   await page.getByRole('button',{name:'Make yourself at home'}).click();
   await page.waitForSelector('body[data-player]');
   async function sample(scene){

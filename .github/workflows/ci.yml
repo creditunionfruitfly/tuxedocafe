@@ -56,6 +56,7 @@ jobs:
       - name: Fail on Git LFS pointers in the build
         run: if grep -rlI 'git-lfs.github.com/spec' dist; then exit 1; fi
       - run: npx playwright install --with-deps chromium
+      - run: npm run build:itch && npm run build:native && npm run test:distribution
       - run: npm run test:e2e
       - name: Keep screenshots and traces
         if: ${{ !cancelled() }}

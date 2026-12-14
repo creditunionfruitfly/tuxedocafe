@@ -57,7 +57,7 @@ export function restoreLedger(v:Ledger|undefined,waterDone:boolean):Ledger {
     if(s.kind==='coffee')data.session.seat=s.seat==='table-2'?s.seat:'table-1';
     if(s.kind==='catnip'){
       data.activeNip=names(v.activeNip);
-      if(s.placement&&finite(s.placement.x,-5,5)&&finite(s.placement.z,-5,3))data.session.placement={...s.placement};
+      if(s.placement&&finite(s.placement.x,-5,5)&&finite(s.placement.z,-5,3))data.session.placement={x:s.placement.x,z:s.placement.z};
     }
   }
   return data;

@@ -13,7 +13,7 @@ async function returning(page:Page){
   await page.goto('./?tier=low&time=12:00');
   await expect(page.locator('body')).toHaveAttribute('data-ready','true',{timeout:STARTUP_TIMEOUT});
   await page.locator('#start').click();
-  await expect(page.locator('#balance')).toHaveText('C$10');
+  await expect(page.locator('#balance')).toHaveText('C$5');
 }
 test('paid station lessons, real-time bin, Perks and saved balance',async({page,isMobile},info)=>{
   test.slow();
@@ -40,7 +40,7 @@ test('paid station lessons, real-time bin, Perks and saved balance',async({page,
   await find('food','Fill');
   await page.screenshot({path:info.outputPath('kibble.png')});
   await page.getByRole('button',{name:'Tilt bag'}).click();
-  await expect(wallet).toHaveText('C$12',{timeout:20000});
+  await expect(wallet).toHaveText('C$7',{timeout:20000});
   await page.locator('#find-litter').click();
   await expect(body).toHaveAttribute('data-look',/^-1\.5\d+,-1\./,{timeout:30000});
   const {width,height}=page.viewportSize()!;
@@ -50,32 +50,35 @@ test('paid station lessons, real-time bin, Perks and saved balance',async({page,
   for(let i=0;i<3;i++)await page.getByRole('button',{name:'Scoop next clump'}).click();
   await page.getByRole('button',{name:'Tip into bin'}).click();
   await page.getByRole('button',{name:'Rake across'}).click();
-  await expect(wallet).toHaveText('C$15',{timeout:15000});
+  await expect(wallet).toHaveText('C$10',{timeout:15000});
   await page.locator('#find-bin').click();
   await expect(body).toHaveAttribute('data-look',/^0\.\d+,-0\./,{timeout:40000});
   await center();await page.locator('#radial-menu [data-id=empty-trash]').click();
-  await expect(wallet).toHaveText('C$15');
-  await page.clock.setFixedTime(epoch+3600000);
-  await expect(page.locator('#find-bin')).toContainText('Ready');
-  await center();await page.locator('#radial-menu [data-id=empty-trash]').click();
-  await expect(wallet).toHaveText('C$65');
+  await expect(wallet).toHaveText('C$10');
+  // Each rental below uses the same wallet. Collect three separate real-hour payouts.
+  for (const hour of [1,2,3]) {
+    await page.clock.setFixedTime(epoch+hour*3600000);
+    await expect(page.locator('#find-bin')).toContainText('C$10 · Ready');
+    await center();await page.locator('#radial-menu [data-id=empty-trash]').click();
+    await expect(wallet).toHaveText('C$'+(10+hour*10));
+  }
   await page.reload();await page.locator('#start').click({timeout:STARTUP_TIMEOUT});
-  await expect(wallet).toHaveText('C$65');
+  await expect(wallet).toHaveText('C$40');
   await page.locator('#open-perks').click();await page.locator('[data-perk=catnip]').click();
   await page.locator('#purchase').click();
-  await expect(wallet).toHaveText('C$65');
+  await expect(wallet).toHaveText('C$40');
   if(isMobile)await page.touchscreen.tap(width*.5,height*.86);else await page.mouse.click(width*.5,height*.86);
   await expect(body).toHaveAttribute('data-activity','catnip');
-  await page.locator('#stop-activity').click();await expect(wallet).toHaveText('C$57');
+  await page.locator('#stop-activity').click();await expect(wallet).toHaveText('C$32');
   await page.locator('#open-perks').click();await page.locator('[data-perk=laser]').click();await page.locator('#purchase').click();
   await expect(body).toHaveAttribute('data-activity','laser');
   await page.mouse.move(width*.6,height*.69);
   await page.screenshot({path:info.outputPath('laser.png')});
-  await page.locator('#stop-activity').click();await expect(wallet).toHaveText('C$47');
+  await page.locator('#stop-activity').click();await expect(wallet).toHaveText('C$22');
   await page.reload();await page.locator('#start').click({timeout:STARTUP_TIMEOUT});
   await page.locator('#open-perks').click();await page.locator('[data-perk=feather]').click();await page.locator('#purchase').click();
   await expect(body).toHaveAttribute('data-activity','feather');
   await page.screenshot({path:info.outputPath('feather.png')});
-  await page.locator('#stop-activity').click();await expect(wallet).toHaveText('C$32');
+  await page.locator('#stop-activity').click();await expect(wallet).toHaveText('C$7');
   expect(errors).toEqual([]);
 });

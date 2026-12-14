@@ -40,3 +40,11 @@ public/assets/art/perks.glb*
 public/assets/art/linden-skyline.jpg*
 
 !public/assets/audio/maven/
+
+# Private launch materials and native intermediates
+/itch/
+/src-tauri/target/
+/src-tauri/gen/
+/src-tauri/icons/
+/src-tauri/.cargo/
+/candidate/

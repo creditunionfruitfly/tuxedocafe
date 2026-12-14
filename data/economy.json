@@ -1,8 +1,8 @@
 {
   "version": 1,
   "currency": "C$",
-  "player": { "walkSeconds": 10, "stipend": 10 },
-  "trash": { "pays": 50, "intervalMs": 3600000 },
+  "player": { "walkSeconds": 10, "stipend": 5 },
+  "trash": { "pays": 10, "intervalMs": 3600000 },
   "chores": {
     "water": { "pays": 1, "meanIntervalSeconds": 180, "taskSeconds": 5, "staffAfterSeconds": 120 },
     "food": { "pays": 2, "meanIntervalSeconds": 240, "taskSeconds": 8, "staffAfterSeconds": 120 },
@@ -16,8 +16,8 @@
     "harness": { "cost": 20, "durationSeconds": null }
   },
   "targets": {
-    "incomePerHour": 86,
+    "incomePerHour": 96,
     "choreShareOfTime": 0.25,
-    "medianMinutesToAfford": { "coffee": 3.8, "catnip": 5.9, "laser": 7.4, "feather": 10.7, "harness": 14.4 }
+    "medianMinutesToAfford": { "coffee": 0, "catnip": 2.4, "laser": 3.9, "feather": 7.2, "harness": 10.8 }
   }
 }

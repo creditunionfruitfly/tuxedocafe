@@ -27,7 +27,7 @@ test('watch a resident from their menu, stay parked, and leave even when they fa
   const body = page.locator('body'), center = page.locator('#radial-menu .radial-center'), lids = page.locator('#cat-eyelids');
   const exit = page.getByRole('button', { name: 'Exit cat mode' }), status = page.locator('#cat-view-status');
   await expect(body).toHaveAttribute('data-ready', 'true', { timeout: STARTUP_TIMEOUT });
-  await page.locator('#start').click(); await page.locator('#patron-name').fill('River');
+  await page.locator('#start').click(); await page.locator('#welcome-continue').click();await page.locator('#patron-name').fill('River');
   await page.getByRole('button', { name: 'Make yourself at home' }).click();
   // One fixed-step batch initializes the patron state without advancing the nap.
   await page.evaluate(() => { document.documentElement.dataset.catClock = '1100'; });

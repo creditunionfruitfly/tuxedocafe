@@ -45,6 +45,7 @@ import { CatPlayer } from './audio/cat-player.ts';
 import { CatFoley } from './cats/foley.ts';
 import { mountCatCaptions } from './ui/cat-captions.ts';
 import { mountMusicPill } from './ui/music-pill.ts';
+import { mountTransfer } from './ui/transfer.ts';
 import { mountCatView } from './ui/cat-view.ts';
 async function boot():Promise<void>{
 const body=document.body,bus=new EventBus();
@@ -55,7 +56,8 @@ let trip:Outings|undefined,walkAudio:ReturnType<typeof createWalkAudio>|undefine
 const lifebreather=flags.has('lifebreather'),tranquility=flags.has('tranquility');
 let life:ReturnType<typeof activities>|undefined;
 let maven:Awaited<ReturnType<typeof import('./interaction/barista.ts').onShift>>|undefined;
-const store=new SaveStore(buildInfo.channel,browserStorage(),freshVisit,visitMigrations,text=>bus.emit('notice',{text}));
+let recoveryNotice = '';
+const store=new SaveStore(buildInfo.channel,browserStorage(),freshVisit,visitMigrations,text=>{recoveryNotice=text;});
 if(!study)await store.open();
 const visit=study?freshVisit():cleanVisit(await store.load('visit'));
 const save=():Promise<void>=>study?Promise.resolve():store.save('visit',visit);
@@ -77,7 +79,16 @@ if(!study)window.addEventListener('storage',e=>{if(e.key?.endsWith(':visit'))sto
 if(!study)watchUpdates(buildInfo,save,reload=>{const button=document.querySelector<HTMLButtonElement>('#update');if(button){button.hidden=false;button.onclick=reload;}});
 let rendererReady=false;
 const failBoot=(error:unknown):void=>{
-  document.querySelector<HTMLElement>('#unsupported')?.removeAttribute('hidden');body.dataset.ready='unsupported';console.warn('Café loading failed',error);if(rendererReady)window.dispatchEvent(new Event('cafe:asset-error'));
+  const panel = document.querySelector<HTMLElement>('#unsupported')!;
+  if (rendererReady) {
+    panel.querySelector('h2')!.textContent = 'The café couldn’t finish loading.';
+    panel.querySelector('p')!.textContent = 'Please check your connection and try again. Your saved visit is still here.';
+    window.dispatchEvent(new Event('cafe:asset-error'));
+  }
+  panel.querySelector('button')!.onclick = () => location.reload();
+  panel.hidden = false;
+  body.dataset.ready = 'unsupported';
+  console.warn('Café loading failed',error);
 };
 try {
   let redraw=true;
@@ -124,11 +135,6 @@ try {
   });
   bus.on('cat:sound',cue=>{void effects?.play(cue);});
   bus.on('session',value=>{if(!value.playing)stopSounds();soundscape?.mute(!value.playing||paused||document.hidden);});
-  document.addEventListener('visibilitychange',()=>{
-    soundscape?.mute(document.hidden||paused||!playing);
-    if(document.hidden)stopSounds();
-    else if(playing&&effects)void mixer.context.resume().catch(()=>{});
-  });
   window.addEventListener('pagehide',stopSounds);
   let frameTime=0,frameDelta=0,previousDraw=0,drawFrames=0,frameSum=0,continuous=false,contextLost=false;
   let submittedView=false,presentedView=false;
@@ -349,11 +355,43 @@ try {
     else if(action==='Fill')bus.emit('notice',{text:target==='tap'&&holding.id==='water-bowl'?'Filling. Stay close to the tap until the bowl is full.':target==='water-bowl'?'Pick up the blue bowl and carry it to the tap.':'The water tap is ready. Bring the blue bowl here.'});
     else if(action==='Clean')bus.emit('notice',{text:'This station is tidy. Staff keep every cat comfortable.'});else bus.emit('notice',{text:'A lovely spot for a quiet cup.'});
   });
-  installOrientation(value=>{paused=value;soundscape?.mute(value||!playing||document.hidden);if(paused){stopSounds();maven?.reset();}loop.paused=value;loop.reset();syncInput();});
-  canvas.addEventListener('webglcontextlost',(event)=>{event.preventDefault();contextLost=true;void save();stopSounds();releaseFrame();submittedView=presentedView=false;delete body.dataset.catViewReady;previousDraw=0;});
-  canvas.addEventListener('webglcontextrestored',()=>{contextLost=false;redraw=true;});
-  mountShell(bus,visit,save,tranquility);mountAbout(buildInfo);
   const jukebox=new Jukebox(visit.settings.music,mixer,undefined,visit.settings.soundfont);
+  let obscured = false, blurred = false;
+  const syncPause = ():void => {
+    const wasPaused = paused;
+    paused = obscured || blurred || contextLost;
+    soundscape?.mute(paused || !playing);
+    if (paused !== wasPaused) {
+      if (paused) {
+        stopSounds();
+        maven?.reset();
+        void save();
+      }
+      if ((effects || jukebox.playing) && typeof AudioContext !== 'undefined') {
+        void (paused ? mixer.context.suspend() : mixer.context.resume()).catch(()=>{});
+      }
+    }
+    loop.paused = paused;
+    loop.reset();
+    frameTime = previousDraw = 0;
+    syncInput();
+  };
+  installOrientation(value => { obscured = value; syncPause(); });
+  if (buildInfo.channel === 'native') {
+    window.addEventListener('blur', () => { blurred = true; syncPause(); });
+    window.addEventListener('focus', () => { blurred = false; syncPause(); });
+  }
+  canvas.addEventListener('webglcontextlost',event=>{
+    event.preventDefault();contextLost=true;syncPause();releaseFrame();
+    submittedView=presentedView=false;delete body.dataset.catViewReady;
+    bus.emit('notice',{text:'Graphics paused. Waiting for your device to restore the café…'});
+  });
+  canvas.addEventListener('webglcontextrestored',()=>{
+    contextLost=false;syncPause();bus.emit('notice',{text:'The café is ready again.'});
+  });
+  mountShell(bus,visit,save,tranquility);mountAbout(buildInfo);
+  if (!study) mountTransfer(store,visit);
+  if (recoveryNotice) bus.emit('notice',{text:recoveryNotice});
   mountMusicPill(jukebox);
   bus.on('settings',value=>{
     mixer.setVolume(value.master);effects?.setVolume(value.effects);void jukebox.setVolume(value.music);
@@ -370,7 +408,7 @@ try {
   const loadResidents=async():Promise<Cast|undefined>=>{
     if(!lifebreather&&!flags.has('cats'))return;
     try{return await loadCast(tier,createRng('cafe'),display.renderer,lifebreather);}
-    catch(error){console.warn('The cats could not load',error);return;}
+    catch(error){console.warn('The cats could not load',error);if(lifebreather)throw error;return;}
   };
   // Ultra can decode the cast while its independent room-lighting worker traces.
   const [,gltf,loadedCast]=await Promise.all([roomReady,handLoader.loadAsync(assetUrl('art/hand.glb')),tier==='ultra'?loadResidents():roomReady.then(loadResidents)]);
@@ -404,7 +442,11 @@ try {
   camera.updateMatrixWorld();cast?.view?.(camera,cafe.lightHand,false,tier);
   display.render(scene,camera);await waitForGpu(gl);body.dataset.gpuReady='true';
   display.renderer.setAnimationLoop(time=>{
-    if(tierReloadPending)return;
+    if(tierReloadPending || contextLost)return;
+    if (body.dataset.phase === 'welcome') {
+      if (frameTime) { frameTime = previousDraw = 0; loop.reset(); }
+      return;
+    }
     continuous=!benchmarkDone||playing||!!cast?.residents.length;
     if(!continuous&&!redraw){if(previousDraw){previousDraw=0;loop.reset();}return;}
     redraw=false;frameDelta=frameTime&&!paused?Math.min(.1,Math.max(0,(time-frameTime)/1000)):0;frameTime=time;loop.frame(time);

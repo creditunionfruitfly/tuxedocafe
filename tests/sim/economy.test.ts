@@ -21,9 +21,19 @@ describe('economy pacing', () => {
   it('puts every perk within 20% of its target time to afford', () => {
     for (const [perk, target] of Object.entries(data.targets.medianMinutesToAfford)) {
       const minutes = result.medianMinutesToAfford[perk];
+      if (target === 0) { expect(minutes, perk).toBe(0); continue; }
       expect(minutes, perk).toBeGreaterThan(target * 0.8);
       expect(minutes, perk).toBeLessThan(target * 1.2);
     }
+  });
+
+  it('counts the welcome credit once and the first bin only after a full hour', () => {
+    const run = (hours:number) => simulateEconomy({...data, chores:{}}, { runs: 1, hours, seed:'bins', pettingBias:0 });
+    expect(run(.99).medianIncomePerHour).toBe(0);
+    expect(run(2)).toMatchObject({
+      medianIncomePerHour:10,
+      medianMinutesToAfford:{coffee:0, catnip:60, laser:60, feather:60, harness:120},
+    });
   });
 
   it('is deterministic for a seed', () => {

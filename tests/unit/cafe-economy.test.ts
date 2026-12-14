@@ -7,7 +7,7 @@ it('migrates the completed water lesson without retroactive pay or a second stip
  const visit=cleanVisit(migrateSave({schemaVersion:5,waterDone:true,settings:{timeMinutes:360}},freshVisit().schemaVersion,visitMigrations) as Visit);
  const game=new Economy(visit.ledger);
  game.begin(100);expect(game.due('food')).toBe(true);expect(game.due('water')).toBe(false);
- game.begin(900);expect(game.data.cash).toBe(10);
+ game.begin(900);expect(game.data.cash).toBe(5);
  expect(visit.settings.timeMinutes).toBe(360);
  game.finish('food');expect(game.due('litter')).toBe(true);
 });
@@ -18,8 +18,8 @@ it('requires a full real hour, including absences, with no stacked or repeated c
  expect(game.empty(100+3600000)).toBe(true);
  expect(game.empty(100+3600000)).toBe(false);
  const next=new Economy(restoreLedger(JSON.parse(JSON.stringify(game.data)),false));
- next.begin(100);expect(next.data.cash).toBe(60);expect(next.empty(10)).toBe(false);
- expect(next.empty(36000000)).toBe(true);expect(next.data.cash).toBe(110);
+ next.begin(100);expect(next.data.cash).toBe(15);expect(next.empty(10)).toBe(false);
+ expect(next.empty(36000000)).toBe(true);expect(next.data.cash).toBe(25);
  expect(next.empty(36000001)).toBe(false);
 });
 it('pays once per due job, then alternates trays at the combined cadence',()=>{
@@ -28,11 +28,11 @@ it('pays once per due job, then alternates trays at the combined cadence',()=>{
  for(const job of ['water','food','litter'] as const){
   expect(game.finish(job)).toBe(true);expect(game.finish(job)).toBe(false);
  }
- expect(game.data.cash).toBe(16);expect(game.data.tray).toBe(1);
+ expect(game.data.cash).toBe(11);expect(game.data.tray).toBe(1);
  expect(game.data.guide).toBe(4);
  const staff:string[]=[];
  for(let i=0;i<360*30;i++)game.step(1/30,job=>staff.push(job));
- expect(staff).toContain('water');expect(game.data.cash).toBe(16);
+ expect(staff).toContain('water');expect(game.data.cash).toBe(11);
 });
 it('staff take over at 120 seconds and an interrupted paid session never charges twice',()=>{
  const game=new Economy(newLedger());game.begin(30);
@@ -43,5 +43,5 @@ it('staff take over at 120 seconds and an interrupted paid session never charges
  expect(game.buy({kind:'coffee',remaining:180,seat:'table-2'},true)).toBe(true);
  const saved=new Economy(restoreLedger(game.data,false));saved.begin(200);
  expect(saved.data.session?.seat).toBe('table-2');
- expect(saved.buy({kind:'coffee',remaining:180},true)).toBe(false);expect(saved.data.cash).toBe(5);
+ expect(saved.buy({kind:'coffee',remaining:180},true)).toBe(false);expect(saved.data.cash).toBe(0);
 });

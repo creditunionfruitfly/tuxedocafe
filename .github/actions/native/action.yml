@@ -1,0 +1,49 @@
+name: Prepare the native build
+description: Fetch only runtime LFS files and regenerate the reviewed game locally
+inputs:
+  platform:
+    required: true
+    description: Native target
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+      with:
+        node-version-file: .nvmrc
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+      with:
+        python-version: '3.12'
+    - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+      if: inputs.platform == 'android'
+      with:
+        distribution: temurin
+        java-version: '17'
+    - shell: bash
+      env:
+        PLATFORM: ${{ inputs.platform }}
+      run: |
+        set -euo pipefail
+        git lfs pull --include 'public/assets/**'
+        npm ci
+        rustup toolchain install 1.95.0 --profile minimal
+        rustup default 1.95.0
+        case "$PLATFORM" in
+          macos) rustup target add aarch64-apple-darwin x86_64-apple-darwin;;
+          ios) rustup target add aarch64-apple-ios-sim aarch64-apple-ios;;
+          linux)
+            sudo apt-get update
+            sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libfuse2t64;;
+          android)
+            sdkmanager 'ndk;27.2.12479018' 'build-tools;35.0.0' 'platforms;android-36'
+            echo "NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+            rustup target add aarch64-linux-android x86_64-linux-android armv7-linux-androideabi i686-linux-android;;
+        esac
+        npm run assets
+        python -m pip install -r tools/audio/requirements.txt imageio-ffmpeg==0.8.2
+        mkdir -p candidate/bin
+        python -c "import imageio_ffmpeg,shutil,os; shutil.copy(imageio_ffmpeg.get_ffmpeg_exe(), 'candidate/bin/ffmpeg'+('.exe' if os.name=='nt' else ''))"
+        export PATH="$PWD/candidate/bin:$PATH"
+        python tools/audio/author-placeholder.py
+        python tools/audio/author-bank.py
+        python tools/audio/author-c64.py
+        git diff --exit-code -- src-tauri/Cargo.lock

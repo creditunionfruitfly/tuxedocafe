@@ -26,7 +26,7 @@ export const visitMigrations: Migrations = {
 export function cleanVisit(value: Visit): Visit {
   const fresh=freshVisit();
   const p=value.profile;
-  if(p && typeof p.name==='string' && p.name.trim() && typeof p.pronouns==='string' && /^#[\da-f]{6}$/i.test(p.skin) && /^#[\da-f]{6}$/i.test(p.sleeve)) fresh.profile={...p,name:p.name.trim().slice(0,24),pronouns:p.pronouns.slice(0,32)};
+  if(p && typeof p.name==='string' && p.name.trim() && typeof p.pronouns==='string' && typeof p.skin==='string' && typeof p.sleeve==='string' && /^#[\da-f]{6}$/i.test(p.skin) && /^#[\da-f]{6}$/i.test(p.sleeve)) fresh.profile={skin:p.skin,sleeve:p.sleeve,name:p.name.trim().slice(0,24),pronouns:p.pronouns.slice(0,32)};
   fresh.settings=cleanSettings(value.settings??{});fresh.waterDone=value.waterDone===true;
   fresh.ledger=restoreLedger(value.ledger,fresh.waterDone);return fresh;
 }
