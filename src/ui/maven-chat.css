@@ -1,0 +1,36 @@
+.maven-chat,.maven-receipt{
+  color:#1f4641;background:white;border:6px solid white;border-radius:38px;
+  box-shadow:inset 0 0 0 2px #518970,0 12px 46px #102d2880;
+  font:800 clamp(16px,1.6vw,22px)/1.34 "Nunito Maven",system-ui,sans-serif;
+}
+.maven-chat{inset:auto 0 max(4dvh,env(safe-area-inset-bottom)) 0;width:min(840px,92vw);max-height:88dvh;padding:16px 30px 16px 16px;margin:0 auto}
+.maven-chat[open],.maven-note,.maven-receipt{display:flex;gap:16px;align-items:center}
+.maven-chat::backdrop{background:linear-gradient(transparent 20%,#122e2740)}
+.maven-face{width:clamp(100px,21vw,178px);aspect-ratio:1;flex:none;background-size:400% 300%;border-radius:36%}
+.maven-chat section{flex:1}
+#maven-name{display:inline-block;background:#225e4b;color:white;font-size:.79em;padding:4px 18px;border-radius:22px;letter-spacing:.045em}
+.maven-chat p{font:inherit;color:inherit;margin:8px 0 14px;text-wrap:pretty}
+.maven-chat nav{display:flex;gap:7px;flex-wrap:wrap}
+.maven-chat button{border:1px solid #a4cbbb;border-radius:24px;background:#ebf6ee;color:#214a40;min-height:44px;font-size:max(.74em,14px);padding:6px 14px}
+.maven-chat button:first-child:not([data-perk]){background:#25624e;color:white}
+.maven-chat button:hover,.maven-chat button:focus-visible{background:#ffebbb!important;color:#533a22!important}
+.maven-receipt{position:fixed;top:4%;left:50%;transform:translateX(-50%);padding:5px 22px 5px 8px;z-index:6;font-size:15px;pointer-events:none}
+.maven-note .maven-face,.maven-receipt .maven-face{width:68px}
+.maven-note{font:800 16px "Nunito Maven",system-ui;color:#265540}
+.left-handed :is(.maven-chat,.maven-note,.maven-receipt,.maven-chat nav){flex-direction:row-reverse}
+.left-handed .maven-chat{padding-inline:30px 16px}
+body:has(.maven-chat[open],.shop[open] .maven-note) #cat-caption{top:5%;bottom:auto}
+body:has(.maven-chat[open]) :is(#wallet,#chore-card,.play-buttons,#reticle){visibility:hidden}
+@media(max-height:520px){
+  body .maven-chat[open]{width:95vw;bottom:2dvh;padding:12px 18px;gap:10px;border-radius:28px;font-size:16px}
+  .maven-chat .maven-face{width:clamp(84px,28dvh,124px)}
+  .maven-chat nav{gap:5px}
+  .maven-chat p{margin:4px 0 8px}
+  .maven-chat button{padding:4px 10px}
+  .shop:has(.maven-note){padding-block:12px}
+  .shop:has(.maven-note) h2{font-size:22px;margin:4px 0}
+  .maven-note .maven-face,.maven-receipt .maven-face{width:48px}
+}
+body:is([data-location=downtown],[data-carry]:not([data-carry=""]),[data-closeup]:not([data-closeup=""])) #find-maven{display:none}
+body #radial-menu[data-target=maven]{--hit-x:70vw!important;--hit-y:52dvh!important}
+body.left-handed #radial-menu[data-target=maven]{--hit-x:30vw!important}

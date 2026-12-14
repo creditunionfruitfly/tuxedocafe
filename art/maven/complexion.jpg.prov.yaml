@@ -1,0 +1,6 @@
+source: Original skin study guided by the owner's Maven character sheet (Barista.jpeg)
+tool: OpenAI ImageGen
+date: '2026-12-14'
+license: original
+author_role: master
+notes: Neutral diffuse reference for complexion, brows and freckles projected onto the custom facial UV. Eyes and expression topology are modeled separately.

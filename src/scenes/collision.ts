@@ -5,7 +5,7 @@ function footprint({x,z}:{x:number;z:number},w:number,d:number):Box2 {
   return { minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2 };
 }
 const {counter,tables,sofa,bin}=layout;
-export const FURNITURE: readonly Box2[] = [
+export const STAFF_FURNITURE: readonly Box2[] = [
   footprint(counter,counter.width,counter.depth),
   ...tables.map(t=>footprint(t,1.30,1.30)),
   { minX: 3.2, maxX: 4.2, minZ: -2.7, maxZ: -1.7 },
@@ -18,6 +18,10 @@ export const FURNITURE: readonly Box2[] = [
   // Fixed home footprints even while the player carries a bowl.
   { minX: 1.15, maxX: 1.65, minZ: -.95, maxZ: -.45 },
   { minX: 1.65, maxX: 2.15, minZ: -.95, maxZ: -.45 },
+];
+// The wider staff opening does not expand the patron or resident navigation mesh.
+export const FURNITURE:readonly Box2[]=[
+  {...STAFF_FURNITURE[0]!,maxX:layout.patronCounterLimit},...STAFF_FURNITURE.slice(1)
 ];
 export function blocked(x: number, z: number, box: Box2, radius: number): boolean {
   const nx = Math.max(box.minX, Math.min(box.maxX, x)); const nz = Math.max(box.minZ, Math.min(box.maxZ, z));

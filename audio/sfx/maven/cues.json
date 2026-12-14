@@ -1,0 +1,47 @@
+{
+  "minimumGapMs": 3200,
+  "slotSeconds": 0.75,
+  "gestures": [
+    {
+      "id": "hum",
+      "moods": [
+        "welcoming",
+        "cheerful",
+        "affectionate"
+      ],
+      "caption": "Maven hums in agreement",
+      "first": 0,
+      "takes": 3
+    },
+    {
+      "id": "wonder",
+      "moods": [
+        "thoughtful",
+        "surprised",
+        "focused"
+      ],
+      "caption": "Maven murmurs curiously",
+      "first": 3,
+      "takes": 3
+    },
+    {
+      "id": "laugh",
+      "moods": [
+        "laughing"
+      ],
+      "caption": "Maven laughs softly",
+      "first": 6,
+      "takes": 3
+    },
+    {
+      "id": "sigh",
+      "moods": [
+        "concerned",
+        "apologetic"
+      ],
+      "caption": "Maven sighs sympathetically",
+      "first": 9,
+      "takes": 3
+    }
+  ]
+}

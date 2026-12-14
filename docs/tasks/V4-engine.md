@@ -1,0 +1,6 @@
+# Maven on shift
+Role: Engine Engineer
+Own src/maven/** (simulation), src/cats/{brain,mover,resident,encounter}.ts, src/scenes/navigation.ts, src/economy/cafe.ts, tests/unit/maven-shift*.test.ts, tools/engine/maven-shift* and data/maven-shift.json with Master. Read src/{core,scenes,cats,interaction,economy,save}/**, src/main.ts, data/*.json and related tests as needed. Implement fixed-step staff routing, station deadlines, safety, autonomous routines and voluntary cuddles per approved plan. Coordinate wiring with Master who owns main, player collision, animation runtime and layout. Preserve ledger, saves and resident art.
+Budget: existing Phone frame, bounded 30 Hz work. Model tier GPT-6. Acceptance: npm run check, npm run sim:economy, long seeded shift simulations.
+
+Animation subtask (dedicated Engine Engineer). Own src/anim/maven*.ts and tests/unit/maven-motion*.test.ts. Author motion and expression data for Master to integrate as data/maven-motion.json. Read src/maven/**, src/core/**, public/assets/art/maven/**, tools/art/maven/** and data/{maven-*,behavior,cafe-layout}.json. Implement the approved animation library, FK and IK, additive expressions, gaze, springs and prop choreography. Master supplies the GLTF and positioning, game and inspection links. Verify with npm run check and motion review.

@@ -82,6 +82,6 @@ export async function applyCafeLightBake(doc: Document): Promise<void> {
   const output = 'public/assets/art/lighting'; mkdirSync(output, { recursive: true });
   writeFileSync(`${output}/cafe-daylight.png`, png);
   writeFileSync(`${output}/cafe-daylight.json`, JSON.stringify({ signature, resolution: bake.resolution, exposure: bake.exposure, probes: bake.probes, metadata: bake.metadata }));
-  for (const name of ['cafe-daylight.png', 'cafe-daylight.json']) writeFileSync(`${output}/${name}.prov.yaml`, `source: ${SOURCE}\ntool: Blender Cycles offline irradiance bake\ndate: '2026-12-13'\nlicense: original\nauthor_role: artist\n`);
+  for (const name of ['cafe-daylight.png', 'cafe-daylight.json']) writeFileSync(`${output}/${name}.prov.yaml`, `source: ${SOURCE}\ntool: Blender Cycles offline irradiance bake\ndate: '2026-12-14'\nlicense: original\nauthor_role: artist\n`);
   console.log(`Cafe light bake: ${bake.resolution}px, ${records.length} static primitives; movable props and pines excluded`);
 }

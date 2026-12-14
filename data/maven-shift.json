@@ -1,0 +1,13 @@
+{
+  "radius": 0.25, "speed": 1.16, "turnRate": 3.5, "prepare": 0.39, "slowFraction": 0.68,
+  "planAhead": 22, "recheck": 0.2, "anticipation": 0.32, "yieldSeconds": 0.65, "giveUp": 5,
+  "tripMin": 90, "tripMax": 180, "visit": 8, "counterMin": 3, "counterMax": 7,
+  "home": {"x": -2.84, "z": -5.34}, "espressoX": -3.65,
+  "aisle": {"minX": -4.95, "maxX": -0.34, "minZ": -6.12, "maxZ": -4.92},
+  "service": {"water": 4, "food": 5, "litter": 4, "rake": 3},
+  "cuddle": {
+    "range": 3.4, "maxStress": 0.23, "maxMeter": 0.3, "socialWeight": 1.2, "curiosity": 0.6,
+    "cooldown": 160, "approach": 8, "crouch": 0.9, "offer": 0.65, "rise": 1.4,
+    "cradle": 4.2, "lower": 1.55, "release": 1, "height": 1.01, "inset": 0.32
+  }
+}
