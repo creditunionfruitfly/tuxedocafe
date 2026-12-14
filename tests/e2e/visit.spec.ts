@@ -40,7 +40,9 @@ async function jump(page:Page,isMobile:boolean,x:number,z:number):Promise<void>{
 test('first visit, accessibility and profile survive a reload',async({page},info)=>{
  await enter(page,info);await page.locator('.top-settings').click();
  await expect(page.getByLabel('Master volume')).toHaveValue('1');
- await page.locator('input[name="leftHanded"]').check();await page.locator('input[name="holdToggle"]').check();await page.locator('input[name="reducedMotion"]').check();await page.locator('#close-settings').click();await expect(page.locator('body')).toHaveClass(/left-handed/);await page.reload();await expect(page.locator('#start')).toHaveText('Continue your visit');await expect(page.locator('#returning')).toContainText('River');await page.locator('#start').click();await page.screenshot({path:info.outputPath('first-visit.png')});
+ await page.locator('input[name="leftHanded"]').check();await page.locator('input[name="holdToggle"]').check();await page.locator('input[name="reducedMotion"]').check();await page.locator('#close-settings').click();await expect(page.locator('body')).toHaveClass(/left-handed/);await page.reload();
+ await expect(page.locator('body')).toHaveAttribute('data-ready','true',{timeout:STARTUP_TIMEOUT});
+ await expect(page.locator('#start')).toHaveText('Continue your visit');await expect(page.locator('#returning')).toContainText('River');await page.locator('#start').click();await page.screenshot({path:info.outputPath('first-visit.png')});
 });
 test('time slider updates the café in place, persists, and device-clock reset clears a review override',async({page,isMobile},info)=>{
  await page.goto('./?tier=low&time=00:30&weather=clear&flags=cats');

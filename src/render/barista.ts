@@ -1,8 +1,9 @@
-import { CanvasTexture, CircleGeometry, Group, Mesh, MeshBasicMaterial, SkinnedMesh, Texture } from 'three';
+import { CanvasTexture, CircleGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, SkinnedMesh, Texture } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { optionalAssetUrl } from '../core/assets.ts';
 import type { Tier } from '../core/tiers.ts';
+import { addMaterialPatch } from './shaders/material-patches.ts';
 
 export const mavenLod=(tier:Tier)=>tier==='ultra'?0:tier==='desktop'||tier==='high'?1:tier==='low'?3:2;
 
@@ -19,7 +20,22 @@ function contact(){
   return oval;
 }
 
-export async function barista(tier:Tier,exact=false){
+// The last GI probe lies in front of the service aisle. Approximate the
+// broad light scattered from the cream counter and window in deep shade.
+// Apply before AO so lids and folds keep their contact shading.
+function counterBounce(material:MeshStandardMaterial){
+  addMaterialPatch(material,{key:'maven-counter-bounce',apply(shader){
+    const marker='#include <aomap_fragment>';
+    shader.fragmentShader=shader.fragmentShader.replace(marker,`
+      vec3 barNormal = inverseTransformDirection(normal, viewMatrix);
+      float wrap = clamp(0.28 + 0.72 * dot(barNormal, vec3(0.56, 0.42, 0.714)), 0.0, 1.0);
+      vec3 fill = vec3(0.12, 0.083, 0.068) + vec3(0.52, 0.48, 0.43) * wrap;
+      reflectedLight.indirectDiffuse = max(reflectedLight.indirectDiffuse, material.diffuseColor * fill);
+      ${marker}`);
+  }});
+}
+
+export async function barista(tier:Tier,exact=false,inCafe=!exact){
   const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   for(let lod=mavenLod(tier);lod<=3;lod++){
     const url=optionalAssetUrl('art/maven/maven_lod'+lod+'.glb');
@@ -32,6 +48,7 @@ export async function barista(tier:Tier,exact=false){
       let triangles=0;
       scene.traverse(n=>{
         if(n instanceof Mesh){
+          if(inCafe&&n.material instanceof MeshStandardMaterial)counterBounce(n.material);
           if(n instanceof SkinnedMesh){n.frustumCulled=false;n.castShadow=tier==='ultra';}
           n.receiveShadow=tier==='ultra';
           triangles+=(n.geometry.index?.count??n.geometry.attributes.position!.count)/3;

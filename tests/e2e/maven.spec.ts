@@ -89,3 +89,26 @@ test('a missing staff model leaves the café and its usual shopping route playab
   await page.locator('[data-perk=coffee]').click();
   await expect(page.locator('#purchase')).toBeEnabled();
 });
+
+test('profile and overhead inspection preserve the paused face when the tab changes',async({page,isMobile})=>{
+  test.skip(isMobile,'The same studio controls run in both layouts.');
+  const errors:string[]=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+  await page.goto('./?lookdev=maven&tier=low&view=face&play=0&mood=cheerful');
+  await expect(page.locator('body')).toHaveAttribute('data-ready','true',{timeout:STARTUP_TIMEOUT});
+  const studio=page.locator('#fitting');
+  await studio.getByRole('button',{name:'Profile',exact:true}).click();
+  await expect(studio.locator('output')).toContainText('90°');
+  await studio.getByRole('button',{name:'Above',exact:true}).click();
+  await expect(studio.locator('output')).toContainText('45°');
+  await page.keyboard.press('h');
+  const shot=()=>page.locator('#view').screenshot();
+  const portrait=await shot();
+  await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+  expect((await shot()).equals(portrait)).toBe(true);
+  await page.keyboard.press('h');
+  await studio.getByRole('button',{name:'Spin',exact:true}).click();
+  await expect(studio.locator('output')).not.toContainText('· 45°');
+  expect(errors).toEqual([]);
+});

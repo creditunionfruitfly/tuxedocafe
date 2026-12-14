@@ -32,7 +32,7 @@ export async function studio(query:URLSearchParams){
     const url=new URL(location.href);url.searchParams.set(key,value);location.assign(url.href);
   };
   nav.append(selector('View',modes,mode,v=>reload('view',v.toLowerCase())),selector('Tier',Object.keys(TIER_CONFIG),tier,v=>reload('tier',v)));
-  const model=await barista(tier,true).catch(()=>null);
+  const model=await barista(tier,true,demo).catch(()=>null);
   if(!model){readout.textContent='This model could not load. Try a different tier.';return;}
   const {root,scene:character}=model;
   const motion=new MavenMotion(root,tier);
@@ -71,7 +71,7 @@ export async function studio(query:URLSearchParams){
   }
   orbit.enablePan=true;orbit.minDistance=.23;orbit.maxDistance=12;orbit.update();
   let angle=Number(query.get('angle'))||0,paused=query.get('play')==='0',reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let spin=mode==='Turntable'&&!query.has('angle')&&!reduced,elapsed=0;
+  let spin=mode==='Turntable'&&!query.has('angle')&&!reduced&&!paused,elapsed=0;
   const pose:MavenPose={action:motionNames.find(v=>v===query.get('clip'))??'idle',actionSeconds:0,speed:0,lift:0,target:null,gaze:null,
     mood:moods.find(v=>v===query.get('mood'))??'neutral',scale:1};
   const button=(where:Element,text:string,fn:(b:HTMLButtonElement)=>void)=>{
@@ -124,7 +124,10 @@ export async function studio(query:URLSearchParams){
       portrait(sample,pose.mood);plates.append(sample);
       emotions.addEventListener('change',()=>portrait(sample,pose.mood));
     }
-    const rotate=button(transport,spin?'Stop spin':'Spin',b=>{spin=!spin;b.textContent=spin?'Stop spin':'Spin';});
+    const rotate=button(transport,spin?'Stop spin':'Spin',b=>{
+      spin=!spin;b.textContent=spin?'Stop spin':'Spin';
+      if(spin&&paused)play.click();
+    });
     const rotateStep=(step:number)=>{spin=false;rotate.textContent='Spin';angle=(Math.round(angle/15)*15+step+360)%360;};
     button(transport,'−15°',()=>rotateStep(-15));button(transport,'+15°',()=>rotateStep(15));
     if(face){
@@ -135,7 +138,7 @@ export async function studio(query:URLSearchParams){
     button(transport,reduced?'Motion reduced':'Full motion',b=>{reduced=!reduced;settle();b.textContent=reduced?'Motion reduced':'Full motion';});
     settle();
   }
-  button(transport,paused?'Play':'Pause',b=>{paused=!paused;b.textContent=paused?'Play':'Pause';});
+  const play=button(transport,paused?'Play':'Pause',b=>{paused=!paused;b.textContent=paused?'Play':'Pause';});
   button(transport,'Restart',()=>location.reload());
   function clean(){review.classList.toggle('clean');}
   button(transport,'Hide · H',clean);
@@ -167,7 +170,7 @@ export async function studio(query:URLSearchParams){
     const note='LOD '+model.lod+' · '+model.triangles.toLocaleString('en-US')+' triangles · '+(demo?elapsed.toFixed(1)+' s · '+pose.action:Math.round(angle)+'°');
     if(readout.textContent!==note)readout.textContent=note;
   });
-  document.addEventListener('visibilitychange',()=>{loop.reset();motion.reset();});
+  document.addEventListener('visibilitychange',()=>{loop.reset();if(!paused)motion.reset();});
   display.renderer.setAnimationLoop(t=>loop.frame(t));
   window.addEventListener('pagehide',ev=>{
     if(ev.persisted)return;
