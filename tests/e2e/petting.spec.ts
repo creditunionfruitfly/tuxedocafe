@@ -59,6 +59,7 @@ test('the menu brings a distant willing resident within reach for held and mirro
   await menu.locator('[data-id=back]').click();
   await menu.locator('[data-id=perks]').click();
   await menu.locator('[data-id="perk:Coffee"]').click();
+  await page.locator('#preview').click();
   const studio = page.getByRole('dialog', { name: 'Perk preview' });
   await expect(studio).toBeVisible({ timeout: 15_000 });
   await studio.getByText('Show grip').click();

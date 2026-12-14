@@ -1,7 +1,7 @@
 import type { GameEvents } from '../core/events.ts';
 
 const names: Record<string, string> = {
-  door: 'Café door', 'water-bowl': 'Water bowl', 'food-bowl': 'Food bowl', scoop: 'Scoop', tap: 'Tap',
+  bin:'Trash can', sofa:'Sofa', counter:'Café counter', door: 'Café door', 'water-bowl': 'Water bowl', 'food-bowl': 'Food bowl', scoop: 'Scoop', tap: 'Tap',
   'litter-1': 'Litter box', 'litter-2': 'Litter box', 'table-1': 'Table', 'table-2': 'Table', floor: 'Floor',
 };
 

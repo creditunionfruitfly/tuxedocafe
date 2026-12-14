@@ -1,3 +1,6 @@
+import { activitySounds } from './audio/activity.ts';
+import { stationTargets } from './scenes/stations.ts';
+import { activities } from './interaction/activities.ts';
 import roster from '../data/cats.json' with { type:'json' };
 import buildInfo from 'virtual:build-info';
 import './ui/styles.css';
@@ -45,9 +48,18 @@ async function boot():Promise<void>{
 const body=document.body,bus=new EventBus();
 const stamp=document.querySelector<HTMLElement>('#build-stamp');if(stamp)stamp.textContent=formatStamp(buildInfo);
 const flags=parseFlags(buildInfo.flags,location.search,console.warn,cafeDefaults);body.dataset.flags=[...flags].join(',');
-const lifebreather=flags.has('lifebreather');
+const lifebreather=flags.has('lifebreather'),tranquility=flags.has('tranquility');
+let life:ReturnType<typeof activities>|undefined;
 const store=new SaveStore(buildInfo.channel,browserStorage(),freshVisit,visitMigrations,text=>bus.emit('notice',{text}));
 await store.open();const visit=cleanVisit(await store.load('visit'));const save=():Promise<void>=>store.save('visit',visit);
+store.onConflict=()=>{
+  bus.emit('session',{playing:false});
+  const conflict=document.createElement('dialog');conflict.className='glass shop';
+  conflict.innerHTML='<h2>A newer visit is open</h2><p>Another tab saved your café. Reload to continue with the latest balance and progress.</p><button class="primary">Reload visit</button>';
+  document.body.append(conflict);conflict.oncancel=e=>e.preventDefault();
+  conflict.querySelector('button')!.onclick=()=>location.reload();conflict.showModal();
+};
+window.addEventListener('storage',e=>{if(e.key?.endsWith(':visit'))store.current('visit');});
 watchUpdates(buildInfo,save,reload=>{const button=document.querySelector<HTMLButtonElement>('#update');if(button){button.hidden=false;button.onclick=reload;}});
 let rendererReady=false;
 const failBoot=(error:unknown):void=>{
@@ -57,7 +69,9 @@ try {
   let redraw=true;
   const canvas=document.querySelector<HTMLCanvasElement>('#view')!,display=createRenderer(canvas),cafe=createCafe(display.renderer,{lifebreather,invalidate:()=>{redraw=true;},timeMinutes:()=>visit.settings.timeMinutes}),{scene,camera}=cafe;
   rendererReady=true;const player=new Player(),holding=new HoldDrag(),water=new TapFill();water.completed=visit.waterDone;
-  const targets=[makeProxy('water-bowl',[1.4,.13,-.7],[.5,.26,.5],['Pick up','Fill']),makeProxy('food-bowl',[1.9,.13,-.7],[.45,.26,.45],['Pick up','Fill']),makeProxy('tap',[-2,1.2,-3.55],[.9,.65,.75],['Fill']),makeProxy('litter-1',[4.25,.2,-3.6],[.8,.4,.55],['Clean']),makeProxy('litter-2',[4.25,.2,-4.3],[.8,.4,.55],['Clean']),makeProxy('scoop',[4.65,.4,-3.9],[.35,.25,.5],['Pick up']),makeProxy('table-1',[-2,.75,-.6],[1.3,.12,1.3],['Place']),makeProxy('table-2',[.5,.75,-3.1],[1.3,.12,1.3],['Place'])];
+  const targets=stationTargets();
+  // The bag and scoop are used in the station close-ups.
+  holding.placements.delete('food-bowl');holding.placements.delete('scoop');
   if(lifebreather)targets.push(makeProxy('door',[0,1.11,2.98],[1.2,2.22,.1],['Go outside']));
   const indoor=targets.slice();
   let street:Awaited<ReturnType<typeof import('./scenes/downtown.ts').downtown>>|undefined;
@@ -65,17 +79,17 @@ try {
   let soundscape:ReturnType<typeof import('./audio/street.ts').createStreetSound>|undefined;
   const targetMap=new Map(targets.map(target=>[target.id,target]));
   const catView=new CatView(camera),updateLids=mountCatView(bus);
-  const radial=mountRadialMenu(bus,()=>visit.settings.holdToggle),keyboard=installKeys(radial.select,()=>!!catView.target||previewing);
+  const radial=mountRadialMenu(bus,()=>visit.settings.holdToggle),keyboard=installKeys(radial.select,()=>!!catView.target||previewing||!!life?.locked());
   const hand=createHand(camera),guided=lifebreather?new GuidedTouch(hand,visit.settings,()=>!!holding.id):undefined;
   const closeup=new CloseUp(bus,()=>visit.settings.reducedMotion,()=>visit.settings.leftHanded,()=>visit.settings.catMode,guided);let cast:Cast|null=null;
   // Any tap on a cat opens its close-up; a tap elsewhere during one steps back out.
-  const tapCat=(ray:Parameters<CloseUp['pick']>[0]):boolean=>{if(street||loadingStreet||holding.id)return false;if(closeup.target){closeup.exit();return true;}const hit=pointer.hit();
+  const tapCat=(ray:Parameters<CloseUp['pick']>[0]):boolean=>{if(life?.placing){life.place(ray);return true;}if(street||loadingStreet||holding.id||life?.busy)return false;if(closeup.target){closeup.exit();return true;}const hit=pointer.hit();
     const cat=cast&&closeup.pick(ray,cast.residents,undefined,hit?.target.kind==='object'?ray.origin.distanceTo(hit.point):Infinity);
     if(!cat)return false;closeup.enter(cat,{x:player.x,z:player.z});return true;};
   const pointer=installPointer(canvas,camera,player,targets,bus,holding,water,visit.settings,tapCat,ray=>{
-    if(street||loadingStreet)return;
+    if(street||loadingStreet||life?.busy)return;
     const cat=cast&&closeup.pick(ray,cast.residents,Infinity);if(cat)enterCatView(cat);
-  });
+  },()=>!!life?.busy);
   const gl=display.renderer.getContext() as WebGL2RenderingContext,probe=probeDevice(gl),benchmark=new TierBenchmark();
   const override=parseTier(new URLSearchParams(location.search).get('tier')),requestedTier=override??parseTier(visit.settings.tier);
   let tier=requestedTier??(probe.mobile?'phone':'desktop');
@@ -85,7 +99,8 @@ try {
   const foley=new CatFoley(bus),clearCaptions=mountCatCaptions(bus,visit.settings.captions);
   const head=new Vector3(),orientation=new Quaternion();
   let effects:CatPlayer|undefined;
-  const stopSounds=():void=>{effects?.stopAll();foley.reset();clearCaptions();};
+  const sounds=activitySounds(bus,mixer,visit.settings);
+  const stopSounds=():void=>{sounds.stop();effects?.stopAll();foley.reset();clearCaptions();};
   document.querySelector('#start')!.addEventListener('click',()=>{
     if(!cast||typeof AudioContext==='undefined')return;
     try{
@@ -103,7 +118,7 @@ try {
   window.addEventListener('pagehide',stopSounds);
   let frameTime=0,frameDelta=0,previousDraw=0,drawFrames=0,frameSum=0,continuous=false,contextLost=false;
   let submittedView=false,presentedView=false;
-  const syncInput=():void=>{pointer.active(playing&&!paused&&!catView.target&&!previewing&&!loadingStreet);keyboard.keys.clear();redraw=true;};
+  const syncInput=():void=>{pointer.active(playing&&!paused&&!catView.target&&!previewing&&!loadingStreet&&!life?.locked());keyboard.keys.clear();redraw=true;};
   const enterCatView=(cat:Resident):void=>{
     if(!playing||paused||catView.target||!visit.settings.catMode)return;
     closeup.exit(true);player.park();catView.enter(cat);syncInput();
@@ -116,14 +131,19 @@ try {
   };
   bus.on('radial:select',({id})=>{if(id==='cat-view'&&closeup.target)enterCatView(closeup.target);});
   bus.on('cat-view:exit',leaveCatView);
-  bus.on('radial:select',({id})=>{
-    if(!lifebreather||!id.startsWith('perk:')||!closeup.target||previewing)return;
-    const selected=roster.cats.find(c=>c.id===closeup.target?.id);
-    previewing=true;closeup.exit();player.park();syncInput();stopSounds();
+  let previewBuild:string|undefined;
+  const preview=(kind:string)=>{
+    previewing=true;player.park();syncInput();stopSounds();
     void import('./scenes/perks.ts').then(({previewPerks})=>
-      previewPerks(id.slice(5),{...visit.settings,...visit.profile,build:selected?.model.build}))
+      previewPerks(kind.charAt(0).toUpperCase()+kind.slice(1),{...visit.settings,...visit.profile,build:previewBuild}))
       .catch(()=>bus.emit('notice',{text:'Couldn’t load the preview. Try again from Perks.'}))
       .finally(()=>{previewing=false;syncInput();canvas.focus({preventScroll:true});});
+  };
+  bus.on('radial:select',({id})=>{
+    if(!lifebreather||!id.startsWith('perk:')||!closeup.target||previewing)return;
+    previewBuild=roster.cats.find(c=>c.id===closeup.target?.id)?.model.build;
+    closeup.exit();player.park();
+    if(life)life.select(id.slice(5));else preview(id.slice(5));
   });
   let pendingFrame:WebGLSync|null=null;
   const releaseFrame=():void=>{
@@ -136,12 +156,14 @@ try {
   };
   const forwardVector=new Vector3(),focusPoint=new Vector3();
   const loop=new FixedLoop(dt=>{
+    if(document.hidden)return;
     guided?.restore();hand.step(dt);
-    cast?.step(dt,playing&&!street?{x:player.x,z:player.z}:null);closeup.step(dt,{x:player.x,z:player.z});body.dataset.closeup=closeup.target?.id??'';
+    if(playing&&!previewing&&!loadingStreet)life?.step(dt);
+    cast?.step(dt,playing&&!street&&!life?.seated.active?{x:player.x,z:player.z}:null);closeup.step(dt,{x:player.x,z:player.z});body.dataset.closeup=closeup.target?.id??'';
     if(guided)body.dataset.touchZone=guided.contact??'';
     if(cast?.encounters)body.dataset.encounter=cast.encounters.summary;
     if(playing&&cast&&!street&&!previewing&&!document.hidden)foley.step(dt,cast.residents);
-    if(!playing||catView.target||loadingStreet||previewing)return;
+    if(!playing||catView.target||loadingStreet||previewing||life?.locked())return;
     const k=keyboard.keys;const stick=pointer.stick;if(!closeup.target)player.step(dt,Math.max(-1,Math.min(1,Number(k.has('d'))-Number(k.has('a'))+stick.side)),Math.max(-1,Math.min(1,Number(k.has('w'))-Number(k.has('s'))+stick.forward)));player.steer(dt,Number(k.has('arrowleft'))-Number(k.has('arrowright')),Number(k.has('arrowup'))-Number(k.has('arrowdown')));
     pointer.step(dt);bus.emit('player',{x:player.x,z:player.z});body.dataset.player=`${player.x.toFixed(2)},${player.z.toFixed(2)}`;
     body.dataset.carry=holding.id??'';body.dataset.look=`${player.yaw.toFixed(3)},${player.pitch.toFixed(3)},${player.lean.toFixed(3)}`;
@@ -164,6 +186,8 @@ try {
       // Leaning never pushes the near plane through a wall when the patron faces it.
       forwardVector.set(0,0,-player.lean).applyQuaternion(camera.quaternion);camera.position.add(forwardVector);if(street)street.clamp(camera,player.x,player.z);else{camera.position.x=Math.max(ROOM.minX+.1,Math.min(ROOM.maxX-.1,camera.position.x));camera.position.z=Math.max(ROOM.minZ+.1,Math.min(ROOM.maxZ-.1,camera.position.z));}closeup.apply(camera);camera.aspect=aspect;camera.updateProjectionMatrix();camera.updateMatrixWorld();
     }
+    if(life?.seated.active){life.seated.render(camera,aspect,alpha);updateLids(life.seated.blink,false);cafe.updateLighting(camera.position.x,camera.position.y,camera.position.z);}
+    life?.project(playing&&!street&&!watched&&!closeup.target);
     if(effects&&cast)for(const cat of cast.residents){
       if(!effects.tracking(cat.id))continue;
       // Keep the resident's own voice centered when watching through its eyes.
@@ -171,7 +195,7 @@ try {
       else{cat.eyes(head,orientation);head.applyMatrix4((watched?catView.camera:camera).matrixWorldInverse);}
       effects.position(cat.id,head.x,head.y,head.z);
     }
-    hand.update(playing&&!watched,!!holding.id,visit.settings.leftHanded);
+    hand.update(playing&&!watched&&!life?.seated.active,!!holding.id||!!life?.aiming,visit.settings.leftHanded);
     const subject=closeup.target?.root;
     if(subject){focusPoint.copy(subject.position);focusPoint.y+=.24*subject.scale.x;focusPoint.applyMatrix4(camera.matrixWorldInverse);}
     if(contextLost)return;
@@ -211,7 +235,7 @@ try {
       cast?.view?.(watched?catView.camera:camera,cafe.lightHand,playing,tier,closeup.target);
       cafe.updateShadows(tier);
     }
-    display.render(street?.world??scene,watched?catView.camera:camera,watched?1.8:subject?-focusPoint.z:undefined);
+    display.render(street?.world??scene,watched?catView.camera:camera,watched?1.8:life?.seated.active?life.seated.focus:subject?-focusPoint.z:undefined);
     if(watched)submittedView=true;
     // Keep the cast (including its title-screen idle) from queuing draws ahead of input.
     if(!benchmarkDone||cast?.residents.length||(tier==='low'&&playing)){
@@ -236,7 +260,7 @@ try {
   bus.on('profile',profile=>hand.customize(profile.skin,profile.sleeve));
   bus.on('player',({x,z})=>{if(!street)cafe.updateLighting(x,1.3,z);});
   async function crossDoor(){
-    if(loadingStreet||holding.id||!playing||closeup.target)return;
+    if(loadingStreet||holding.id||!playing||closeup.target||life?.busy)return;
     loadingStreet=true;pointer.active(false);player.park();
     try{
       if(street){
@@ -271,6 +295,8 @@ try {
     if(!pointer.interact(target,action))return;
     if(target==='door'){void crossDoor();return;}
     body.dataset.lastAction=`${target}:${action}`;
+    if(life&&target!=='water-bowl'&&target!=='tap'&&action!=='Place'){life.action(target);return;}
+    if(action==='Place'){if(!water.filled&&!visit.waterDone)bus.emit('notice',{text:'Bring the blue bowl to the tap to fill it.'});return;}
     if(action==='Pick up'){bus.emit('notice',{text:'Carrying. Walk to the tap, choose Fill, then return to the mat and choose Place.'});}
     else if(action==='Fill')bus.emit('notice',{text:target==='tap'&&holding.id==='water-bowl'?'Filling. Stay close to the tap until the bowl is full.':target==='water-bowl'?'Pick up the blue bowl and carry it to the tap.':'The water tap is ready. Bring the blue bowl here.'});
     else if(action==='Clean')bus.emit('notice',{text:'This station is tidy. Staff keep every cat comfortable.'});else bus.emit('notice',{text:'A lovely spot for a quiet cup.'});
@@ -278,7 +304,7 @@ try {
   installOrientation(value=>{paused=value;soundscape?.mute(value||!playing||document.hidden);if(paused)stopSounds();loop.paused=value;loop.reset();syncInput();});
   canvas.addEventListener('webglcontextlost',()=>{contextLost=true;releaseFrame();submittedView=presentedView=false;delete body.dataset.catViewReady;previousDraw=0;});
   canvas.addEventListener('webglcontextrestored',()=>{contextLost=false;redraw=true;});
-  mountShell(bus,visit,save);mountAbout(buildInfo);
+  mountShell(bus,visit,save,tranquility);mountAbout(buildInfo);
   const jukebox=new Jukebox(visit.settings.music,mixer,undefined,visit.settings.soundfont);
   mountMusicPill(jukebox);
   bus.on('settings',value=>{
@@ -307,6 +333,8 @@ try {
     for(const cat of cast.residents){scene.add(cat.root);cat.render(0);}
     cafe.setResidents(cast.residents);cafe.updateShadows();body.dataset.cats=cast.residents.map(cat=>cat.id).join(',');
   }
+  if(tranquility)life=activities({cafe,bus,player,cast,visit,save,hand:hand.group,handModel:gltf.scene,clips:gltf.animations,
+    canvas,water,holding,sync:syncInput,preview,outside:()=>!!street||loadingStreet});
   // The first render skips the hidden hand. Compile every scene material before
   // input starts so the first reach cannot stall hover dwell or a floor tap.
   await display.compileAsync(scene,camera);
@@ -321,7 +349,7 @@ try {
     if(!continuous&&!redraw){if(previousDraw){previousDraw=0;loop.reset();}return;}
     redraw=false;frameDelta=frameTime&&!paused?Math.min(.1,Math.max(0,(time-frameTime)/1000)):0;frameTime=time;loop.frame(time);
   });
-  window.addEventListener('pagehide',event=>{releaseFrame();void save();if(!event.persisted){soundscape?.dispose();street?.dispose();cast?.dispose();hand.dispose();cafe.dispose();}});
+  window.addEventListener('pagehide',event=>{releaseFrame();void save();if(!event.persisted){sounds.dispose();soundscape?.dispose();street?.dispose();life?.dispose();cast?.dispose();hand.dispose();cafe.dispose();}});
 } catch(error) {
   failBoot(error);
 }

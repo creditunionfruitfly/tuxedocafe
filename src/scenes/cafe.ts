@@ -120,7 +120,7 @@ export function createCafe(renderer: WebGLRenderer, options: { lifebreather?: bo
       room = gltf.scene; scene.remove(fallback); disposeMeshes(fallback); scene.add(room);
       room.traverse(node => {
         objects.set(node.name, node);
-        if (node.name === 'water-bowl' || node.name === 'food-bowl' || node.name === 'scoop') node.userData.giExclude = true;
+        if (node.name === 'water-bowl' || node.name === 'food-bowl' || node.name === 'scoop' || node.name === 'bin-lid') node.userData.giExclude = true;
         if (node instanceof Mesh) {
           const materials = Array.isArray(node.material) ? node.material : [node.material];
           node.receiveShadow = true; node.castShadow = materials.some(m => m.name !== 'sky' && !m.transparent);
