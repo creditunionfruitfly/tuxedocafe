@@ -74,23 +74,61 @@ it('solves against all nine moving skin regions on all eight builds, including m
   expect(failures).toEqual([]);
 });
 
-it('keeps short taps, hidden zones and unreachable contacts silent, then releases a latched stroke', () => {
+it('keeps short taps and hidden zones silent, then releases a latched stroke', () => {
   const { cat, brain, guided, hand, settings } = fixture('mochi');
   const bus = new EventBus(), closeup = new CloseUp(bus, () => true, undefined, undefined, guided);
   closeup.target = cat;
   const hold = (id: string, down: boolean) => bus.emit('radial:hold', { id, down });
-  const run = (ticks: number, player = patron) => {
-    for (let i = 0; i < ticks; i++) { guided.restore(); hand.step(dt); closeup.step(dt, player); }
+  const run = (ticks: number) => {
+    for (let i = 0; i < ticks; i++) { guided.restore(); hand.step(dt); closeup.step(dt, patron); }
   };
   const start = brain.affinity;
   hold('head', true); run(4); hold('head', false); run(40);
   hold('belly', true); run(40); hold('belly', false);
-  hold('back', true); run(40, { x: 0, z: 2.2 }); hold('back', false);
   expect(brain.affinity).toBe(start); expect(brain.meter).toBe(0);
   settings.holdToggle = true; hold('cheeks', true); run(40);
   expect(brain.affinity).toBeGreaterThan(start); expect(guided.contact).toBe('cheeks');
   hold('cheeks', false); expect(guided.contact).toBeNull(); expect(brain.strokeQuality).toBe(0);
   const after = brain.affinity; run(40); expect(brain.affinity).toBe(after);
+});
+
+it('reaches from the accepted close-up even when the walking spot is across a table', () => {
+  const { cat, brain, guided, hand } = fixture('mochi');
+  const bus = new EventBus(), closeup = new CloseUp(bus, () => false, undefined, undefined, guided);
+  const acrossRoom = { x: -4, z: -1.2 };
+  closeup.target = cat;
+  bus.emit('radial:hold', { id: 'cheeks', down: true });
+  const start = brain.affinity;
+  for (let i = 0; i < 35; i++) {
+    guided.restore(); hand.step(dt); closeup.step(dt, acrossRoom);
+  }
+  expect(guided.contact).toBe('cheeks');
+  expect(brain.affinity).toBeGreaterThan(start);
+  expect(acrossRoom).toEqual({ x: -4, z: -1.2 });
+  brain.disengage();
+  closeup.step(dt, acrossRoom);
+  expect(guided.contact).toBeNull();
+  expect(brain.strokeQuality).toBe(0);
+});
+
+it('finds a clear angle by a table but never reaches through the furniture', () => {
+  const { cat, guided, hand, settings, camera } = fixture('mochi');
+  settings.holdToggle = true;
+  // Facing the table edge at z = -1.25, the default camera would be inside it.
+  const cheek = ContactPath.bind(cat.root, 'cheeks', 1)!;
+  cheek.sample(0);
+  cat.root.position.set(-2, 0, -1.25 - cheek.position.z - .12);
+  for (let i = 0; i < 24; i++) {
+    guided.restore(); hand.step(dt);
+    expect(guided.step(dt, cat, patron, 'cheeks')).toBeNull();
+  }
+  expect(guided.contact).toBe('cheeks');
+  guided.apply(camera);
+  expect(camera.position.z).toBeLessThanOrEqual(-1.25 - .025);
+  guided.release();
+  cat.root.position.z += .15;
+  expect(guided.step(dt, cat, patron, 'cheeks')).toBe('That spot is blocked.');
+  expect(guided.contact).toBeNull();
 });
 
 it('observes individual preferences, warning and withdrawal', () => {
