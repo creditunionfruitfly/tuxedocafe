@@ -46,6 +46,8 @@ describe('café GI worker lifetime', () => {
     expect(DataUtils.fromHalfFloat(data[count * 4]!)).toBe(2);
     expect(shader.fragmentShader.match(/texture\(cafeGi/g)).toHaveLength(4);
     expect(shader.fragmentShader).toContain('p.z * 0.5 + (indoor ? 0.0 : 0.5)');
+    expect(shader.fragmentShader).toContain('position.x < -0.15 && position.z > -6.58');
+    expect(shader.fragmentShader).toContain('position.z > -4.94 || behindBar');
     gi.dispose(); gi.dispose(); gi.setLight(light);
     expect(mesh.material).toBe(original); expect(disposed).toHaveBeenCalledTimes(1); expect(worker.terminate).toHaveBeenCalledTimes(1); expect(gi.status.state).toBe('disposed');
   });

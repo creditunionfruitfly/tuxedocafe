@@ -30,6 +30,9 @@ One line per Codex session (AGENTS.md, Token budget). Shares come from `/status`
 | 2026-12-13 | Tranquility | Master, Engine, Artist, Composer | GPT-6 | B | Not reported | Owner suspended agent limits for the sprint. No /status usage figure is available. Rendering budgets still apply. |
 | 2026-12-14 | V3 Luxe | Master, Artist and Engine | GPT-6 | Visual sprint | Not reported | Account allowance unavailable. Six original material sheets and local visual review. |
 | 2026-12-14 | V3 outdoor release | Master, Engine | GPT-6 | Visual sprint | Not reported | Account allowance unavailable. Retained final Tranquility cats and verified Linden Row. |
+| 2026-12-14 | V4 Krasivaya Barista | Master, Artist, Engine and Composer | GPT-6 | Visual sprint | Not reported | No /status allowance meter was available. Character production, integration, audio and six-tier review. |
+| 2026-12-14 | V4 walk study | Master and Engine | GPT-6 | Visual sprint | Not reported | No /status allowance meter was available. Arm motion, apron clearance and regression tests. |
+| 2026-12-14 | V4 default release | Master and Engine | GPT-6 | Visual sprint | Not reported | No /status allowance meter was available. Default visits, release checks and Pages verification. |
 
 ## Running totals
 

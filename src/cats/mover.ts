@@ -30,6 +30,11 @@ export class Mover {
   passing: Mover | null = null;
   shoulder = 0;
   reserved: readonly Waypoint[] = [];
+  readonly exits:Waypoint[]=[];
+  staffPassage?: (from:Waypoint,x:number,z:number,radius:number)=>boolean;
+  canPass(from:Waypoint,to:Waypoint):boolean {
+    return !this.staffPassage || this.staffPassage(from,to.x,to.z,this.radius);
+  }
   gap(other: Mover): number {
     return this.passing === other && other.passing === this ? this.shoulder + other.shoulder : this.radius + other.radius;
   }
@@ -89,14 +94,19 @@ export class Mover {
         !clear(this, { x: this.x + dx * advance / distance, z: this.z + dz * advance / distance }, this.radius)) {
       this.#retry = true; this.speed = 0; return;
     }
-    if (!this.#direct && this.reserved.length && advance > 0) {
+    if (!this.#direct && (this.reserved.length || this.exits.length) && advance > 0) {
       const x = this.x + dx * advance / distance, z = this.z + dz * advance / distance;
-      for (const p of this.reserved) {
+      for (let i=0;i<this.reserved.length+this.exits.length;i++) {
+        const p=this.reserved[i] ?? this.exits[i-this.reserved.length]!;
         const d = (x - p.x) ** 2 + (z - p.z) ** 2;
         if (d < (this.radius + .22) ** 2 && d < (this.x - p.x) ** 2 + (this.z - p.z) ** 2) {
           this.#retry = true; this.speed = 0; return;
         }
       }
+    }
+    if (this.staffPassage && advance>0 &&
+        !this.staffPassage(this,this.x+dx*advance/distance,this.z+dz*advance/distance,this.radius)) {
+      this.#retry=true; this.speed=0; return;
     }
     this.#attempt = advance;
     if (distance > 1e-6) { this.x += dx / distance * advance; this.z += dz / distance * advance; }
@@ -164,6 +174,7 @@ export class Mover {
   }
   #passage(all: readonly Mover[]): (from: Waypoint, to: Waypoint) => boolean {
     return (from, to) => {
+      if (!this.canPass(from,to)) return false;
       const dx = to.x - from.x, dz = to.z - from.z;
       const length2 = dx * dx + dz * dz;
       for (const other of all) {
@@ -173,7 +184,8 @@ export class Mover {
         const gap = this.gap(other);
         if ((x - t * dx) ** 2 + (z - t * dz) ** 2 < gap * gap - 1e-9) return false;
       }
-      for (const p of this.reserved) {
+      for (let i=0;i<this.reserved.length+this.exits.length;i++) {
+        const p=this.reserved[i] ?? this.exits[i-this.reserved.length]!;
         const x = p.x - from.x, z = p.z - from.z;
         const t = Math.max(0, Math.min(1, (x * dx + z * dz) / (length2 || 1)));
         if ((x - t * dx) ** 2 + (z - t * dz) ** 2 < (this.radius + .22) ** 2) return false;
@@ -185,6 +197,7 @@ export class Mover {
 
 function fits(cat: Mover, x: number, z: number): boolean {
   const r = cat.radius;
+  if (cat.staffPassage && !cat.staffPassage(cat,x,z,r)) return false;
   if (x < ROOM.minX + r || x > ROOM.maxX - r || z < ROOM.minZ + r || z > ROOM.maxZ - r) return false;
   for (const box of FURNITURE) {
     // Direct litter and perch animations can already be inside their own footprint.

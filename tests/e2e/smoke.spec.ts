@@ -31,6 +31,8 @@ test('boots the café with no console errors', async ({ page }, testInfo) => {
 
   await page.goto('./');
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true', { timeout: STARTUP_TIMEOUT });
+  await expect(page.locator('body')).toHaveAttribute('data-maven-lod', /^[0-3]$/, { timeout: STARTUP_TIMEOUT });
+  await expect(page.locator('#find-maven')).toHaveText('Maven');
   await expect(page.locator('body')).toHaveAttribute('data-bake', /^[a-f0-9]{12}$/);
   const released = cafeDefaults.includes('lifebreather');
   await expect(page.locator('body')).toHaveAttribute('data-bake-resolution', released ? '1024' : '2048');

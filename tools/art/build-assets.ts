@@ -31,3 +31,5 @@ await validateGlbTriangleBudget(readFileSync(sidewalk), sidewalk, ASSET_TRIANGLE
 
 await makeCatTextures();
 await buildResidentFurPhase();
+// Maven ships as four validated exports. Blender is only needed when reauthoring.
+execFileSync(process.execPath, ['tools/art/maven/verify.mjs'], { stdio: 'inherit' });

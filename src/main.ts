@@ -50,6 +50,7 @@ const stamp=document.querySelector<HTMLElement>('#build-stamp');if(stamp)stamp.t
 const flags=parseFlags(buildInfo.flags,location.search,console.warn,cafeDefaults);body.dataset.flags=[...flags].join(',');
 const lifebreather=flags.has('lifebreather'),tranquility=flags.has('tranquility');
 let life:ReturnType<typeof activities>|undefined;
+let maven:Awaited<ReturnType<typeof import('./interaction/barista.ts').onShift>>|undefined;
 const store=new SaveStore(buildInfo.channel,browserStorage(),freshVisit,visitMigrations,text=>bus.emit('notice',{text}));
 await store.open();const visit=cleanVisit(await store.load('visit'));const save=():Promise<void>=>store.save('visit',visit);
 store.onConflict=()=>{
@@ -79,16 +80,16 @@ try {
   let soundscape:ReturnType<typeof import('./audio/street.ts').createStreetSound>|undefined;
   const targetMap=new Map(targets.map(target=>[target.id,target]));
   const catView=new CatView(camera),updateLids=mountCatView(bus);
-  const radial=mountRadialMenu(bus,()=>visit.settings.holdToggle),keyboard=installKeys(radial.select,()=>!!catView.target||previewing||!!life?.locked());
+  const radial=mountRadialMenu(bus,()=>visit.settings.holdToggle),keyboard=installKeys(radial.select,()=>!!catView.target||previewing||!!life?.locked()||!!maven?.chat.open);
   const hand=createHand(camera),guided=lifebreather?new GuidedTouch(hand,visit.settings,()=>!!holding.id):undefined;
   const closeup=new CloseUp(bus,()=>visit.settings.reducedMotion,()=>visit.settings.leftHanded,()=>visit.settings.catMode,guided);let cast:Cast|null=null;
   // Any tap on a cat opens its close-up; a tap elsewhere during one steps back out.
   const tapCat=(ray:Parameters<CloseUp['pick']>[0]):boolean=>{if(life?.placing){life.place(ray);return true;}if(street||loadingStreet||holding.id||life?.busy)return false;if(closeup.target){closeup.exit();return true;}const hit=pointer.hit();
     const cat=cast&&closeup.pick(ray,cast.residents,undefined,hit?.target.kind==='object'?ray.origin.distanceTo(hit.point):Infinity);
-    if(!cat)return false;closeup.enter(cat,{x:player.x,z:player.z});return true;};
+    if(!cat)return false;if(cat.brain===maven?.shift.cuddle)return true;closeup.enter(cat,{x:player.x,z:player.z});return true;};
   const pointer=installPointer(canvas,camera,player,targets,bus,holding,water,visit.settings,tapCat,ray=>{
     if(street||loadingStreet||life?.busy)return;
-    const cat=cast&&closeup.pick(ray,cast.residents,Infinity);if(cat)enterCatView(cat);
+    const cat=cast&&closeup.pick(ray,cast.residents,Infinity);if(cat&&cat.brain!==maven?.shift.cuddle)enterCatView(cat);
   },()=>!!life?.busy);
   const gl=display.renderer.getContext() as WebGL2RenderingContext,probe=probeDevice(gl),benchmark=new TierBenchmark();
   const override=parseTier(new URLSearchParams(location.search).get('tier')),requestedTier=override??parseTier(visit.settings.tier);
@@ -118,7 +119,7 @@ try {
   window.addEventListener('pagehide',stopSounds);
   let frameTime=0,frameDelta=0,previousDraw=0,drawFrames=0,frameSum=0,continuous=false,contextLost=false;
   let submittedView=false,presentedView=false;
-  const syncInput=():void=>{pointer.active(playing&&!paused&&!catView.target&&!previewing&&!loadingStreet&&!life?.locked());keyboard.keys.clear();redraw=true;};
+  const syncInput=():void=>{pointer.active(playing&&!paused&&!catView.target&&!previewing&&!loadingStreet&&!life?.locked()&&!maven?.chat.open);keyboard.keys.clear();redraw=true;};
   const enterCatView=(cat:Resident):void=>{
     if(!playing||paused||catView.target||!visit.settings.catMode)return;
     closeup.exit(true);player.park();catView.enter(cat);syncInput();
@@ -150,7 +151,17 @@ try {
     if(pendingFrame&&!contextLost)gl.deleteSync(pendingFrame);
     pendingFrame=null;
   };
+  let ended=false;
   const markReady=():void=>{
+    if(life&&flags.has('maven')){
+      const host={tier,player,cafe,cast,bus,visit,life,mixer,sync:syncInput,staffMenu:pointer.staffMenu};
+      void import('./interaction/barista.ts').then(mod=>mod.onShift(host)).then(loaded=>{
+        if(ended){loaded.dispose();return;}
+        maven=loaded;indoor.push(loaded.proxy);
+        if(!street){targets.push(loaded.proxy);player.passage=loaded.shift.passage;}
+        redraw=true;
+      }).catch(()=>{body.dataset.maven='unavailable';});
+    }
     const start=document.querySelector<HTMLButtonElement>('#start')!;
     start.disabled=false;start.setAttribute('aria-busy','false');body.dataset.ready='true';
   };
@@ -158,12 +169,18 @@ try {
   const loop=new FixedLoop(dt=>{
     if(document.hidden)return;
     guided?.restore();hand.step(dt);
-    if(playing&&!previewing&&!loadingStreet)life?.step(dt);
+    if(playing&&!previewing&&!loadingStreet){
+      if(maven){
+        const bowl=holding.placements.get('water-bowl')!;
+        maven.step(dt,!!street,holding.id==='water-bowl'||bowl.x!==1.4||bowl.z!==-.7);
+      }
+      life?.step(dt);
+    }
     cast?.step(dt,playing&&!street&&!life?.seated.active?{x:player.x,z:player.z}:null);closeup.step(dt,{x:player.x,z:player.z});body.dataset.closeup=closeup.target?.id??'';
     if(guided)body.dataset.touchZone=guided.contact??'';
     if(cast?.encounters)body.dataset.encounter=cast.encounters.summary;
     if(playing&&cast&&!street&&!previewing&&!document.hidden)foley.step(dt,cast.residents);
-    if(!playing||catView.target||loadingStreet||previewing||life?.locked())return;
+    if(!playing||catView.target||loadingStreet||previewing||life?.locked()||maven?.chat.open)return;
     const k=keyboard.keys;const stick=pointer.stick;if(!closeup.target)player.step(dt,Math.max(-1,Math.min(1,Number(k.has('d'))-Number(k.has('a'))+stick.side)),Math.max(-1,Math.min(1,Number(k.has('w'))-Number(k.has('s'))+stick.forward)));player.steer(dt,Number(k.has('arrowleft'))-Number(k.has('arrowright')),Number(k.has('arrowup'))-Number(k.has('arrowdown')));
     pointer.step(dt);bus.emit('player',{x:player.x,z:player.z});body.dataset.player=`${player.x.toFixed(2)},${player.z.toFixed(2)}`;
     body.dataset.carry=holding.id??'';body.dataset.look=`${player.yaw.toFixed(3)},${player.pitch.toFixed(3)},${player.lean.toFixed(3)}`;
@@ -175,6 +192,7 @@ try {
   },alpha=>{
     if(previewing)return;
     for(const cat of cast?.residents??[])cat.render(alpha);
+    if(!street)maven?.render(alpha);
     const watched=catView.target,aspect=canvas.clientWidth/Math.max(canvas.clientHeight,1);
     const blink=watched?.brain.blink,closed=blink?.closed(alpha*FIXED_STEP)??0;
     if(watched){
@@ -186,6 +204,7 @@ try {
       // Leaning never pushes the near plane through a wall when the patron faces it.
       forwardVector.set(0,0,-player.lean).applyQuaternion(camera.quaternion);camera.position.add(forwardVector);if(street)street.clamp(camera,player.x,player.z);else{camera.position.x=Math.max(ROOM.minX+.1,Math.min(ROOM.maxX-.1,camera.position.x));camera.position.z=Math.max(ROOM.minZ+.1,Math.min(ROOM.maxZ-.1,camera.position.z));}closeup.apply(camera);camera.aspect=aspect;camera.updateProjectionMatrix();camera.updateMatrixWorld();
     }
+    maven?.frame(frameDelta,!watched&&!street&&!life?.seated.active&&!closeup.target&&!life?.aiming&&!life?.placing);
     if(life?.seated.active){life.seated.render(camera,aspect,alpha);updateLids(life.seated.blink,false);cafe.updateLighting(camera.position.x,camera.position.y,camera.position.z);}
     life?.project(playing&&!street&&!watched&&!closeup.target);
     if(effects&&cast)for(const cat of cast.residents){
@@ -260,7 +279,7 @@ try {
   bus.on('profile',profile=>hand.customize(profile.skin,profile.sleeve));
   bus.on('player',({x,z})=>{if(!street)cafe.updateLighting(x,1.3,z);});
   async function crossDoor(){
-    if(loadingStreet||holding.id||!playing||closeup.target||life?.busy)return;
+    if(loadingStreet||holding.id||!playing||closeup.target||life?.busy||maven?.chat.open)return;
     loadingStreet=true;pointer.active(false);player.park();
     try{
       if(street){
@@ -284,6 +303,8 @@ try {
         targets.splice(0,targets.length,makeProxy('door',[0,1.11,0],[1.2,2.22,.20],['Go inside']));
       }
       player.relocate(street?.map);
+      player.passage=street?undefined:maven?.shift.passage;maven?.reset();
+      if(!street)maven?.chat.remember('street');
       body.dataset.location=street?'downtown':'cafe';
       bus.emit('notice',{text:street?'Linden Row · Turn around to return to the café.':'Welcome back to the café.'});
     }catch(error){
@@ -293,6 +314,7 @@ try {
   }
   bus.on('action',({target,action})=>{
     if(!pointer.interact(target,action))return;
+    if(target==='maven'){maven?.interact(action);return;}
     if(target==='door'){void crossDoor();return;}
     body.dataset.lastAction=`${target}:${action}`;
     if(life&&target!=='water-bowl'&&target!=='tap'&&action!=='Place'){life.action(target);return;}
@@ -301,7 +323,7 @@ try {
     else if(action==='Fill')bus.emit('notice',{text:target==='tap'&&holding.id==='water-bowl'?'Filling. Stay close to the tap until the bowl is full.':target==='water-bowl'?'Pick up the blue bowl and carry it to the tap.':'The water tap is ready. Bring the blue bowl here.'});
     else if(action==='Clean')bus.emit('notice',{text:'This station is tidy. Staff keep every cat comfortable.'});else bus.emit('notice',{text:'A lovely spot for a quiet cup.'});
   });
-  installOrientation(value=>{paused=value;soundscape?.mute(value||!playing||document.hidden);if(paused)stopSounds();loop.paused=value;loop.reset();syncInput();});
+  installOrientation(value=>{paused=value;soundscape?.mute(value||!playing||document.hidden);if(paused){stopSounds();maven?.reset();}loop.paused=value;loop.reset();syncInput();});
   canvas.addEventListener('webglcontextlost',()=>{contextLost=true;releaseFrame();submittedView=presentedView=false;delete body.dataset.catViewReady;previousDraw=0;});
   canvas.addEventListener('webglcontextrestored',()=>{contextLost=false;redraw=true;});
   mountShell(bus,visit,save,tranquility);mountAbout(buildInfo);
@@ -349,7 +371,7 @@ try {
     if(!continuous&&!redraw){if(previousDraw){previousDraw=0;loop.reset();}return;}
     redraw=false;frameDelta=frameTime&&!paused?Math.min(.1,Math.max(0,(time-frameTime)/1000)):0;frameTime=time;loop.frame(time);
   });
-  window.addEventListener('pagehide',event=>{releaseFrame();void save();if(!event.persisted){sounds.dispose();soundscape?.dispose();street?.dispose();life?.dispose();cast?.dispose();hand.dispose();cafe.dispose();}});
+  window.addEventListener('pagehide',event=>{releaseFrame();void save();if(!event.persisted){ended=true;maven?.dispose();sounds.dispose();soundscape?.dispose();street?.dispose();life?.dispose();cast?.dispose();hand.dispose();cafe.dispose();}});
 } catch(error) {
   failBoot(error);
 }
@@ -357,6 +379,7 @@ try {
 }
 const query=new URLSearchParams(location.search),lookdev=query.get('lookdev');
 if(query.get('listen')==='cat')await (await import('./audio/listen-cat.ts')).mountCatListen();
+else if(lookdev==='maven')await (await import('./scenes/maven-studio.ts')).studio(query);
 else if(lookdev==='perks'){
   document.querySelector<HTMLElement>('#title-screen')!.hidden=true;
   document.body.dataset.phase='lookdev';

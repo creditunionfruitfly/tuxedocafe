@@ -1,0 +1,6 @@
+source: "@fontsource/nunito 5.3.1, files/nunito-latin-800-normal.woff2"
+tool: npm pack, unmodified
+date: "2026-12-14"
+license: OFL-1.1
+author_role: third-party
+notes: Nunito Project Authors, bundled with Nunito-OFL.txt

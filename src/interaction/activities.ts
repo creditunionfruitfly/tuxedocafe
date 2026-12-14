@@ -23,6 +23,8 @@ interface Options {
   water:TapFill;holding:HoldDrag;sync:()=>void;preview:(kind:string)=>void;outside:()=>boolean;
 }
 export function activities({cafe,bus,player,cast,visit,save,hand,handModel,clips,canvas,water,holding,sync,preview,outside}:Options){
+  const staff:{complete?:(job:Job)=>boolean; remember?:(topic:string)=>void; purchased?:(p:Perk)=>void}={};
+  let staffBag=false;
   const d=visit.ledger,economy=new Economy(d),art=stationArt(cafe,economy);
   const seated=new Seated({scene:cafe.scene,camera:cafe.camera,settings:visit.settings,handModel,clips,lightHand:cafe.lightHand});
   const play=cast?new Play(cafe.scene,cast,d,hand):null;
@@ -66,9 +68,10 @@ export function activities({cafe,bus,player,cast,visit,save,hand,handModel,clips
     frame();
   }
   function stop(){
-    if(placing){placing=false;hud.activity();frame();return;}
+    if(placing){placing=staffBag=false;hud.activity();frame();return;}
     if(!d.session)return;
     if(seated.active)seated.exit();else play?.stop();
+    staff.remember?.(d.session.kind==='coffee'?'cup':d.session.kind);
     delete document.body.dataset.activity;
     hud.activity();d.session=null;frame();
   }
@@ -77,19 +80,21 @@ export function activities({cafe,bus,player,cast,visit,save,hand,handModel,clips
     if(kind!=='coffee'&&!play?.eligible(kind))return play?.finishing?'Wait for the last catch.':'No interested cats right now. Try again later.';
     return '';
   }
-  function offer(kind:Perk,seat:Seat='table-1'){
+  function offer(kind:Perk,seat:Seat='table-1',fromStaff=false){
     if(d.session||holding.id||working||outside())return;
     bus.emit('radial',null);player.park();
     const confirm=()=>{
+      if(d.session||placing||!hud.dialog.open)return;
       const problem=issue(kind);
       if(problem){hud.dialog.close();notice(problem);return;}
       if(kind==='catnip'){
-        placing=true;faceFloor();hud.dialog.close();hud.activity('Choose an open spot on the floor','Cancel');sync();return;
+        staffBag=fromStaff;placing=true;faceFloor();hud.dialog.close();hud.activity('Choose an open spot on the floor','Cancel');sync();return;
       }
       const session:Session={kind,remaining:prices.perks[kind].durationSeconds};
       if(kind==='coffee')session.seat=seat;
       if(!economy.buy(session,true))return;
       hud.dialog.close();open(session);
+      if(fromStaff)staff.purchased?.(kind);
     };
     hud.confirm(kind,issue(kind),confirm,()=>preview(kind),sync);sync();
   }
@@ -99,7 +104,7 @@ export function activities({cafe,bus,player,cast,visit,save,hand,handModel,clips
     const problem=issue('catnip');
     if(problem){stop();notice(problem);return;}
     const session:Session={kind:'catnip',remaining:prices.perks.catnip.durationSeconds,placement};
-    if(economy.buy(session,true)){placing=false;open(session);}
+    if(economy.buy(session,true)){placing=false;open(session);if(staffBag)staff.purchased?.('catnip');staffBag=false;}
   }
   function go(place:string){
     if(outside()||working||d.session||placing)return;
@@ -131,9 +136,10 @@ export function activities({cafe,bus,player,cast,visit,save,hand,handModel,clips
     }
     if(task===job)closeWork();
     if(paid){
+      staff.remember?.(job);
       if(job!=='litter')play?.refill(job);
       cue('reward');notice('Thank you!  +C$'+prices.chores[job].pays);
-    }else notice('Staff took care of the '+job+'.');
+    }else notice((staff.complete?.(job)?'Maven':'Staff')+' took care of the '+job+'.');
     hud.complete(job);void save();
   }
   function closeWork(){working?.close();working=undefined;task=undefined;sync();}
@@ -153,7 +159,7 @@ export function activities({cafe,bus,player,cast,visit,save,hand,handModel,clips
       case 'litter-1':case 'litter-2':case 'scoop':work('litter',target==='scoop'?d.tray:target==='litter-1'?0:1);break;
       case 'bin':{
         const now=Date.now();
-        if(economy.empty(now)){art.empty();cue('bin');notice('Trash emptied.  +C$'+prices.trash.pays);frame();}
+        if(economy.empty(now)){staff.remember?.('bin');art.empty();cue('bin');notice('Trash emptied.  +C$'+prices.trash.pays);frame();}
         else notice('Ready in '+Math.ceil((d.nextTrash-now)/60000)+' min of real time.');
       }
     }
@@ -178,7 +184,7 @@ export function activities({cafe,bus,player,cast,visit,save,hand,handModel,clips
   water.available=economy.due('water');water.seconds=d.filled*fillTime;water.filled=d.filled===1;water.completed=false;
   bus.on('chore:progress',({progress})=>{if(!d.filled&&progress)cue('tap');d.filled=progress;hud.water(progress);});
   bus.on('chore:done',()=>finish('water'));
-  const staff=(job:Job)=>finish(job,false);
+  const cover=(job:Job)=>finish(job,false);
   const render=()=>{
     hud.refresh(Date.now());
     if(!d.dismissed&&d.guide===1){
@@ -188,7 +194,7 @@ export function activities({cafe,bus,player,cast,visit,save,hand,handModel,clips
     }
   };
   function step(dt:number){
-    economy.step(dt,staff);water.available=economy.due('water');
+    economy.step(dt,cover);water.available=economy.due('water');
     if(working&&task==='litter'&&play?.occupied(d.tray)){closeWork();notice('Let the cat finish first.');}
     working?.step(dt);
     if(autofocus&&!player.target){
@@ -208,7 +214,9 @@ export function activities({cafe,bus,player,cast,visit,save,hand,handModel,clips
     if((tutorialTimer-=dt)<=0){tutorialTimer=.25;render();}
     if((saved+=dt)>10){saved=0;void save();}
   }
-  return {step,action,locked,seated,place:tapPlacement,get placing(){return placing;},
+  return {step,action,locked,seated,staff,
+    order(p:Perk){offer(p,'table-1',true);return {panel:hud.dialog,issue:issue(p)};},
+    place:tapPlacement,get placing(){return placing;},
     get busy(){return !!d.session||placing||!!working||hud.dialog.open;},
     get aiming(){return !!play?.activeTool;},
     select(id:string){const p=perks.find(p=>p===id.toLowerCase());if(p)offer(p);else preview(id);},

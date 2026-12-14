@@ -1,0 +1,6 @@
+source: art/maven/studio.py and art/maven/paint.py, original sculpt and materials guided by owner-supplied Barista.jpeg
+tool: Blender studio, NumPy, Pillow and tools/art/maven/export.py
+date: '2026-12-14'
+license: original
+author_role: artist
+notes: Revised facial sculpture after visual review. Reference image is not redistributed.

@@ -63,7 +63,7 @@ function plan(a: Brain, b: Brain, kind: EncounterKind, world: World, others: rea
     x: (ca.x + cb.x) / 2 + dx * fwd + dz * side, z: (ca.z + cb.z) / 2 + dz * fwd - dx * side,
   });
   const startA = point(ca), startB = point(cb), spots = [startA, startB];
-  const safe = (p: Waypoint) => reachable(p.x,p.z) && distance(p, tuning.door) > .8 &&
+  const safe = (p: Waypoint) => ca.canPass(p,p) && cb.canPass(p,p) && reachable(p.x,p.z) && distance(p, tuning.door) > .8 &&
     distance(p,behavior.spots.food) > 1.1 && distance(p,behavior.spots.water) > 1.1 &&
     behavior.litter.every(box => distance(p,box.from) > .65) && behavior.perches.every(perch => distance(p,perch.from) > .48) &&
     world.cats.every(cat => cat === a || cat === b || distance(p,cat.mover) > cat.mover.radius + .24) &&

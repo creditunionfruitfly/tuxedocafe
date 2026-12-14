@@ -11,7 +11,7 @@ import type { EventBus } from '../core/events.ts';
 import type { Player } from '../scenes/player.ts';
 import type { Settings } from './settings.ts';
 import controls from '../../data/interaction.json' with { type: 'json' };
-export function installPointer(canvas: HTMLCanvasElement,camera: PerspectiveCamera,player: Player,targets: readonly ProxyTarget[],bus: EventBus,holding: HoldDrag,water: TapFill,settings: Settings,onTap?: (ray: Ray) => boolean,onRightClick?: (ray: Ray) => void,modal:()=>boolean=()=>false): { step(dt:number):void; readonly stick:{side:number;forward:number}; hit():ProxyHit|null; interact(target:string,action:string):boolean; active(value:boolean):void; dispose():void } {
+export function installPointer(canvas: HTMLCanvasElement,camera: PerspectiveCamera,player: Player,targets: readonly ProxyTarget[],bus: EventBus,holding: HoldDrag,water: TapFill,settings: Settings,onTap?: (ray: Ray) => boolean,onRightClick?: (ray: Ray) => void,modal:()=>boolean=()=>false): { step(dt:number):void; readonly stick:{side:number;forward:number}; hit():ProxyHit|null; staffMenu():boolean; interact(target:string,action:string):boolean; active(value:boolean):void; dispose():void } {
   const gestures=new Gestures(),doubleTap=new DoubleTap(),raycaster=new Raycaster(),ndc=new Vector2(),carryPoint=new Vector3(),tapPoint=new Vector3(),rate={yaw:0,pitch:0},stick={side:0,forward:0},middle={x:0,y:0};
   const tapTarget=targets.find(item=>item.id==='tap');
   const pointers=new Map<number,{x:number;y:number;startX:number;startY:number}>(),progressEvent={progress:0};
@@ -31,7 +31,17 @@ export function installPointer(canvas: HTMLCanvasElement,camera: PerspectiveCame
       if(!gestures.down)gestures.reset();
     }
   });
-  const escape=(e:KeyboardEvent):void=>{if(e.key==='Escape')hideMenu();};
+  const escape=(e:KeyboardEvent):void=>{
+    if(e.key==='Escape')hideMenu();
+    if(!e.repeat&&e.key.toLowerCase()==='e')staffMenu();
+  };
+  const staffMenu=():boolean=>{
+    if(!enabled||modal()||catMenu||holding.id||document.querySelector('dialog[open]'))return false;
+    const person=targets.find(p=>p.id==='maven');
+    if(!person||!withinReach(player,person))return false;
+    cancel();showMenu({target:person,point:person.box.getCenter(tapPoint)},innerWidth/2,innerHeight/2);
+    return !!menu;
+  };
   const updateHit=():void=>{ndc.set(x/canvas.clientWidth*2-1,-y/canvas.clientHeight*2+1);raycaster.setFromCamera(ndc,camera);hit=raycastProxies(raycaster.ray,targets,holding.id??'',undefined,player.map.bounds);};
   const isSurface=(target:ProxyTarget):boolean=>target.kind==='floor'||target.id.startsWith('table-');
   const showMenu=(pick:Selection|null=hit,px=x,py=y,hover=false):void=>{
@@ -117,7 +127,7 @@ export function installPointer(canvas: HTMLCanvasElement,camera: PerspectiveCame
   const context=(e:Event):void=>e.preventDefault();
   canvas.addEventListener('pointerleave',leave);
   canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',cancel);window.addEventListener('blur',cancel);window.addEventListener('keydown',escape);canvas.addEventListener('wheel',wheel,{passive:false});canvas.addEventListener('contextmenu',context);
-  return {hit:()=>hit,stick,interact,active(value){enabled=value;cancel();},step(dt){
+  return {hit:()=>hit,stick,interact,staffMenu,active(value){enabled=value;cancel();},step(dt){
     if(!enabled)return;gestures.holdMs=settings.holdMs;doubleTap.step(dt);updateHit();
     // A single floor tap walks there; while carrying, a reachable floor tap offers Place instead.
     if(pendingFloorTap&&doubleTap.elapsed>controls.doubleTapSeconds){

@@ -94,6 +94,22 @@ function digest(file: string): string {
   const oid = bytes.length < 256 && bytes.toString().match(/^version https:\/\/git-lfs.github.com\/spec\/v1\noid sha256:([a-f0-9]{64})/);
   return oid ? oid[1]! : createHash('sha256').update(bytes).digest('hex');
 }
+check('Maven voice', () => {
+  for (const ext of ['webm','m4a']) {
+    const file = 'public/assets/audio/maven/voice.' + ext;
+    provenance(file);
+    const stamp = YAML.parse(readFileSync(file + '.prov.yaml','utf8'));
+    const bytes = readFileSync(file);
+    assert(stamp.sha256 === digest(file) && stamp.license === 'original', file + ': stale voice bank');
+    for (const [path, hash] of Object.entries(stamp.inputs)) {
+      assert(digest(path) === hash, path + ': re-export with node tools/audio/maven-bank.ts');
+    }
+    assert(bytes.length < 64000 && bytes.includes(ext === 'webm' ? 'OpusHead' : 'mp4a'), file + ': wrong codec or size');
+    assert(stamp.momentary <= -20 && stamp.momentary >= -30 && stamp.truePeak <= -1, file + ': out of level');
+    console.log(file, bytes.length, 'bytes', stamp.momentary, 'LUFS max momentary', stamp.truePeak, 'dBTP');
+  }
+});
+
 check('owner cat manifest', () => {
   const delivery = 'public/assets/audio/sfx/cat';
   const shipped = new Set<string>(), events = new Set<string>();

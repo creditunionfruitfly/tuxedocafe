@@ -14,7 +14,9 @@ void cafeIndirect(vec3 position, vec3 normal, vec3 reflection, float roughness, 
   p = (p * (cafeGiSize - 1.0) + 0.5) / cafeGiSize;
   // Use receiver location, not the clamped probe location: garden meshes
   // must never inherit the room's increased practical irradiance.
-  bool indoor = position.z > -4.94 && position.z < 3.12 && abs(position.x) < 5.05 && position.y > -0.1 && position.y < 3.4;
+  // The staff recess behind the counter is inside the room, as in cafe-sky.
+  bool behindBar = position.x < -0.15 && position.z > -6.58;
+  bool indoor = (position.z > -4.94 || behindBar) && position.z < 3.12 && abs(position.x) < 5.05 && position.y > -0.1 && position.y < 3.4;
   p.z = p.z * 0.5 + (indoor ? 0.0 : 0.5);
   vec3 mean = texture(cafeGi0, p).rgb;
   mat3 gradient = mat3(texture(cafeGi1, p).rgb, texture(cafeGi2, p).rgb, texture(cafeGi3, p).rgb);

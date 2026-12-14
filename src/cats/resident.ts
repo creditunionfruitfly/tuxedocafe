@@ -148,6 +148,16 @@ export function startSpot(rng: Rng, taken: readonly Waypoint[]): Waypoint {
   return { x: .6, z: -1.5 };
 }
 
+/** Tray occupants can change between social encounters. Refresh their short-lived
+ * reservations separately, without appending to long-lived social paths. */
+export function reserveTrayExits(brains:readonly Brain[]):void {
+  for (const cat of brains) cat.mover.exits.length=0;
+  for (const visitor of brains) if (visitor.tray>=0) {
+    const exit=behavior.litter[visitor.tray]!.from;
+    for (const cat of brains) if (cat!==visitor) cat.mover.exits.push(exit);
+  }
+}
+
 /** Every resident on the shared master mesh, each with its own coat, iris, build scale and RNG stream. */
 export async function loadCast(tier: Tier, world: Rng, renderer: WebGLRenderer, lifebreather = false): Promise<Cast> {
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
@@ -269,12 +279,7 @@ export async function loadCast(tier: Tier, world: Rng, renderer: WebGLRenderer, 
     step(dt, player) {
       const shared: World = { player, cats: brains, social: !!encounters };
       encounters?.step(dt,shared);
-      if (!encounters) for (const mover of movers) mover.reserved=[];
-      // The path out of a litter tray is a single lane, shared with the aisle.
-      for (const visitor of brains) if (visitor.tray>=0) {
-        const exit = behavior.litter[visitor.tray]!.from;
-        for (const mover of movers) if (mover!==visitor.mover) mover.reserved=[...mover.reserved,exit];
-      }
+      reserveTrayExits(brains);
       for (const resident of residents) resident.step(dt, shared);
       separateCats(movers);
       for (const resident of residents) resident.animate(dt);

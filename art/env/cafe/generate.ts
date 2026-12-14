@@ -180,15 +180,15 @@ export async function makeCafe() {
   const { x: bx, z: bz, width: bw, height: top, depth: bd } = counter;
   const { x: fx, z: fz, y: fy, base: basin } = faucet;
   box([bw - .16, top - .14, bd - .16], 'paintLagoon', [bx, (top - .14) / 2, bz], .045);
-  for (let x = -4.52; x < -1.05; x += .10) cyl(.037, .82, 'oakLight', [x, .48, bz + .46]);
-  box([3.65, .03, .025], 'brass', [bx, .19, bz + .505]);
+  for (let x = -4.52; x < bx + bw / 2 - .11; x += .10) cyl(.037, .82, 'oakLight', [x, .48, bz + .46]);
+  box([bw - .11, .03, .025], 'brass', [bx, .19, bz + .505]);
   const slab = (x0: number, x1: number, z0: number, z1: number) =>
     box([x1 - x0, .14, z1 - z0], 'stone', [(x0 + x1) / 2, top - .07, (z0 + z1) / 2], .006);
   slab(bx - bw / 2, fx - .31, bz - bd / 2, bz + bd / 2);
   slab(fx + .31, bx + bw / 2, bz - bd / 2, bz + bd / 2);
   slab(fx - .31, fx + .31, bz - bd / 2, fz - .25);
   slab(fx - .31, fx + .31, fz + .25, bz + bd / 2);
-  const mount = [0, 0, bz + 4.2] as const;
+  // Turn the espresso controls and drip tray toward the staff aisle.
   const mounted = groups.get(group)!;
   const origins = new Map([...mounted].map(([color, list]) => [color, list.length]));
   box([.9, .45, .46], 'charcoal', [-3.65, 1.28, -4.24], .035);
@@ -206,7 +206,7 @@ export async function makeCafe() {
     cyl(.075, .035, 'cream', [-4.1, 1.52 + i * .035, -4.23]);
     cyl(.048, .09, 'cream', [-3.55 + (i % 3) * .15, 1.5475, -4.24]);
   }
-  for (const [color, list] of mounted) for (const part of list.slice(origins.get(color) ?? 0)) part.translate(...mount);
+  for (const [color, list] of mounted) for (const part of list.slice(origins.get(color) ?? 0)) part.rotateY(Math.PI).translate(-7.3, 0, bz - 4.2);
   group = 'sink';
   box([.62, .02, .50], 'charcoal', [fx, basin - .01, fz], .006);
   for (const d of [-1, 1]) {
@@ -239,10 +239,10 @@ export async function makeCafe() {
     }
     for (let i = 0; i < 8; i++) cyl(.045, .11, 'cream', [-4.35 + i * .19, y + .085, -6.25], .06);
   }
-  box([.63, .05, .48], 'oakLight', [-1.38, 1.065, -4.52], .02);
-  for (const x of [-1.66, -1.1]) for (const z of [-4.73, -4.31]) box([.018, .35, .018], 'glass', [x, 1.27, z]);
-  box([.65, .025, .50], 'glass', [-1.38, 1.45, -4.52]);
-  for (let i = 0; i < 4; i++) ball([.08, .055, .045], 'pastry', [-1.57 + (i % 2) * .25, 1.14, -4.64 + Math.floor(i / 2) * .24]);
+  box([.53, .05, .48], 'oakLight', [-1.54, 1.065, -4.38], .02);
+  for (const x of [-1.775, -1.305]) for (const z of [-4.59, -4.17]) box([.018, .35, .018], 'glass', [x, 1.27, z]);
+  box([.55, .025, .50], 'glass', [-1.54, 1.45, -4.38]);
+  for (let i = 0; i < 4; i++) ball([.08, .055, .045], 'pastry', [-1.66 + (i % 2) * .24, 1.14, -4.50 + Math.floor(i / 2) * .24]);
 
   const chair = (x: number, z: number, angle: number) => {
     const local = (p: P): P => [x + p[0] * Math.cos(angle) + p[2] * Math.sin(angle), p[1],

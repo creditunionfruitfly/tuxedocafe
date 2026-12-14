@@ -1,0 +1,15 @@
+source: audio/sfx/maven/render.ts
+tool: ffmpeg version 9.0
+date: 2026-12-14
+license: original
+author_role: composer
+notes: Twelve original synthesized nonverbal reactions in padded 750 ms slots.
+  Mono 48 kHz.
+inputs:
+  audio/sfx/maven/cues.json: c40e448c4ebd2cdb40731bcfdd93d9e09e742d8e385c37037e7fa1744b460896
+  audio/sfx/maven/phrases.json: 958ab3140c725d87b1868cb96d343727ce3b08852ff09038568f218b8142a26e
+  audio/sfx/maven/render.ts: 16218c8fd740a463be6ede25814cc161fe7e526056593e43159c77f2d655486a
+  tools/audio/maven-bank.ts: 5f87c9e0b23e6207bf832611e75984f15b84c3727595593cba7fd65d43d64218
+sha256: 73dd670f6ff11c5268362fbfc4d2497a355d8e4126db9b2376f4c8ac9a337452
+momentary: -24.8
+truePeak: -11.2
