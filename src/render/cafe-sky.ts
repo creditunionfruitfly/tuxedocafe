@@ -149,10 +149,10 @@ if ( cafeClockActive > 0.5 ) {
   ${diffuse ? 'reflectedLight.indirectDiffuse *= cafeBakeTint;' : ''}
   // Shared soft bounce from the three actual pendant positions. The
   // spatial gate includes the entry door but excludes the outdoor foliage.
-  if ( vCafeClockWorld.z > -4.94 && abs( vCafeClockWorld.x ) < 5.05 && vCafeClockWorld.z < 3.12 && vCafeClockWorld.y > -0.1 && vCafeClockWorld.y < 3.4 ) {
+  if ( ( vCafeClockWorld.z > -4.94 || ( vCafeClockWorld.x < -0.15 && vCafeClockWorld.z > -6.58 ) ) && abs( vCafeClockWorld.x ) < 5.05 && vCafeClockWorld.z < 3.12 && vCafeClockWorld.y > -0.1 && vCafeClockWorld.y < 3.4 ) {
     vec3 d0 = vCafeClockWorld - vec3( -2.0, 2.5, -0.6 );
-    vec3 d1 = vCafeClockWorld - vec3( 0.5, 2.5, -3.1 );
-    vec3 d2 = vCafeClockWorld - vec3( -3.5, 2.5, -3.6 );
+    vec3 d1 = vCafeClockWorld - vec3( 0.5, 2.5, -2.78 );
+    vec3 d2 = vCafeClockWorld - vec3( -3.5, 2.5, -3.95 );
     float warm = 0.035 + 0.48 / ( 1.0 + 0.35 * dot( d0, d0 ) ) + 0.48 / ( 1.0 + 0.35 * dot( d1, d1 ) ) + 0.36 / ( 1.0 + 0.35 * dot( d2, d2 ) );
     vec3 practicalLight = vec3( 1.0, 0.56, 0.24 ) * warm;
     // Low tiers approximate the same pendant transport: broad room-surface

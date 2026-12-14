@@ -48,6 +48,7 @@ vec3 resolveColor() {
 #ifdef SCENE_OPTICS
 uniform sampler2D sceneDepth;
 uniform float cameraNear, cameraFar, focusDistance;
+uniform bool seated;
 
 float depthAt(vec2 uv) {
   float z = texture2D(sceneDepth, uv).r;
@@ -57,6 +58,20 @@ float depthAt(vec2 uv) {
 vec3 optics(vec3 center) {
   vec2 px = 1.0 / outputSize;
   float depth = depthAt(screenUV);
+  if (seated) {
+    // Keep sleeves and foreground hands in focus. A sparse disk softens only
+    // the café beyond the held prop, without another scene render or blur pass.
+    float blur = smoothstep(focusDistance + .14, focusDistance + 1.2, depth);
+    if (blur < .025) return center;
+    vec2 disk = px * blur * clamp(outputSize.y * .005, 1.6, 5.0);
+    vec3 sum = center;
+    for (int i = 0; i < 8; i++) {
+      float angle = 2.399963 * float(i);
+      vec2 offset = vec2(cos(angle), sin(angle)) * sqrt((float(i) + 1.0) * .125);
+      sum += texture2D(sceneColor, screenUV + offset * disk).rgb;
+    }
+    return sum / 9.0;
+  }
   // Keep the foreground hand and a wide plane around the subject sharp.
   float defocus = abs(1.0 / depth - 1.0 / focusDistance);
   float radius = 1.85 * smoothstep(0.19, 0.75, defocus) * smoothstep(0.28, 0.49, depth);

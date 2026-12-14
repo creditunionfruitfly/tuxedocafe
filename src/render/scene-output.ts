@@ -43,7 +43,7 @@ export function createSceneOutput(renderer: WebGLRenderer) {
   const uniforms = {
     sceneColor: { value: null as WebGLRenderTarget['texture'] | null }, sceneDepth: { value: null as DepthTexture | null },
     sceneSize: { value: new Vector2() }, outputSize: { value: new Vector2() },
-    cameraNear: { value: 0 }, cameraFar: { value: 0 }, focusDistance: { value: 2.3 },
+    cameraNear: { value: 0 }, cameraFar: { value: 0 }, focusDistance: { value: 2.3 }, seated: { value: false },
   };
   const material = new ShaderMaterial({
     vertexShader: outputVertex, fragmentShader: outputFragment, uniforms,
@@ -53,7 +53,7 @@ export function createSceneOutput(renderer: WebGLRenderer) {
   triangle.frustumCulled = false; scene.add(triangle);
   let target: WebGLRenderTarget;
   let requested = 0, plan = { native: 0, ratio: 1 };
-  let optics = false, desktop = false;
+  let optics = false, desktop = false, tierOptics = false;
 
   function setTarget(): void {
     // Use the explicit color + DEPTH_COMPONENT24 blit for sampled depth. The optional
@@ -64,12 +64,11 @@ export function createSceneOutput(renderer: WebGLRenderer) {
     renderer.setRenderTarget(target);
   }
 
-  function configure(aa: number, useOptics: boolean, desktopProfile: boolean): void {
-    desktop = desktopProfile;
+  function configureTarget(aa: number, useOptics: boolean): void {
     if (requested === aa && optics === useOptics) return;
     target?.dispose(); requested = aa; optics = useOptics;
     plan = planAntialiasing(requested, colorSamples, depthSamples, renderer.capabilities.maxSamples);
-    target = new WebGLRenderTarget(1, 1, {
+    target = new WebGLRenderTarget(target?.width ?? 1, target?.height ?? 1, {
       type: hdr ? HalfFloatType : UnsignedByteType, colorSpace: LinearSRGBColorSpace,
       depthTexture: optics ? new DepthTexture(1, 1, UnsignedIntType) : null,
       samples: plan.native, resolveDepthBuffer: optics, storeMultisampledDepthBuffer: optics,
@@ -85,7 +84,10 @@ export function createSceneOutput(renderer: WebGLRenderer) {
   }
 
   return {
-    configure,
+    configure(aa: number, useOptics: boolean, desktopProfile: boolean) {
+      desktop = desktopProfile; tierOptics = useOptics;
+      configureTarget(aa, tierOptics || uniforms.seated.value);
+    },
     resize(width: number, height: number, pixelRatio: number, adaptiveScale = 1) {
       renderer.setDrawingBufferSize(width, height,
         limitOutputPixelRatio(width, height, pixelRatio, plan, hdr, desktop, sizeLimit, adaptiveScale));
@@ -103,7 +105,7 @@ export function createSceneOutput(renderer: WebGLRenderer) {
       const resolveMode = plan.ratio > 1 ? 'supersample' : plan.native > 0 ? 'native' : 'single-sample';
       diagnostic.aaResolve = ratio < 1 ? 'size-limited' : resolveMode;
       diagnostic.sceneBuffer = `${targetWidth}x${targetHeight}`;
-      diagnostic.optics = optics ? 'depth-and-highlight' : 'off';
+      diagnostic.optics = tierOptics ? 'depth-and-highlight' : optics ? 'seated' : 'off';
     },
     async compileAsync(world: Scene, view: PerspectiveCamera) {
       setTarget();
@@ -112,13 +114,19 @@ export function createSceneOutput(renderer: WebGLRenderer) {
       await Promise.all([worldPrograms, renderer.compileAsync(scene, camera)]);
     },
     render(world: Scene, view: PerspectiveCamera, focusDistance = 2.3) {
+      // Low and Phone borrow a depth attachment only for the seated composition.
+      uniforms.seated.value = view.userData.seated === true;
+      if (optics !== (tierOptics || uniforms.seated.value)) {
+        configureTarget(requested, !optics);
+        document.body.dataset.optics = optics ? 'seated' : 'off';
+      }
       setTarget();
       renderer.render(world, view);
       renderer.setRenderTarget(null);
       if (optics) {
         uniforms.cameraNear.value = view.near;
         uniforms.cameraFar.value = view.far;
-        uniforms.focusDistance.value = Math.max(0.55, focusDistance);
+        uniforms.focusDistance.value = Math.max(uniforms.seated.value ? .1 : .55, focusDistance);
       }
       // Keep the scene and composite in the same frame's draw/triangle counters.
       renderer.info.autoReset = false;
