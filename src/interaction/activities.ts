@@ -13,16 +13,20 @@ import { clear,reachable } from '../scenes/navigation.ts';
 import { Play } from './play.ts';
 import { Seated } from '../scenes/seated.ts';
 import { stationArt } from '../scenes/stations.ts';
-import { Economy,perks,type Job,type Perk,type Session,type Seat } from '../economy/cafe.ts';
+import { Economy,perks,type Job,type Perk,type Rental,type Session,type Seat } from '../economy/cafe.ts';
 import { cafeHud,titles } from '../ui/cafe-hud.ts';
 import { worktop } from '../ui/worktop.ts';
 
+import { chooseWalker } from '../ui/walk.ts';
+import type { Outings } from './outings.ts';
+
 interface Options {
+  outings?:Outings;
   cafe:Cafe;bus:EventBus;player:Player;cast:Cast|null;visit:Visit;save:()=>Promise<void>;
   hand:Object3D;handModel:Object3D;clips:AnimationClip[];canvas:HTMLCanvasElement;
   water:TapFill;holding:HoldDrag;sync:()=>void;preview:(kind:string)=>void;outside:()=>boolean;
 }
-export function activities({cafe,bus,player,cast,visit,save,hand,handModel,clips,canvas,water,holding,sync,preview,outside}:Options){
+export function activities({outings,cafe,bus,player,cast,visit,save,hand,handModel,clips,canvas,water,holding,sync,preview,outside}:Options){
   const staff:{complete?:(job:Job)=>boolean; remember?:(topic:string)=>void; purchased?:(p:Perk)=>void}={};
   let staffBag=false;
   const d=visit.ledger,economy=new Economy(d),art=stationArt(cafe,economy);
@@ -32,12 +36,12 @@ export function activities({cafe,bus,player,cast,visit,save,hand,handModel,clips
   let tutorialTimer=0,saved=0,autofocus:{x:number;y:number;z:number}|null=null,drink=false;
   let working:ReturnType<typeof worktop>|undefined,placing=false,started=false,playing=false;
   let task:Job|undefined;
-  const hud=cafeHud(economy,save,go,stop);
+  const hud=cafeHud(economy,save,go,stop,!!outings);
   const notice=(text:string)=>bus.emit('notice',{text});
   const cue=(id:string)=>bus.emit('cafe:sound',id);
   if(play)play.onCue=cue;
   const frame=()=>{hud.refresh(Date.now());sync();void save();};
-  const locked=()=>seated.active||hud.dialog.open||!!working||!!play?.activeTool;
+  const locked=()=>!!outings?.locked||seated.active||hud.dialog.open||!!working||!!play?.activeTool;
   function faceFloor(){
     // Face the widest clear lane, preferring the current view when it already works.
     let best=0,yaw=player.yaw;
@@ -57,6 +61,11 @@ export function activities({cafe,bus,player,cast,visit,save,hand,handModel,clips
   }
   function open(session:Session){
     player.park();autofocus=null;
+    if(session.kind==='harness'){
+      if(outings)void outings.begin(session.resident,session);
+      else {d.session=null;notice('Your companion is back in the café.');}
+      return;
+    }
     if(session.seat)seated.enter(session.seat);
     else if(session.kind!=='reading'&&session.kind!=='coffee'){
       play?.start(session.kind,session.remaining,session.placement);
@@ -68,6 +77,7 @@ export function activities({cafe,bus,player,cast,visit,save,hand,handModel,clips
     frame();
   }
   function stop(){
+    if(outings?.active){outings.stop();return;}
     if(placing){placing=staffBag=false;hud.activity();frame();return;}
     if(!d.session)return;
     if(seated.active)seated.exit();else play?.stop();
@@ -81,7 +91,7 @@ export function activities({cafe,bus,player,cast,visit,save,hand,handModel,clips
     return '';
   }
   function offer(kind:Perk,seat:Seat='table-1',fromStaff=false){
-    if(d.session||holding.id||working||outside())return;
+    if(d.session||outings?.active||holding.id||working||outside())return;
     bus.emit('radial',null);player.park();
     const confirm=()=>{
       if(d.session||placing||!hud.dialog.open)return;
@@ -106,11 +116,21 @@ export function activities({cafe,bus,player,cast,visit,save,hand,handModel,clips
     const session:Session={kind:'catnip',remaining:prices.perks.catnip.durationSeconds,placement};
     if(economy.buy(session,true)){placing=false;open(session);if(staffBag)staff.purchased?.('catnip');staffBag=false;}
   }
+  function walks(id?:string){
+    if(!outings||outside()||working||d.session||placing||holding.id||outings.active)return;
+    player.park();autofocus=null;bus.emit('radial',null);
+    chooseWalker(hud,cast,d,id,preview,sync,walker=>{
+      if(play?.finishing){notice('Wait for the last catch.');return;}
+      void outings.begin(walker);
+    },outings.study);
+    sync();
+  }
   function go(place:string){
-    if(outside()||working||d.session||placing)return;
+    if(outside()||working||d.session||placing||outings?.active)return;
     bus.emit('radial',null);
     if(holding.id&&place!=='water'){notice('Put down the bowl first.');return;}
-    if(place==='perks'){player.park();hud.shop(offer,sync);sync();return;}
+    if(place==='harness'){walks();return;}
+    if(place==='perks'){player.park();hud.shop(offer,sync,outings?()=>walks():undefined);sync();return;}
     if(place==='sofa'){
       const read:Session={kind:'reading',remaining:0,seat:'sofa'};
       if(economy.buy(read,true))open(read);
@@ -150,7 +170,7 @@ export function activities({cafe,bus,player,cast,visit,save,hand,handModel,clips
     working=worktop(job,visit.settings,()=>finish(job),closeWork,cue);sync();
   }
   function action(target:string){
-    if(d.session||placing||working)return;
+    if(d.session||outings?.active||placing||working)return;
     switch(target){
       case 'counter': go('perks');break;
       case 'table-1':case 'table-2':offer('coffee',target);break;
@@ -206,7 +226,7 @@ export function activities({cafe,bus,player,cast,visit,save,hand,handModel,clips
     play?.litter(0,d.tray===0&&economy.due('litter'));
     play?.litter(1,d.tray===1&&economy.due('litter'));
     play?.step(dt,raycaster.ray,seated.lap);
-    if(d.session&&!d.session.seat&&(d.session.remaining-=dt)<=0)stop();
+    if(d.session&&d.session.kind!=='harness'&&!d.session.seat&&(d.session.remaining-=dt)<=0)stop();
     seated.lapOccupied=!!seated.lap&&!!cast?.residents.some(c=>c.brain.goal==='perk'&&c.brain.action==='cat.rest.loaf');
     seated.step(dt);art.step(dt,!!holding.id&&d.filled>0&&d.filled<1&&Math.abs(holding.position.z-layout.tap.z)<.05);
     if(seated.sipping&&!drink)cue('sip');
@@ -215,12 +235,15 @@ export function activities({cafe,bus,player,cast,visit,save,hand,handModel,clips
     if((saved+=dt)>10){saved=0;void save();}
   }
   return {step,action,locked,seated,staff,
-    order(p:Perk){offer(p,'table-1',true);return {panel:hud.dialog,issue:issue(p)};},
+    walks:!!outings,
+    order(p:Rental){
+      if(p==='harness'){walks();return {panel:hud.dialog,issue:d.cash<prices.perks.harness.cost?'cash':''};}
+      offer(p,'table-1',true);return {panel:hud.dialog,issue:issue(p)};},
     place:tapPlacement,get placing(){return placing;},
-    get busy(){return !!d.session||placing||!!working||hud.dialog.open;},
+    get busy(){return !!outings?.active||!!d.session||placing||!!working||hud.dialog.open;},
     get aiming(){return !!play?.activeTool;},
-    select(id:string){const p=perks.find(p=>p===id.toLowerCase());if(p)offer(p);else preview(id);},
-    project(visible:boolean){art.project(visible&&!d.session&&!placing&&!working,!!holding.id,Date.now());},
+    select(id:string,resident?:string){if(outings&&id.toLowerCase()==='harness'){walks(resident);return;}const p=perks.find(p=>p===id.toLowerCase());if(p)offer(p);else preview(id);},
+    project(visible:boolean){art.project(visible&&!outings?.active&&!d.session&&!placing&&!working,!!holding.id,Date.now());},
     dispose(){seated.dispose();play?.dispose();art.dispose();}
   };
 }
