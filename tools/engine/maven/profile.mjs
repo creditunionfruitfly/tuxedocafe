@@ -34,7 +34,7 @@ try{
     console.log(JSON.stringify(entry));results.push(entry);
     writeFileSync(folder+'/profile.json',JSON.stringify(results,null,2)+'\n');
   };
-  await page.goto(base+'?tier='+tier+'&time=19:00&flags=maven');
+  await page.goto(base+'?tier='+tier+'&time=19:00');
   await page.waitForSelector('body[data-ready=true][data-maven-lod]');
   const initialBytes=await page.evaluate(()=>performance.getEntriesByType('resource').reduce((n,r)=>n+r.encodedBodySize,performance.getEntriesByType('navigation')[0].encodedBodySize));
   await page.locator('#start').click();await page.locator('#patron-name').fill('Fern');

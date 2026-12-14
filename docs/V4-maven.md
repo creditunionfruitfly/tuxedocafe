@@ -1,6 +1,6 @@
 # Maven at Tuxedo Café
 
-The release branch starts at Linden Row `27a4c45`. For the local review, run `npm run dev` and open `/tuxedocafe/?flags=maven&time=13:00`. The flag defaults off. The counter layout and daylight bake are shared. No settings or save migration is needed.
+Maven is on shift by default at [Tuxedo Café](https://creditunionfruitfly.github.io/tuxedocafe/). For local play, run `npm run dev` and open `/tuxedocafe/`. Existing `?flags=maven` links still work. No settings or save migration is needed.
 
 ## Playing
 

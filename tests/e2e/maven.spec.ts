@@ -9,7 +9,7 @@ async function visit(page:Page,cash:number,mirror=false){
   Object.assign(save.ledger,{cash,credited:true,dismissed:true});
   Object.assign(save.settings,{leftHanded:mirror,reducedMotion:mirror,effects:0});
   await page.addInitScript(({key,state})=>localStorage.setItem(key,JSON.stringify(state)),{key:'tuxedocafe:'+channel+':visit',state:save});
-  await page.goto('./?flags=maven&tier=low&time=12:00');
+  await page.goto('./?tier=low&time=12:00');
   await page.locator('#start').click({timeout:STARTUP_TIMEOUT});
   await expect(page.locator('#balance')).toHaveText('C$'+cash);
 }

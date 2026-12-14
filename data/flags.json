@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "defaults": ["cats", "lifebreather", "tranquility"],
+  "defaults": ["cats", "lifebreather", "tranquility", "maven"],
   "flags": [
     { "id": "maven", "milestone": "M5", "description": "Maven’s shift, conversations and café service" },
     { "id": "tranquility", "milestone": "M5", "description": "Café chores, purchases and seated experiences" },
