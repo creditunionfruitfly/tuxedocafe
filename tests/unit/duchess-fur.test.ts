@@ -3,8 +3,7 @@ import {
   Bone, BufferGeometry, Float32BufferAttribute, Group, MeshStandardMaterial,
   Skeleton, SkinnedMesh, Texture, Uint16BufferAttribute, Vector3,
 } from 'three';
-import { sculptResident } from '../../art/cats/luxe.ts';
-import { addSilhouette } from '../../src/cats/duchess-fur.ts';
+import { addDuchessFur } from '../../src/cats/duchess-fur.ts';
 
 it('binds the phone plume to the animated surface and leaves leather uncovered', () => {
   const geometry = new BufferGeometry();
@@ -21,8 +20,7 @@ it('binds the phone plume to the animated surface and leaves leather uncovered',
   root.add(body, joint);
   body.bind(new Skeleton([joint]));
   const owned = new Set<{ dispose(): void }>();
-  sculptResident(root, 'duchess', owned);
-  addSilhouette(root, 'phone', map, 'duchess', owned);
+  addDuchessFur(root, 'phone', map, owned);
   const fur = body.getObjectByName('duchess_fur') as SkinnedMesh;
   expect(fur.skeleton).toBe(body.skeleton);
   expect(fur.geometry.index?.count).toBe(23 * 4 * 3);

@@ -1,4 +1,3 @@
-import { muzzleRetraction } from '../../art/cats/luxe.ts';
 import { Mesh, Quaternion, Vector3, type Object3D } from 'three';
 import type { Brain } from './brain.ts';
 import { muzzle } from './encounter.ts';
@@ -93,7 +92,6 @@ export class SocialPose {
       (forward * muzzle(cat) / (muzzle(cat) + muzzle(peer)) - .002) / cat.scale);
     this.#root.localToWorld(aim);
     for (const foot of this.#feet) foot.paw.getWorldPosition(foot.plant);
-    this.#nose.set(0, -.004, .084 - muzzleRetraction(cat.id));
     reach(this.#head,this.#nose,aim,this.#neck,(cat.id === 'clementine' ? .21 : .135) * w);
     for (const {paw,plant,chain} of this.#feet) {
       reach(paw,this.#origin,plant,chain,.1 * w);

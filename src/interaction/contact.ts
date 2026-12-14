@@ -1,4 +1,3 @@
-import { sculptPoint } from '../../art/cats/luxe.ts';
 import { Quaternion, SkinnedMesh, Triangle, Vector3, type Object3D } from 'three';
 import type { Zone } from '../cats/brain.ts';
 import type { Resident } from '../cats/resident.ts';
@@ -23,8 +22,6 @@ class Anchor {
   constructor(mesh: SkinnedMesh, xyz: number[], side: number) {
     const { index, attributes } = mesh.geometry, p = attributes.position!;
     point.fromArray(xyz).multiplyScalar(.001); point.x *= side;
-    const id = mesh.geometry.userData.resident;
-    if (typeof id === 'string') sculptPoint(id, point);
     let best = Infinity;
     if (!index) throw new Error('Expected indexed resident body');
     for (let i = 0; i < index.count; i += 3) {

@@ -1,9 +1,8 @@
-import { bindExpressions, loadExpressions } from '../cats/expressions.ts';
 import { AnimationMixer,Box3,Color,DirectionalLight,HemisphereLight,Mesh,MeshStandardMaterial,PerspectiveCamera,PlaneGeometry,Scene,Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { addSilhouette } from '../cats/duchess-fur.ts';
+import { addDuchessFur } from '../cats/duchess-fur.ts';
 import { applyResidentBuild, residentLod } from '../cats/resident.ts';
 import { applyResidentTextures, loadResidentTextures } from '../cats/surfaces.ts';
 import { assetUrl,siteUrl } from '../core/assets.ts';
@@ -12,7 +11,7 @@ import { createRenderer } from '../render/renderer.ts';
 import { createCafe } from './cafe.ts';
 import { installOrientation } from '../input/orientation.ts';
 import { sampleDaylight } from '../render/daylight.ts';
-import { details, inspectionView, reviewHour, selector, streetView, streetViews } from './inspection.ts';
+import { reviewHour, selector, streetView, streetViews } from './inspection.ts';
 const ASSETS={street:'art/env_sidewalk.glb',cat:'art/cats/cat_placeholder_lod0.glb',hand:'art/hand.glb',cafe:'art/env_cafe.glb'} as const;
 const RESIDENTS={mochi:'Mochi',biscuit:'Biscuit',clementine:'Clementine',duchess:'Duchess',juniper:'Juniper',pepper:'Pepper',pixel:'Pixel',waffles:'Waffles'} as const;
 function isResident(value:string|null):value is keyof typeof RESIDENTS{
@@ -30,7 +29,7 @@ export async function mountLookdev(value:string):Promise<void>{
  const waffles=resident==='waffles';
  const clementine=resident==='clementine';
  const duchess=resident==='duchess';
- const studio=resident!==null;
+ const studio=resident!==null&&resident!=='juniper';
  const display=createRenderer(document.querySelector<HTMLCanvasElement>('#view')!);display.configure(tier);
  let scene:Scene,camera:PerspectiveCamera,bones=0,orbit:OrbitControls|undefined,framePending=false;
  const controls=document.createElement('div');
@@ -85,33 +84,19 @@ export async function mountLookdev(value:string):Promise<void>{
    }
   }
   const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
-  const pose=params.get('clip')??(params.get('pose')==='walk'?'cat.loco.walk':'rest');
-  const inspector=resident && (params.has('clip') || details.some(v=>v===params.get('view')));
-  const [gltf,[textures],clips,social,expressions]=await Promise.all([
+  const walkPose=studio&&params.get('pose')==='walk';
+  const [gltf,[textures],clips]=await Promise.all([
    loader.loadAsync(assetUrl(resident?`art/cats/cat_master_${residentLod(tier)}.glb`:ASSETS[asset])),
    resident?loadResidentTextures([resident],tier,display.renderer):[],
-   inspector||pose!=='rest'?loader.loadAsync(assetUrl('art/cats/cat_anims.glb')):undefined,
-   inspector?loader.loadAsync(assetUrl('art/cats/cat_social.glb')):undefined,
-   inspector?loadExpressions():null,
+   walkPose?loader.loadAsync(assetUrl('art/cats/cat_anims.glb')):undefined,
   ]);
   if(resident)applyResidentBuild(gltf.scene,resident);
-  const mixer=new AnimationMixer(gltf.scene);
-  const animations=[...clips?.animations??[],...social?.animations??[]];
-  const express=bindExpressions(gltf.scene,expressions);
-  let expressionTime=0,duration=1,current='rest';
-  const setPose=(name:string)=>{
-   mixer.stopAllAction();
-   const clip=animations.find(c=>c.name===name);
-   const cue=expressions?.expressions.find(e=>e.name===name);
-   current=clip?.name??cue?.name??'rest';
-   duration=clip?.duration??cue?.durationS??1;
-   const t=Number(params.get('phase')??.34);
-   expressionTime=duration*(Number.isFinite(t)?Math.max(0,Math.min(.999,t)):.34);
-   if(clip){mixer.clipAction(clip).play();mixer.setTime(expressionTime);}
-   express(current,expressionTime);
-   document.body.dataset.clip=current;redraw();
-  };
-  setPose(pose);
+  const walk=clips?.animations.find(clip=>clip.name==='cat.loco.walk');
+  if(walk){
+   const mixer=new AnimationMixer(gltf.scene);
+   mixer.clipAction(walk).play();
+   mixer.setTime(walk.duration*.34);
+  }
   scene.add(gltf.scene);
   gltf.scene.traverse(node=>{
    if(node.type==='Bone')bones++;
@@ -122,7 +107,7 @@ export async function mountLookdev(value:string):Promise<void>{
     applyResidentTextures(node,node.material,textures,resident);
    }
   });
-  if(resident&&textures&&params.get('guards')!=='0')addSilhouette(gltf.scene,tier,textures.body,resident);
+  if(duchess&&textures)addDuchessFur(gltf.scene,tier,textures.body);
   if(clementine||duchess)gltf.scene.updateMatrixWorld(true);
   const bounds=new Box3().setFromObject(gltf.scene),center=bounds.getCenter(new Vector3()),size=bounds.getSize(new Vector3());
   const aspect=innerWidth/innerHeight;
@@ -179,38 +164,16 @@ export async function mountLookdev(value:string):Promise<void>{
    camera.position.copy(center).add(new Vector3(distance,distance*.24,distance*.55));
   }else camera.position.copy(center).add(new Vector3(distance*.8,distance*.45,distance));
   camera.lookAt(center);orbit=new OrbitControls(camera,display.renderer.domElement);orbit.target.copy(center);orbit.minDistance=distance*.45;orbit.maxDistance=distance*4;orbit.update();
-  if(inspector){
-   let view=params.get('view')??'turntable',angle=Number(params.get('angle'))||0;
-   const focus=()=>{
-    floor.visible=view!=='underside';
-    inspectionView(camera,orbit!,gltf.scene,view,angle);redraw();
-   };
-   const range=document.createElement('input');
-   range.type='range';range.min='0';range.max='345';range.step='15';range.value=String(angle);
-   range.setAttribute('aria-label','Turntable degrees');
-   range.addEventListener('input',()=>{angle=Number(range.value);focus();});
-   controls.append(selector('Detail',details,view,v=>{view=v;focus();}),range,
-    selector('Animation',['rest',...animations.map(a=>a.name),...expressions?.expressions.map(e=>e.name)??[]],pose,setPose));
-   live=!reduced&&(params.get('play')==='1'||(params.has('clip')&&params.get('play')!=='0'));
-   tick=dt=>{
-    mixer.update(dt);expressionTime=(expressionTime+dt)%duration;express(current,expressionTime);
-    orbit!.autoRotate=view==='turntable'&&document.body.dataset.clip==='rest';
-    if(orbit!.autoRotate)orbit!.update(dt);
-   };
-   focus();
-  }
  }
  const subject=asset==='street'?'Linden Row':resident?RESIDENTS[resident]:asset==='cat'?'65-bone capsule rig diagnostic':asset==='hand'?'Wrist-rigged hand':'Café environment';
  const label=document.createElement('aside');label.id='lookdev-status';label.className='glass hud-card';label.style.top='100px';label.textContent=`${subject} · ${document.body.dataset.tier} · drag to inspect`;
  const links=document.createElement('p');for(const name of Object.keys(ASSETS)){const link=document.createElement('a');link.href=siteUrl(`?lookdev=${name}&tier=${document.body.dataset.tier}`);link.textContent=`${name}  `;links.append(link);}label.append(links);
  if(tick){
   const play=document.createElement('button');play.type='button';play.textContent=live?'Pause':'Play';
-  play.onclick=()=>{live=!live;play.textContent=live?'Pause':'Play';if(orbit)orbit.autoRotate=false;redraw();};
-  const switchSubject=(key:string)=>(value:string)=>{
-   params.set(key,value);location.assign(siteUrl('?'+params.toString()));
-  };
-  if(resident)controls.prepend(selector('Resident',Object.keys(RESIDENTS),resident,switchSubject('cat')));
-  controls.append(selector('Render tier',['low','phone','mobile-high','desktop','high','ultra'],tier,switchSubject('tier')),play);
+  play.onclick=()=>{live=!live;play.textContent=live?'Pause':'Play';redraw();};
+  controls.append(selector('Render tier',['low','phone','mobile-high','desktop','high','ultra'],tier,value=>{
+   params.set('tier',value);location.assign(siteUrl('?'+params.toString()));
+  }),play);
   for(const field of controls.querySelectorAll('input,select'))(field as HTMLElement).style.width='auto';
   play.className='icon-button';
   label.append(controls);
@@ -219,7 +182,7 @@ export async function mountLookdev(value:string):Promise<void>{
   label.style.cssText='position:fixed;inset:auto auto 12px 12px;width:fit-content;max-width:calc(100% - 24px);padding:10px 14px;pointer-events:auto;font-size:12px;font-weight:600';
   controls.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:5px';
  }
- if(params.get('hud')==='0')label.hidden=true;
+ if(asset==='street'&&params.get('hud')==='0')label.hidden=true;
  document.body.append(label);document.body.dataset.bones=String(bones);
  installOrientation(()=>{});
  function redraw():void{

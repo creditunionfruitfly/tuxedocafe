@@ -1,12 +1,12 @@
 import {
-  CanvasTexture, Color, Mesh, MeshStandardMaterial, ShaderChunk, SkinnedMesh, SRGBColorSpace, TextureLoader,
+  Color, Mesh, MeshStandardMaterial, ShaderChunk, SkinnedMesh, SRGBColorSpace, TextureLoader,
   type Texture, type WebGLRenderer,
 } from 'three';
 import type { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import cats from '../../data/cats.json' with { type: 'json' };
 import { assetUrl, optionalAssetUrl } from '../core/assets.ts';
 import { residentLod, TIER_CONFIG, type Tier } from '../core/tiers.ts';
-import { applyLuxeFinish, applyStrandFur, type FurMaps } from '../render/shaders/resident-fur.ts';
+import { applyStrandFur, type FurMaps } from '../render/shaders/resident-fur.ts';
 import { loadFurMaps } from './fur-maps.ts';
 
 const BODY = new Set(['cat_fur', 'cat_nose_leather', 'cat_paw_pads', 'cat_inner_ear', 'cat_mouth']);
@@ -64,33 +64,9 @@ async function loadBase(id: string, tier: Tier, compressed: KTX2Loader | undefin
   const size = usesCoatFinish(id) ? bodySize(tier) : tier === 'high' ? 2048 : 1024;
   const results = await Promise.allSettled([map(`body-${size}.jpg`), map('eye.png')]);
   const [body, eye] = results;
-  if (body?.status === 'fulfilled' && eye?.status === 'fulfilled') {
-    if (id !== 'juniper') return { body: body.value, eye: eye.value };
-    // Keep both irises even on clients where Basis cannot start. Preserve the
-    // relief, pupil and limbus from the registered monochromatic fallback.
-    const amber = tintIris(eye.value, [174, 127, 63]), ice = tintIris(eye.value, [117, 170, 189]);
-    eye.value.dispose();
-    return { body: body.value, eye: amber, rightEye: ice };
-  }
+  if (body?.status === 'fulfilled' && eye?.status === 'fulfilled') return { body: body.value, eye: eye.value };
   for (const result of results) if (result.status === 'fulfilled') result.value.dispose();
   throw new Error(`Could not load ${id} textures`, { cause: results.find(result => result.status === 'rejected')?.reason });
-}
-
-function tintIris(source: Texture, tint: readonly [number, number, number]) {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 512;
-  const ctx = canvas.getContext('2d')!;
-  ctx.drawImage(source.image as HTMLImageElement, 0, 0, 512, 512);
-  const image = ctx.getImageData(0, 0, 512, 512), data = image.data;
-  for (let i = 0; i < data.length; i += 4) {
-    const value = Math.max(data[i]!, data[i+1]!, data[i+2]!) / 175;
-    for (let j = 0; j < 3; j++) data[i+j] = tint[j]! * value;
-  }
-  ctx.putImageData(image, 0, 0);
-  const texture = new CanvasTexture(canvas);
-  texture.flipY = false;
-  texture.colorSpace = SRGBColorSpace;
-  return texture;
 }
 
 async function loadResident(id: string, tier: Tier, compressed: KTX2Loader | undefined): Promise<ResidentTextures> {
@@ -231,5 +207,4 @@ export function applyResidentTextures(mesh: Mesh, material: MeshStandardMaterial
   } else if (id === 'pixel' && material.name === 'cat_whisker') {
     material.color.set('#302a31');
   }
-  applyLuxeFinish(mesh, material, id);
 }

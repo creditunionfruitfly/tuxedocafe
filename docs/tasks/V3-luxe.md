@@ -1,7 +1,7 @@
-# V3 Luxe release candidate
+# V3 Luxe outdoor release
 Role: Master
-Goal: Integrate V3-residents, V3-linden and V3-engine from baseline 30a0bb4. Deliver connected material and typography assets, photographic reference boards, look-dev, animation compatibility and matched review. Open a green PR with independent sign-offs, leave main alone and keep local Vite running.
-Files: V3 task files and paths listed there, docs/budget.md, docs/luxe*, art/review/luxe/**, tools/provenance/**, .github/pull_request_template.md, CI workflow, package scripts, Vite and Playwright configs, .gitattributes, .gitignore, art and audio build/validation scripts and related performance and capture tools.
-Plan: Freeze the baseline. Build sources, geometry, surfaces and runtime independently. Integrate, run review and adjust. Validate the offline build and open the release PR for owner review.
+Goal: Ship the owner-approved Linden Row and the outdoor vista seen through the café windows. The eight Tranquility residents and their textures at 30a0bb4 are final.
+Files: V3-linden and V3-engine task paths, docs/budget.md, docs/luxe.md, art/review/luxe/**, .github/pull_request_template.md, CI and Pages workflows, package scripts, Vite and Playwright configs, .gitignore, art and audio validation scripts. Compare the original V3 resident paths with 30a0bb4 for release verification.
+Plan: Keep the outdoor changes. Verify all Tranquility cat files, profile the combined build, run the checks, obtain independent review and merge the green release. Verify the Pages deployment and live smoke tests.
 Acceptance: npm run assets && npm run check && npm run audio:check && npm run sim:economy && npm run build && npm run test:e2e
-Budget: hold all approved Luxe tier limits. Model tier: GPT-6 Sol.
+Budget: hold existing tier limits. Model tier: GPT-6 Sol.

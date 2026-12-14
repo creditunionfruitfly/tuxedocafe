@@ -4,7 +4,6 @@ import { runInNewContext } from 'node:vm';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getPixels } from 'ndarray-pixels';
-import { sculptSurface } from '../../art/cats/luxe.ts';
 import { io } from './gltf.ts';
 import { integrateFurPhase } from '../engine/integrate-fur-phase.ts';
 
@@ -26,7 +25,7 @@ interface BasisFile {
 }
 interface BasisModule { initializeBasis(): void; KTX2File: new (data: Uint8Array) => BasisFile }
 
-export async function basis(): Promise<BasisModule> {
+async function basis(): Promise<BasisModule> {
   const directory = new URL('../../node_modules/three/examples/jsm/libs/basis/', import.meta.url);
   const script = readFileSync(fileURLToPath(new URL('basis_transcoder.js', directory)), 'utf8');
   const wasmBinary = new Uint8Array(readFileSync(fileURLToPath(new URL('basis_transcoder.wasm', directory))));
@@ -42,16 +41,16 @@ export async function basis(): Promise<BasisModule> {
   return module;
 }
 
-export function decodeFlow(module: BasisModule, path: string, mip = MIP): { rgba: Uint8Array; width: number; height: number } {
+function decodeFlow(module: BasisModule, path: string): { rgba: Uint8Array; width: number; height: number } {
   const file = new module.KTX2File(new Uint8Array(readFileSync(path)));
   try {
-    if (!file.isValid() || file.getWidth() !== 1024 || file.getHeight() !== 1024 || file.getLevels() <= mip) {
+    if (!file.isValid() || file.getWidth() !== 1024 || file.getHeight() !== 1024 || file.getLevels() <= MIP) {
       throw new Error(`${path}: expected valid 1024² flow with mips`);
     }
     if (!file.startTranscoding()) throw new Error(`${path}: Basis transcoding failed to start`);
-    const { origWidth: width, origHeight: height } = file.getImageLevelInfo(mip, 0, 0);
-    const rgba = new Uint8Array(file.getImageTranscodedSizeInBytes(mip, 0, 0, RGBA32));
-    if (!file.transcodeImage(rgba, mip, 0, 0, RGBA32, 0, -1, -1) || rgba.length !== width * height * 4) {
+    const { origWidth: width, origHeight: height } = file.getImageLevelInfo(MIP, 0, 0);
+    const rgba = new Uint8Array(file.getImageTranscodedSizeInBytes(MIP, 0, 0, RGBA32));
+    if (!file.transcodeImage(rgba, MIP, 0, 0, RGBA32, 0, -1, -1) || rgba.length !== width * height * 4) {
       throw new Error(`${path}: Basis RGBA32 decode failed`);
     }
     return { rgba, width, height };
@@ -123,7 +122,7 @@ export async function buildResidentFurPhase(): Promise<void> {
     }
     const index = Uint32Array.from(indices.getArray()!);
     if (index.length % 3 || index.some(value => value >= count)) throw new Error(`LOD${lod}: invalid fur index`);
-    meshes.push({ lod, count, xyz, normal, uv, index, surface: part.getAttribute('_SURFACE') });
+    meshes.push({ lod, count, xyz, normal, uv, index });
   }
   let files = 0, total = 0;
   for (const id of ids) {
@@ -147,9 +146,7 @@ export async function buildResidentFurPhase(): Promise<void> {
     for (const mesh of meshes) {
       const flow = new Float32Array(mesh.count * 3);
       for (let i = 0; i < mesh.count; i++) sampleFlow(image, mesh.uv[i * 2]!, mesh.uv[i * 2 + 1]!, flow, i * 3);
-      const xyz = mesh.xyz.slice(), normal = mesh.normal.slice();
-      sculptSurface(id, xyz, normal, i => !mesh.surface?.getScalar(i));
-      const phase = integrateFurPhase(xyz, normal, mesh.index, flow);
+      const phase = integrateFurPhase(mesh.xyz, mesh.normal, mesh.index, flow);
       if (phase.length !== mesh.count * 2 || phase.some(value => !Number.isFinite(value))) {
         throw new Error(`${id} LOD${mesh.lod}: invalid integrated phase`);
       }
@@ -157,7 +154,7 @@ export async function buildResidentFurPhase(): Promise<void> {
       const bytes = binaryLE(phase);
       mkdirSync(dirname(path), { recursive: true });
       writeFileSync(path, bytes);
-      writeFileSync(`${path}.prov.yaml`, `source: ${source}\ntool: "art/cats/luxe.ts resident rest sculpt; flow decode; continuous fur phase integration"\ndate: '2026-12-14'\nlicense: original\nauthor_role: artist\nnotes: "RG32F little-endian; ${mesh.count} glTF cat_fur vertices in original order; ${sampledLevel} (${image.width}x${image.height}), direct-v bilinear flow."\n`);
+      writeFileSync(`${path}.prov.yaml`, `source: ${source}\ntool: "Registered cat mesh; flow decode; continuous fur phase integration"\ndate: '2026-12-05'\nlicense: original\nauthor_role: artist\nnotes: "RG32F little-endian; ${mesh.count} glTF cat_fur vertices in original order; ${sampledLevel} (${image.width}x${image.height}), direct-v bilinear flow."\n`);
       total += bytes.length; files++;
     }
   }

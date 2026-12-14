@@ -23,50 +23,70 @@
     },
     "mochi/body-2048.jpg": {
       "chunks": [
-        "sources/luxe-mochi__body-2048.jpg/000.json"
+        "sources/mochi__body-2048.jpg/000.json",
+        "sources/mochi__body-2048.jpg/001.json",
+        "sources/mochi__body-2048.jpg/002.json",
+        "sources/mochi__body-2048.jpg/003.json",
+        "sources/mochi__body-2048.jpg/004.json",
+        "sources/mochi__body-2048.jpg/005.json",
+        "sources/mochi__body-2048.jpg/006.json",
+        "sources/mochi__body-2048.jpg/007.json",
+        "sources/mochi__body-2048.jpg/008.json",
+        "sources/mochi__body-2048.jpg/009.json",
+        "sources/mochi__body-2048.jpg/010.json",
+        "sources/mochi__body-2048.jpg/011.json",
+        "sources/mochi__body-2048.jpg/012.json",
+        "sources/mochi__body-2048.jpg/013.json",
+        "sources/mochi__body-2048.jpg/014.json",
+        "sources/mochi__body-2048.jpg/015.json"
       ],
-      "bytes": 752617,
-      "sha256": "6ad109bd452a4093b3521bae5cb4ffed618f4fe5f764bdc871c38e7a38b9fc51",
+      "bytes": 705846,
+      "sha256": "b5151f1c50bc46f510375210ee5d93dd57836a2afb4601fc0aac8f85a2d5a487",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/jpeg",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe mochi body-2048.jpg from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "OpenAI imagegen fur study, deterministic rest-space fiber rasterization and MozJPEG",
+        "date": "2026-12-04",
+        "notes": "Current master UV0 atlas SHA-256 8a3776396efb036ea9efa74e57790e1af66cc278e40637f392ea38d9793afe07. Blackie reference photo_2026-11-07_19-22-15.jpg (SHA-256 120775882d8555afb9967c3aeb47793636781f81866b7d1e45f6976963ac5771). The photo guides placement. Mochi has a tapered white blaze, two small muzzle spots and a rose split on the existing charcoal nose leather. Fiber pass on cabf17d79a1d90d9e72627b3c55e5f083e467041b0316b75f6512d139676a83b. Short black fur study supplies pigment variation. UV0 projection of unchanged flow-1024, coat R/A and fur triangles only. Dark roots, warm tips, no baked light."
       }
     },
     "mochi/body-1024.jpg": {
       "chunks": [
-        "sources/luxe-mochi__body-1024.jpg/000.json"
+        "sources/mochi__body-1024.jpg/000.json",
+        "sources/mochi__body-1024.jpg/001.json",
+        "sources/mochi__body-1024.jpg/002.json",
+        "sources/mochi__body-1024.jpg/003.json",
+        "sources/mochi__body-1024.jpg/004.json"
       ],
-      "bytes": 206679,
-      "sha256": "aa97e1308dd1bdd66fcb8cee6174da6b276b93f999432ea518cc578f00e5c288",
+      "bytes": 203061,
+      "sha256": "2737e9e26db55f255c0724aa22d1b803389da7a177edca293660ec81e7585c2b",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/jpeg",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe mochi body-1024.jpg from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "OpenAI imagegen fur study, deterministic rest-space fiber rasterization and MozJPEG",
+        "date": "2026-12-04",
+        "notes": "Current master UV0 atlas SHA-256 8a3776396efb036ea9efa74e57790e1af66cc278e40637f392ea38d9793afe07. Blackie reference photo_2026-11-07_19-22-15.jpg (SHA-256 120775882d8555afb9967c3aeb47793636781f81866b7d1e45f6976963ac5771). The photo guides placement. Mochi has a tapered white blaze, two small muzzle spots and a rose split on the existing charcoal nose leather. Fiber pass on 3aad0cd581e1c200eaeac83bdb0d1645dd2842e1ce6fdee6dd365a22129fbc64. Short black fur study supplies pigment variation. UV0 projection of unchanged flow-1024, coat R/A and fur triangles only. Dark roots, warm tips, no baked light."
       }
     },
     "mochi/coat.png": {
       "chunks": [
-        "sources/luxe-mochi__coat.png/000.json"
+        "sources/mochi__coat.png/000.json",
+        "sources/mochi__coat.png/001.json"
       ],
-      "bytes": 118743,
-      "sha256": "3b47182691395d912098b40cd25fea6540f98e23d6c9dc71d318a16d0e6425a4",
+      "bytes": 51157,
+      "sha256": "9d54267e47f8c9a6459abe18dc70adcf4d730f30070a71e76dd9782fa79312ee",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/png",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe mochi coat.png from the original 30a0bb4 registered coat. No UV repack. Linear registered RGBA region and length masks."
+        "tool": "Deterministic rest-space paint and UV rasterization",
+        "date": "2026-11-12",
+        "notes": "Linear straight RGBA. R white spotting, G stripes or rosettes, B orange/black partition and A fur length divided by 35 mm. Mochi has zero G/B."
       }
     },
     "waffles/eye.png": {
@@ -91,50 +111,76 @@
     },
     "waffles/body-2048.jpg": {
       "chunks": [
-        "sources/luxe-waffles__body-2048.jpg/000.json"
+        "sources/waffles__body-2048.jpg/000.json",
+        "sources/waffles__body-2048.jpg/001.json",
+        "sources/waffles__body-2048.jpg/002.json",
+        "sources/waffles__body-2048.jpg/003.json",
+        "sources/waffles__body-2048.jpg/004.json",
+        "sources/waffles__body-2048.jpg/005.json",
+        "sources/waffles__body-2048.jpg/006.json",
+        "sources/waffles__body-2048.jpg/007.json",
+        "sources/waffles__body-2048.jpg/008.json",
+        "sources/waffles__body-2048.jpg/009.json",
+        "sources/waffles__body-2048.jpg/010.json",
+        "sources/waffles__body-2048.jpg/011.json",
+        "sources/waffles__body-2048.jpg/012.json",
+        "sources/waffles__body-2048.jpg/013.json",
+        "sources/waffles__body-2048.jpg/014.json",
+        "sources/waffles__body-2048.jpg/015.json",
+        "sources/waffles__body-2048.jpg/016.json",
+        "sources/waffles__body-2048.jpg/017.json",
+        "sources/waffles__body-2048.jpg/018.json",
+        "sources/waffles__body-2048.jpg/019.json"
       ],
-      "bytes": 834370,
-      "sha256": "4ee3e82d40dea8d79ebc7f4bdf04f62107e9a40ffebfb634f9ffe9f5503609cc",
+      "bytes": 891066,
+      "sha256": "489a3d41b14b0d158a65d19c81ffc6f9196eb3e877981536a72fa43d327f9cd0",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/jpeg",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe waffles body-2048.jpg from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "NumPy and Pillow procedural fiber painting",
+        "date": "2026-12-04",
+        "notes": "Waffles tuxedo coat. Seed 140612. Painted original fine fibers over the finished albedo using master UV0 fur triangles, projected rest-space flow and coat-mask lengths. Darker roots and restrained warm tips."
       }
     },
     "waffles/body-1024.jpg": {
       "chunks": [
-        "sources/luxe-waffles__body-1024.jpg/000.json"
+        "sources/waffles__body-1024.jpg/000.json",
+        "sources/waffles__body-1024.jpg/001.json",
+        "sources/waffles__body-1024.jpg/002.json",
+        "sources/waffles__body-1024.jpg/003.json",
+        "sources/waffles__body-1024.jpg/004.json",
+        "sources/waffles__body-1024.jpg/005.json"
       ],
-      "bytes": 221410,
-      "sha256": "9ef0a1348e3f9c8483d68f5ab3152175f5febd83976054f7ecca707c98291105",
+      "bytes": 247935,
+      "sha256": "756cb3f445ae86d03043b402bf08d56f437faa5a953352911d03149ab0f8afe7",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/jpeg",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe waffles body-1024.jpg from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "NumPy and Pillow procedural fiber painting",
+        "date": "2026-12-04",
+        "notes": "Waffles tuxedo coat. Seed 140612. Painted original fine fibers over the finished albedo using master UV0 fur triangles, projected rest-space flow and coat-mask lengths. Darker roots and restrained warm tips."
       }
     },
     "waffles/coat.png": {
       "chunks": [
-        "sources/luxe-waffles__coat.png/000.json"
+        "sources/waffles__coat.png/000.json",
+        "sources/waffles__coat.png/001.json",
+        "sources/waffles__coat.png/002.json"
       ],
-      "bytes": 175625,
-      "sha256": "5e3cab79214fdf7d4599f7ea49ddf1e60c2ad5b8fe6ac78bc52bdd97f2d232db",
+      "bytes": 112663,
+      "sha256": "5ff6a4bd3bd8615f42316c087a69f5b9fab879be5fd4ee594d75fad04905213e",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/png",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe waffles coat.png from the original 30a0bb4 registered coat. No UV repack. Linear registered RGBA region and length masks."
+        "tool": "NumPy and Pillow rest-space UV painting",
+        "date": "2026-11-13",
+        "notes": "Linear RGBA on UV0. R white spotting, G and B zero, A fur length divided by 35 mm. browser-native fallback."
       }
     },
     "pepper/eye.png": {
@@ -159,50 +205,83 @@
     },
     "pepper/body-2048.jpg": {
       "chunks": [
-        "sources/luxe-pepper__body-2048.jpg/000.json"
+        "sources/pepper__body-2048.jpg/000.json",
+        "sources/pepper__body-2048.jpg/001.json",
+        "sources/pepper__body-2048.jpg/002.json",
+        "sources/pepper__body-2048.jpg/003.json",
+        "sources/pepper__body-2048.jpg/004.json",
+        "sources/pepper__body-2048.jpg/005.json",
+        "sources/pepper__body-2048.jpg/006.json",
+        "sources/pepper__body-2048.jpg/007.json",
+        "sources/pepper__body-2048.jpg/008.json",
+        "sources/pepper__body-2048.jpg/009.json",
+        "sources/pepper__body-2048.jpg/010.json",
+        "sources/pepper__body-2048.jpg/011.json",
+        "sources/pepper__body-2048.jpg/012.json",
+        "sources/pepper__body-2048.jpg/013.json",
+        "sources/pepper__body-2048.jpg/014.json",
+        "sources/pepper__body-2048.jpg/015.json",
+        "sources/pepper__body-2048.jpg/016.json",
+        "sources/pepper__body-2048.jpg/017.json",
+        "sources/pepper__body-2048.jpg/018.json",
+        "sources/pepper__body-2048.jpg/019.json",
+        "sources/pepper__body-2048.jpg/020.json"
       ],
-      "bytes": 901810,
-      "sha256": "5171fe8d0533402cba6824790c40c754057ac227c35a5c4875e2c9de5e8c7f65",
+      "bytes": 942167,
+      "sha256": "4be79c612d5da77b6c35d129bdd00fb329a8814d708bb83fc53ecc50ed4bfdd0",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/jpeg",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe pepper body-2048.jpg from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "NumPy and Pillow procedural fiber painting",
+        "date": "2026-12-04",
+        "notes": "Pepper mackerel tabby. Seed 510982. Fine fibers on the finished albedo, following a guide reconstructed from the original anatomical grain recipe and master UV0 surface normals. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "pepper/body-1024.jpg": {
       "chunks": [
-        "sources/luxe-pepper__body-1024.jpg/000.json"
+        "sources/pepper__body-1024.jpg/000.json",
+        "sources/pepper__body-1024.jpg/001.json",
+        "sources/pepper__body-1024.jpg/002.json",
+        "sources/pepper__body-1024.jpg/003.json",
+        "sources/pepper__body-1024.jpg/004.json",
+        "sources/pepper__body-1024.jpg/005.json",
+        "sources/pepper__body-1024.jpg/006.json"
       ],
-      "bytes": 275028,
-      "sha256": "b788a6a8b2b8cb7275d1f7e636160ecb849a12c0a46fc9df5f1c5bf313281652",
+      "bytes": 298202,
+      "sha256": "a2b3fb895205fa58e0a219a8d8bc8b5ef3d930c81dfb20e6ade47dcf74978090",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/jpeg",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe pepper body-1024.jpg from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "NumPy and Pillow procedural fiber painting",
+        "date": "2026-12-04",
+        "notes": "Pepper mackerel tabby. Seed 510982. Fine fibers on the finished albedo, following a guide reconstructed from the original anatomical grain recipe and master UV0 surface normals. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "pepper/coat.png": {
       "chunks": [
-        "sources/luxe-pepper__coat.png/000.json"
+        "sources/pepper__coat.png/000.json",
+        "sources/pepper__coat.png/001.json",
+        "sources/pepper__coat.png/002.json",
+        "sources/pepper__coat.png/003.json",
+        "sources/pepper__coat.png/004.json",
+        "sources/pepper__coat.png/005.json",
+        "sources/pepper__coat.png/006.json",
+        "sources/pepper__coat.png/007.json"
       ],
-      "bytes": 461674,
-      "sha256": "000c5bbb43b03fbdee8b3b757076506197eeb65b1609e53720a3520936db2139",
+      "bytes": 356949,
+      "sha256": "5f0ad508d524eea2997c68f0bce2d9e47619abdd6e1eddb4ac660c765b60f240",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/png",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe pepper coat.png from the original 30a0bb4 registered coat. No UV repack. Linear registered RGBA region and length masks."
+        "tool": "Original rest-space coat painting",
+        "date": "2026-11-13",
+        "notes": "Mask channels are red pale pigment, green mackerel markings, zero blue, and alpha for fur length in millimetres divided by 35. Lengths are 5 mm body, 10 mm chest, 9 mm cheeks and 8 mm tail. Current master UV0 SHA-256 8a3776396efb036ea9efa74e57790e1af66cc278e40637f392ea38d9793afe07."
       }
     },
     "biscuit/eye.png": {
@@ -227,50 +306,74 @@
     },
     "biscuit/body-2048.jpg": {
       "chunks": [
-        "sources/luxe-biscuit__body-2048.jpg/000.json"
+        "sources/biscuit__body-2048.jpg/000.json",
+        "sources/biscuit__body-2048.jpg/001.json",
+        "sources/biscuit__body-2048.jpg/002.json",
+        "sources/biscuit__body-2048.jpg/003.json",
+        "sources/biscuit__body-2048.jpg/004.json",
+        "sources/biscuit__body-2048.jpg/005.json",
+        "sources/biscuit__body-2048.jpg/006.json",
+        "sources/biscuit__body-2048.jpg/007.json",
+        "sources/biscuit__body-2048.jpg/008.json",
+        "sources/biscuit__body-2048.jpg/009.json",
+        "sources/biscuit__body-2048.jpg/010.json",
+        "sources/biscuit__body-2048.jpg/011.json",
+        "sources/biscuit__body-2048.jpg/012.json",
+        "sources/biscuit__body-2048.jpg/013.json",
+        "sources/biscuit__body-2048.jpg/014.json",
+        "sources/biscuit__body-2048.jpg/015.json",
+        "sources/biscuit__body-2048.jpg/016.json"
       ],
-      "bytes": 708308,
-      "sha256": "1b5e2db912ce136c04366c1677d8844469245c53541950804d61b09fc024cde6",
+      "bytes": 736063,
+      "sha256": "fec78744776e4a4070b8fb11aa2995f0c19ee29fd8707f5a0ae29af6b1104a57",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/jpeg",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe biscuit body-2048.jpg from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "NumPy and Pillow procedural fiber painting",
+        "date": "2026-12-04",
+        "notes": "Biscuit orange classic tabby. Seed 612119. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "biscuit/body-1024.jpg": {
       "chunks": [
-        "sources/luxe-biscuit__body-1024.jpg/000.json"
+        "sources/biscuit__body-1024.jpg/000.json",
+        "sources/biscuit__body-1024.jpg/001.json",
+        "sources/biscuit__body-1024.jpg/002.json",
+        "sources/biscuit__body-1024.jpg/003.json",
+        "sources/biscuit__body-1024.jpg/004.json"
       ],
-      "bytes": 184233,
-      "sha256": "e2c2c2a804b4d517d7cc89339809eebb85801916d14cb47b312e0913d17af1de",
+      "bytes": 199053,
+      "sha256": "e0e984f49b6d676dfa9ffb70e2a3aba8c76bf89c2143973657ef0c9ea5bad344",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/jpeg",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe biscuit body-1024.jpg from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "NumPy and Pillow procedural fiber painting",
+        "date": "2026-12-04",
+        "notes": "Biscuit orange classic tabby. Seed 612119. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "biscuit/coat.png": {
       "chunks": [
-        "sources/luxe-biscuit__coat.png/000.json"
+        "sources/biscuit__coat.png/000.json",
+        "sources/biscuit__coat.png/001.json",
+        "sources/biscuit__coat.png/002.json",
+        "sources/biscuit__coat.png/003.json",
+        "sources/biscuit__coat.png/004.json"
       ],
-      "bytes": 314120,
-      "sha256": "71958c4a554cb9d93daf541870658a7fc928284dde77b8bd30846016daa2c049",
+      "bytes": 186012,
+      "sha256": "d3c69685e0a2c9af34c1250d7aa5c58810c2c080febd7af5407ff763cf4a67d4",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/png",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe biscuit coat.png from the original 30a0bb4 registered coat. No UV repack. Linear registered RGBA region and length masks."
+        "tool": "Original rest-space coat painting",
+        "date": "2026-11-13",
+        "notes": "R cream wash, G orange tabby markings, B zero, A fur length divided by 35 mm."
       }
     },
     "clementine/eye.png": {
@@ -296,50 +399,79 @@
     },
     "clementine/body-2048.jpg": {
       "chunks": [
-        "sources/luxe-clementine__body-2048.jpg/000.json"
+        "sources/clementine__body-2048.jpg/000.json",
+        "sources/clementine__body-2048.jpg/001.json",
+        "sources/clementine__body-2048.jpg/002.json",
+        "sources/clementine__body-2048.jpg/003.json",
+        "sources/clementine__body-2048.jpg/004.json",
+        "sources/clementine__body-2048.jpg/005.json",
+        "sources/clementine__body-2048.jpg/006.json",
+        "sources/clementine__body-2048.jpg/007.json",
+        "sources/clementine__body-2048.jpg/008.json",
+        "sources/clementine__body-2048.jpg/009.json",
+        "sources/clementine__body-2048.jpg/010.json",
+        "sources/clementine__body-2048.jpg/011.json",
+        "sources/clementine__body-2048.jpg/012.json",
+        "sources/clementine__body-2048.jpg/013.json",
+        "sources/clementine__body-2048.jpg/014.json",
+        "sources/clementine__body-2048.jpg/015.json",
+        "sources/clementine__body-2048.jpg/016.json",
+        "sources/clementine__body-2048.jpg/017.json",
+        "sources/clementine__body-2048.jpg/018.json",
+        "sources/clementine__body-2048.jpg/019.json",
+        "sources/clementine__body-2048.jpg/020.json"
       ],
-      "bytes": 888640,
-      "sha256": "98f05e2fcbd44d8b3b83af275dcbe19f45f4c2bd9cae5b90e08405495a068863",
+      "bytes": 933085,
+      "sha256": "80a9e08ed6ffdc88cab6c11c89de5cc9fd05c0b494eb963aa714d6b794707b2b",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/jpeg",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe clementine body-2048.jpg from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "NumPy and Pillow procedural fiber painting",
+        "date": "2026-12-04",
+        "notes": "Clementine calico kitten. Seed 610098. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "clementine/body-1024.jpg": {
       "chunks": [
-        "sources/luxe-clementine__body-1024.jpg/000.json"
+        "sources/clementine__body-1024.jpg/000.json",
+        "sources/clementine__body-1024.jpg/001.json",
+        "sources/clementine__body-1024.jpg/002.json",
+        "sources/clementine__body-1024.jpg/003.json",
+        "sources/clementine__body-1024.jpg/004.json",
+        "sources/clementine__body-1024.jpg/005.json",
+        "sources/clementine__body-1024.jpg/006.json"
       ],
-      "bytes": 261926,
-      "sha256": "7b4f57d72960cd6689c46c30540b7d4ab803ca2af9d54c570c25eac2bfeb6f0a",
+      "bytes": 286699,
+      "sha256": "dc0a7facf390a3200aec81fb8af1799d8fc8131c1018ec7cf45df5f28723bbd0",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/jpeg",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe clementine body-1024.jpg from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "NumPy and Pillow procedural fiber painting",
+        "date": "2026-12-04",
+        "notes": "Clementine calico kitten. Seed 610098. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "clementine/coat.png": {
       "chunks": [
-        "sources/luxe-clementine__coat.png/000.json"
+        "sources/clementine__coat.png/000.json",
+        "sources/clementine__coat.png/001.json",
+        "sources/clementine__coat.png/002.json",
+        "sources/clementine__coat.png/003.json"
       ],
-      "bytes": 377680,
-      "sha256": "b601801b1b5a84f56c158cb975b62ee1133d8bee41f526c79bccb64867951f30",
+      "bytes": 162759,
+      "sha256": "6e4285ca035e88574bb42e90d41c937dce87a4524f42d53328ebc3d8949a7e2d",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/png",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe clementine coat.png from the original 30a0bb4 registered coat. No UV repack. Linear registered RGBA region and length masks."
+        "tool": "NumPy, SciPy and Pillow",
+        "date": "2026-11-14",
+        "notes": "Linear RGBA. White spotting, orange-only tabby, orange pigment and fur length divided by 35 mm."
       }
     },
     "juniper/eye.png": {
@@ -359,51 +491,84 @@
     },
     "juniper/body-2048.jpg": {
       "chunks": [
-        "sources/luxe-juniper__body-2048.jpg/000.json"
+        "sources/juniper__body-2048.jpg/000.json",
+        "sources/juniper__body-2048.jpg/001.json",
+        "sources/juniper__body-2048.jpg/002.json",
+        "sources/juniper__body-2048.jpg/003.json",
+        "sources/juniper__body-2048.jpg/004.json",
+        "sources/juniper__body-2048.jpg/005.json",
+        "sources/juniper__body-2048.jpg/006.json",
+        "sources/juniper__body-2048.jpg/007.json",
+        "sources/juniper__body-2048.jpg/008.json",
+        "sources/juniper__body-2048.jpg/009.json",
+        "sources/juniper__body-2048.jpg/010.json",
+        "sources/juniper__body-2048.jpg/011.json",
+        "sources/juniper__body-2048.jpg/012.json",
+        "sources/juniper__body-2048.jpg/013.json",
+        "sources/juniper__body-2048.jpg/014.json",
+        "sources/juniper__body-2048.jpg/015.json",
+        "sources/juniper__body-2048.jpg/016.json",
+        "sources/juniper__body-2048.jpg/017.json",
+        "sources/juniper__body-2048.jpg/018.json",
+        "sources/juniper__body-2048.jpg/019.json",
+        "sources/juniper__body-2048.jpg/020.json",
+        "sources/juniper__body-2048.jpg/021.json",
+        "sources/juniper__body-2048.jpg/022.json",
+        "sources/juniper__body-2048.jpg/023.json",
+        "sources/juniper__body-2048.jpg/024.json",
+        "sources/juniper__body-2048.jpg/025.json"
       ],
-      "bytes": 1038177,
-      "sha256": "de2334ad54630d6c885cd40c4ca3e1116efefdf42ed68b81a52ea182b114488d",
+      "bytes": 1125144,
+      "sha256": "d8d9faa9c18d84b1c11cbf772d2025f5764f5a84b39afa221cbcc477155bb23c",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/jpeg",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe juniper body-2048.jpg from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "NumPy and Pillow procedural fiber painting",
+        "date": "2026-12-04",
+        "notes": "Juniper short rosetted Bengal. Base is the decoded current-master body-2048.ktx2 from #57; fur length comes from current-master coat-2048.ktx2. Seed 477615. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "juniper/body-1024.jpg": {
       "chunks": [
-        "sources/luxe-juniper__body-1024.jpg/000.json"
+        "sources/juniper__body-1024.jpg/000.json",
+        "sources/juniper__body-1024.jpg/001.json",
+        "sources/juniper__body-1024.jpg/002.json",
+        "sources/juniper__body-1024.jpg/003.json",
+        "sources/juniper__body-1024.jpg/004.json",
+        "sources/juniper__body-1024.jpg/005.json",
+        "sources/juniper__body-1024.jpg/006.json",
+        "sources/juniper__body-1024.jpg/007.json"
       ],
-      "bytes": 289293,
-      "sha256": "41f72a3e2bf9f719f465f08fd640dc8486ec991407221294f4dfc10bee45601e",
+      "bytes": 336029,
+      "sha256": "8c4f434bbf8d90735fc632fe4b0b5cb92834a1819eeda5f8da50c72c9cb3727c",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/jpeg",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe juniper body-1024.jpg from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "NumPy and Pillow procedural fiber painting",
+        "date": "2026-12-04",
+        "notes": "Juniper short rosetted Bengal. Base is the decoded current-master body-2048.ktx2 from #57; fur length comes from current-master coat-2048.ktx2. Seed 477615. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "juniper/coat.png": {
       "chunks": [
-        "sources/luxe-juniper__coat.png/000.json"
+        "sources/juniper__coat.png/000.json",
+        "sources/juniper__coat.png/001.json",
+        "sources/juniper__coat.png/002.json",
+        "sources/juniper__coat.png/003.json",
+        "sources/juniper__coat.png/004.json",
+        "sources/juniper__coat.png/005.json",
+        "sources/juniper__coat.png/006.json"
       ],
-      "bytes": 445691,
-      "sha256": "944e684466080bf07b0114e3a91c26f3905bb2ffc82d964297616d865cd27861",
+      "bytes": 273108,
+      "sha256": "298d3049f775c7e923c961701a6153fba3d88e990948154a1e6ddd30c4677967",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/png",
-      "colorSpace": "linear",
-      "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe juniper coat.png from the original 30a0bb4 registered coat. No UV repack. Linear registered RGBA region and length masks."
-      }
+      "colorSpace": "linear"
     },
     "pixel/eye.png": {
       "chunks": [
@@ -422,51 +587,60 @@
     },
     "pixel/body-2048.jpg": {
       "chunks": [
-        "sources/luxe-pixel__body-2048.jpg/000.json"
+        "sources/pixel__body-2048.jpg/000.json",
+        "sources/pixel__body-2048.jpg/001.json",
+        "sources/pixel__body-2048.jpg/002.json",
+        "sources/pixel__body-2048.jpg/003.json",
+        "sources/pixel__body-2048.jpg/004.json",
+        "sources/pixel__body-2048.jpg/005.json",
+        "sources/pixel__body-2048.jpg/006.json",
+        "sources/pixel__body-2048.jpg/007.json",
+        "sources/pixel__body-2048.jpg/008.json",
+        "sources/pixel__body-2048.jpg/009.json",
+        "sources/pixel__body-2048.jpg/010.json",
+        "sources/pixel__body-2048.jpg/011.json"
       ],
-      "bytes": 459744,
-      "sha256": "491af8b1955d763ed78cc8bfd7ffbce1b88384ab5c1e8970913b70dc9d9ef55f",
+      "bytes": 503325,
+      "sha256": "cb92ece732b687cc6d9918fe2094fcdb329fc1b4a971ce2219cb605fca3910ca",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/jpeg",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe pixel body-2048.jpg from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "NumPy and Pillow procedural fiber painting",
+        "date": "2026-12-05",
+        "notes": "Pixel solid black. Base is the current-master ETC1S body with UASTC coat lengths. Seed 355404. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "pixel/body-1024.jpg": {
       "chunks": [
-        "sources/luxe-pixel__body-1024.jpg/000.json"
+        "sources/pixel__body-1024.jpg/000.json",
+        "sources/pixel__body-1024.jpg/001.json",
+        "sources/pixel__body-1024.jpg/002.json"
       ],
-      "bytes": 93547,
-      "sha256": "3591f57fa78747fee006ba1953c39f368feffccfcfbf9b1b7c1871610dedfeb6",
+      "bytes": 105476,
+      "sha256": "a61896aef7cbcf3fe8739758d9b45a223844edd9a8775274d0cfa7fd66112834",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/jpeg",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe pixel body-1024.jpg from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "NumPy and Pillow procedural fiber painting",
+        "date": "2026-12-05",
+        "notes": "Pixel solid black. Base is the current-master ETC1S body with UASTC coat lengths. Seed 355404. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "pixel/coat.png": {
       "chunks": [
-        "sources/luxe-pixel__coat.png/000.json"
+        "sources/pixel__coat.png/000.json",
+        "sources/pixel__coat.png/001.json"
       ],
-      "bytes": 89105,
-      "sha256": "f405f3766f50b405c799012d0e26dd88687c86b228ccdf2be821d091ffb470e3",
+      "bytes": 66836,
+      "sha256": "1ac87147f941588efe3b26f48abffe01112762d9312eb6384155ce6bf985ec77",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/png",
-      "colorSpace": "linear",
-      "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe pixel coat.png from the original 30a0bb4 registered coat. No UV repack. Linear registered RGBA region and length masks."
-      }
+      "colorSpace": "linear"
     },
     "duchess/eye.png": {
       "chunks": [
@@ -488,50 +662,76 @@
     },
     "duchess/body-2048.jpg": {
       "chunks": [
-        "sources/luxe-duchess__body-2048.jpg/000.json"
+        "sources/duchess__body-2048.jpg/000.json",
+        "sources/duchess__body-2048.jpg/001.json",
+        "sources/duchess__body-2048.jpg/002.json",
+        "sources/duchess__body-2048.jpg/003.json",
+        "sources/duchess__body-2048.jpg/004.json",
+        "sources/duchess__body-2048.jpg/005.json",
+        "sources/duchess__body-2048.jpg/006.json",
+        "sources/duchess__body-2048.jpg/007.json",
+        "sources/duchess__body-2048.jpg/008.json",
+        "sources/duchess__body-2048.jpg/009.json",
+        "sources/duchess__body-2048.jpg/010.json",
+        "sources/duchess__body-2048.jpg/011.json",
+        "sources/duchess__body-2048.jpg/012.json",
+        "sources/duchess__body-2048.jpg/013.json",
+        "sources/duchess__body-2048.jpg/014.json",
+        "sources/duchess__body-2048.jpg/015.json",
+        "sources/duchess__body-2048.jpg/016.json",
+        "sources/duchess__body-2048.jpg/017.json",
+        "sources/duchess__body-2048.jpg/018.json",
+        "sources/duchess__body-2048.jpg/019.json"
       ],
-      "bytes": 829903,
-      "sha256": "59615bb6623acbda633200d955b984db72cc3e333bb3f59c31128d113779bc98",
+      "bytes": 896119,
+      "sha256": "806ab49672c0d570933321e7eaa1d7bcbe80a462657f7b83d2385af56f80df5c",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/jpeg",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe duchess body-2048.jpg from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "NumPy and Pillow procedural fiber painting",
+        "date": "2026-12-05",
+        "notes": "Duchess cream longhair. Base is the current-master ETC1S body with UASTC coat lengths. Seed 283530. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "duchess/body-1024.jpg": {
       "chunks": [
-        "sources/luxe-duchess__body-1024.jpg/000.json"
+        "sources/duchess__body-1024.jpg/000.json",
+        "sources/duchess__body-1024.jpg/001.json",
+        "sources/duchess__body-1024.jpg/002.json",
+        "sources/duchess__body-1024.jpg/003.json",
+        "sources/duchess__body-1024.jpg/004.json",
+        "sources/duchess__body-1024.jpg/005.json"
       ],
-      "bytes": 206985,
-      "sha256": "ee96bce1ea2c7006c3f77e43bf232e0cd966358993fbccea00da2efa67c9bb00",
+      "bytes": 242864,
+      "sha256": "496e2ebac1e752ddb3f2b84740c0f71afac19726ba69ddc0a7bebc9ae8c6692f",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/jpeg",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe duchess body-1024.jpg from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "NumPy and Pillow procedural fiber painting",
+        "date": "2026-12-05",
+        "notes": "Duchess cream longhair. Base is the current-master ETC1S body with UASTC coat lengths. Seed 283530. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "duchess/coat.png": {
       "chunks": [
-        "sources/luxe-duchess__coat.png/000.json"
+        "sources/duchess__coat.png/000.json",
+        "sources/duchess__coat.png/001.json",
+        "sources/duchess__coat.png/002.json"
       ],
-      "bytes": 324785,
-      "sha256": "94ec160cad0facd686ddc0cc1a555336f1530da4d4cda4200ddb944ac6840380",
+      "bytes": 126653,
+      "sha256": "050bddb95a062684a32895b81b699a2b1556a5d84f75ff1506e1193e3e15da45",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/png",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe duchess coat.png from the original 30a0bb4 registered coat. No UV repack. Linear registered RGBA region and length masks."
+        "tool": "Deterministic NumPy and Pillow rest-space painting",
+        "date": "2026-11-15",
+        "notes": "RGBA coat mask with pale wash, tail markings, zero partition and length divided by 35 mm."
       }
     },
     "shared/fur-normal.png": {
@@ -574,18 +774,27 @@
     },
     "mochi/body-2048.ktx2": {
       "chunks": [
-        "sources/luxe-mochi__body-2048.ktx2/000.json"
+        "sources/mochi__body-2048.ktx2/000.json",
+        "sources/mochi__body-2048.ktx2/001.json",
+        "sources/mochi__body-2048.ktx2/002.json",
+        "sources/mochi__body-2048.ktx2/003.json",
+        "sources/mochi__body-2048.ktx2/004.json",
+        "sources/mochi__body-2048.ktx2/005.json",
+        "sources/mochi__body-2048.ktx2/006.json",
+        "sources/mochi__body-2048.ktx2/007.json",
+        "sources/mochi__body-2048.ktx2/008.json",
+        "sources/mochi__body-2048.ktx2/009.json"
       ],
-      "bytes": 372404,
-      "sha256": "b7f96aa3c8f9238f779e9787bef2a2e584feb6e93264393e80146ca48f0bf5e5",
+      "bytes": 431214,
+      "sha256": "88a38f75b13d5373f8805ee20d3911ac74d2b7dbc4363ddc2caf7c08c37813b1",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe mochi body-2048.ktx2 from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "OpenAI imagegen fur study, deterministic rest-space fiber rasterization and Basis Universal ETC1S",
+        "date": "2026-12-04",
+        "notes": "Current master UV0 atlas SHA-256 8a3776396efb036ea9efa74e57790e1af66cc278e40637f392ea38d9793afe07. Blackie reference photo_2026-11-07_19-22-15.jpg (SHA-256 120775882d8555afb9967c3aeb47793636781f81866b7d1e45f6976963ac5771). The photo guides placement. Mochi has a tapered white blaze, two small muzzle spots and a rose split on the existing charcoal nose leather. Fiber pass on 16b6a4854294d88163287eca090644bf5b21ca131d467ee98dcb7f619a5cc72b. Short black fur study supplies pigment variation. UV0 projection of unchanged flow-1024, coat R/A and fur triangles only. Dark roots, warm tips, no baked light."
       }
     },
     "mochi/coat-2048.ktx2": {
@@ -609,34 +818,38 @@
     },
     "mochi/body-1024.ktx2": {
       "chunks": [
-        "sources/luxe-mochi__body-1024.ktx2/000.json"
+        "sources/mochi__body-1024.ktx2/000.json",
+        "sources/mochi__body-1024.ktx2/001.json",
+        "sources/mochi__body-1024.ktx2/002.json",
+        "sources/mochi__body-1024.ktx2/003.json"
       ],
-      "bytes": 108891,
-      "sha256": "9fa3dce6cce4d0283d57bbd79b1c4d9fdb2a34d202bf1b598b0bad362cf4c5d6",
+      "bytes": 143840,
+      "sha256": "a684455a5a3da6220c0ab89b9355fb3c09ae890a5c453bebec719582e773f994",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe mochi body-1024.ktx2 from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "OpenAI imagegen fur study, deterministic rest-space fiber rasterization and Basis Universal ETC1S",
+        "date": "2026-12-04",
+        "notes": "Current master UV0 atlas SHA-256 8a3776396efb036ea9efa74e57790e1af66cc278e40637f392ea38d9793afe07. Blackie reference photo_2026-11-07_19-22-15.jpg (SHA-256 120775882d8555afb9967c3aeb47793636781f81866b7d1e45f6976963ac5771). The photo guides placement. Mochi has a tapered white blaze, two small muzzle spots and a rose split on the existing charcoal nose leather. Fiber pass on 70fcff9a5c92ad50a132c718c5386d077f22b233434e1df9d755a12ac0338400. Short black fur study supplies pigment variation. UV0 projection of unchanged flow-1024, coat R/A and fur triangles only. Dark roots, warm tips, no baked light."
       }
     },
     "mochi/coat-1024.ktx2": {
       "chunks": [
-        "sources/luxe-mochi__coat-1024.ktx2/000.json"
+        "sources/mochi__coat-1024.ktx2/000.json",
+        "sources/mochi__coat-1024.ktx2/001.json"
       ],
-      "bytes": 167983,
-      "sha256": "34509340ebf18d52b0246b4f888b00282e8a0b022285bc81de849896f784fb99",
+      "bytes": 68637,
+      "sha256": "47c07cf0d6682789e0ba4d2f7237b87d505732331ea8638187e5e8253a4bdb9e",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe mochi coat-1024.ktx2 from the original 30a0bb4 registered coat. No UV repack. Linear registered RGBA region and length masks."
+        "tool": "Khronos KTX-Software 4.4.2 and deterministic texture authoring",
+        "date": "2026-11-12",
+        "notes": "Linear straight RGBA. R white spotting, G stripes or rosettes, B orange/black partition and A fur length divided by 35 mm. Mochi has zero G/B."
       }
     },
     "mochi/eye-512.ktx2": {
@@ -658,66 +871,97 @@
     },
     "mochi/flow-1024.ktx2": {
       "chunks": [
-        "sources/luxe-mochi__flow-1024.ktx2/000.json"
+        "sources/mochi__flow-1024.ktx2/000.json",
+        "sources/mochi__flow-1024.ktx2/001.json",
+        "sources/mochi__flow-1024.ktx2/002.json",
+        "sources/mochi__flow-1024.ktx2/003.json",
+        "sources/mochi__flow-1024.ktx2/004.json",
+        "sources/mochi__flow-1024.ktx2/005.json",
+        "sources/mochi__flow-1024.ktx2/006.json",
+        "sources/mochi__flow-1024.ktx2/007.json",
+        "sources/mochi__flow-1024.ktx2/008.json",
+        "sources/mochi__flow-1024.ktx2/009.json",
+        "sources/mochi__flow-1024.ktx2/010.json",
+        "sources/mochi__flow-1024.ktx2/011.json",
+        "sources/mochi__flow-1024.ktx2/012.json",
+        "sources/mochi__flow-1024.ktx2/013.json",
+        "sources/mochi__flow-1024.ktx2/014.json",
+        "sources/mochi__flow-1024.ktx2/015.json",
+        "sources/mochi__flow-1024.ktx2/016.json"
       ],
-      "bytes": 803238,
-      "sha256": "b143e2f2e2e94f5c567de8a3ed5adb6c1142050a540f7c08fcd26cbb45ed7d16",
+      "bytes": 763641,
+      "sha256": "7e31f64ff105643f5a11afc7f01b209ac2eb8f59099917fa0d84954a2a282f30",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe mochi flow-1024.ktx2 from the original 30a0bb4 registered coat. No UV repack. Rest-space comb in signed RGB remapped to [0,1]."
+        "tool": "Khronos KTX-Software 4.4.2 and deterministic texture authoring",
+        "date": "2026-11-12",
+        "notes": "Linear RGB encodes unit tangent direction in rest-space +X/+Y/+Z. Sample, unpack to [-1,1] and normalize before skinning."
       }
     },
     "mochi/strand-256.ktx2": {
       "chunks": [
-        "sources/luxe-mochi__strand-256.ktx2/000.json"
+        "sources/mochi__strand-256.ktx2/000.json",
+        "sources/mochi__strand-256.ktx2/001.json"
       ],
-      "bytes": 78993,
-      "sha256": "e9d72f532b4344e0b5ac5a89fd6873451a94b3d82aeb12db88f6b29fe666fda1",
+      "bytes": 76835,
+      "sha256": "4954def661622d182591aae2abb2cbc409182c7833266cacf17dc6d2485aa9e7",
       "width": 256,
       "height": 256,
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe mochi strand-256.ktx2 from the original 30a0bb4 registered coat. No UV repack. Linear R coverage, G cluster height, B roughness."
+        "tool": "Deterministic periodic fiber rasterization and Basis Universal UASTC",
+        "date": "2026-12-04",
+        "notes": "Mochi. Linear R is shader opacity. Tapered fibers along +V, toroidal raster and wrapped mip filtering."
       }
     },
     "juniper/body-2048.ktx2": {
       "chunks": [
-        "sources/luxe-juniper__body-2048.ktx2/000.json"
+        "sources/juniper__body-2048.ktx2/000.json",
+        "sources/juniper__body-2048.ktx2/001.json",
+        "sources/juniper__body-2048.ktx2/002.json",
+        "sources/juniper__body-2048.ktx2/003.json",
+        "sources/juniper__body-2048.ktx2/004.json",
+        "sources/juniper__body-2048.ktx2/005.json",
+        "sources/juniper__body-2048.ktx2/006.json",
+        "sources/juniper__body-2048.ktx2/007.json",
+        "sources/juniper__body-2048.ktx2/008.json",
+        "sources/juniper__body-2048.ktx2/009.json",
+        "sources/juniper__body-2048.ktx2/010.json",
+        "sources/juniper__body-2048.ktx2/011.json"
       ],
-      "bytes": 482479,
-      "sha256": "762dd9874cbf3a856797b8f59f9acb59bab52ddcb0bbd661cdc108255f0b68e6",
+      "bytes": 521892,
+      "sha256": "6f3297610343b0f8415cb7afd4679a77e5413bcd7b730324c37c1063007782c1",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe juniper body-2048.ktx2 from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-04",
+        "notes": "Juniper short rosetted Bengal. Base is the decoded current-master body-2048.ktx2 from #57; fur length comes from current-master coat-2048.ktx2. Seed 477615. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "juniper/body-1024.ktx2": {
       "chunks": [
-        "sources/luxe-juniper__body-1024.ktx2/000.json"
+        "sources/juniper__body-1024.ktx2/000.json",
+        "sources/juniper__body-1024.ktx2/001.json",
+        "sources/juniper__body-1024.ktx2/002.json",
+        "sources/juniper__body-1024.ktx2/003.json"
       ],
-      "bytes": 136443,
-      "sha256": "14ad5335f81db97b21e88a1fac552699466a9183d89b2df8fd6c76f932f545f2",
+      "bytes": 161433,
+      "sha256": "3d1296de8c1ead11f81bf9d470983b8833415fcdc5273c23020d61974ffb67ef",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe juniper body-1024.ktx2 from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-04",
+        "notes": "Juniper short rosetted Bengal. Base is the decoded current-master body-2048.ktx2 from #57; fur length comes from current-master coat-2048.ktx2. Seed 477615. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "juniper/coat-2048.ktx2": {
@@ -765,18 +1009,26 @@
     },
     "juniper/coat-1024.ktx2": {
       "chunks": [
-        "sources/luxe-juniper__coat-1024.ktx2/000.json"
+        "sources/juniper__coat-1024.ktx2/000.json",
+        "sources/juniper__coat-1024.ktx2/001.json",
+        "sources/juniper__coat-1024.ktx2/002.json",
+        "sources/juniper__coat-1024.ktx2/003.json",
+        "sources/juniper__coat-1024.ktx2/004.json",
+        "sources/juniper__coat-1024.ktx2/005.json",
+        "sources/juniper__coat-1024.ktx2/006.json",
+        "sources/juniper__coat-1024.ktx2/007.json",
+        "sources/juniper__coat-1024.ktx2/008.json"
       ],
-      "bytes": 420746,
-      "sha256": "894d5b6029b3d09a5f5ec89687ef9ed63e7dd9fd09ea4ce54c14d4846ab8df73",
+      "bytes": 389067,
+      "sha256": "d517ab1f6758acb002e5570f1390b87123908a01206efa1d7f8647f2ec0a50a6",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe juniper coat-1024.ktx2 from the original 30a0bb4 registered coat. No UV repack. Linear registered RGBA region and length masks."
+        "tool": "Khronos KTX-Software 4.4.2",
+        "date": "2026-11-12",
+        "notes": "linear UASTC + Zstandard. Full chain of 11 mips. Linear straight RGBA. R pale spotting; G rosettes and other markings; B zero; A fur length in mm divided by 35."
       }
     },
     "juniper/normal-2048.ktx2": {
@@ -868,18 +1120,33 @@
     },
     "juniper/flow-1024.ktx2": {
       "chunks": [
-        "sources/luxe-juniper__flow-1024.ktx2/000.json"
+        "sources/juniper__flow-1024.ktx2/000.json",
+        "sources/juniper__flow-1024.ktx2/001.json",
+        "sources/juniper__flow-1024.ktx2/002.json",
+        "sources/juniper__flow-1024.ktx2/003.json",
+        "sources/juniper__flow-1024.ktx2/004.json",
+        "sources/juniper__flow-1024.ktx2/005.json",
+        "sources/juniper__flow-1024.ktx2/006.json",
+        "sources/juniper__flow-1024.ktx2/007.json",
+        "sources/juniper__flow-1024.ktx2/008.json",
+        "sources/juniper__flow-1024.ktx2/009.json",
+        "sources/juniper__flow-1024.ktx2/010.json",
+        "sources/juniper__flow-1024.ktx2/011.json",
+        "sources/juniper__flow-1024.ktx2/012.json",
+        "sources/juniper__flow-1024.ktx2/013.json",
+        "sources/juniper__flow-1024.ktx2/014.json",
+        "sources/juniper__flow-1024.ktx2/015.json"
       ],
-      "bytes": 749256,
-      "sha256": "2617b97ef322df5390a8a96edc01fac80612294d68ac8f874ceb934f9ef31018",
+      "bytes": 693273,
+      "sha256": "8eacbe1209c25845d852f94dc4ee82af6dc4705a83fddf36bebd5f4a4607487b",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe juniper flow-1024.ktx2 from the original 30a0bb4 registered coat. No UV repack. Rest-space comb in signed RGB remapped to [0,1]."
+        "tool": "Khronos KTX-Software 4.4.2",
+        "date": "2026-11-12",
+        "notes": "linear UASTC + Zstandard. Full chain of 11 mips. Linear RGB encodes the unit rest-space fur direction. Unpack [-1, 1], normalize, and skin with the surface."
       }
     },
     "juniper/eye-left-512.ktx2": {
@@ -918,66 +1185,77 @@
     },
     "juniper/strand-256.ktx2": {
       "chunks": [
-        "sources/luxe-juniper__strand-256.ktx2/000.json"
+        "sources/juniper__strand-256.ktx2/000.json",
+        "sources/juniper__strand-256.ktx2/001.json"
       ],
-      "bytes": 78573,
-      "sha256": "4828f43c2c839ff8221da6f601f0fab6bc44d3f1a2a4cbd52ee995f53429a7e3",
+      "bytes": 72370,
+      "sha256": "f7200d2912e6675d7088ff5d80515e15dbb3ff99e80616eb77e5c0e091e0ada9",
       "width": 256,
       "height": 256,
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe juniper strand-256.ktx2 from the original 30a0bb4 registered coat. No UV repack. Linear R coverage, G cluster height, B roughness."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-04",
+        "notes": "Original periodic +V tapered fibers with linear red opacity and wrapped mip filtering."
       }
     },
     "pixel/body-1024.ktx2": {
       "chunks": [
-        "sources/luxe-pixel__body-1024.ktx2/000.json"
+        "sources/pixel__body-1024.ktx2/000.json",
+        "sources/pixel__body-1024.ktx2/001.json",
+        "sources/pixel__body-1024.ktx2/002.json"
       ],
-      "bytes": 85449,
-      "sha256": "25cc5d2964a3c9e302bbf84811989b443df78ac9e211410eca6ea719b5a61a36",
+      "bytes": 92682,
+      "sha256": "ac3ac90cfa30d158d5a783bb3a96091fc88c93fef5d73dfb4c7c7e763e9661cd",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe pixel body-1024.ktx2 from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-05",
+        "notes": "Pixel solid black. Base is the current-master ETC1S body with UASTC coat lengths. Seed 355404. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "pixel/body-2048.ktx2": {
       "chunks": [
-        "sources/luxe-pixel__body-2048.ktx2/000.json"
+        "sources/pixel__body-2048.ktx2/000.json",
+        "sources/pixel__body-2048.ktx2/001.json",
+        "sources/pixel__body-2048.ktx2/002.json",
+        "sources/pixel__body-2048.ktx2/003.json",
+        "sources/pixel__body-2048.ktx2/004.json",
+        "sources/pixel__body-2048.ktx2/005.json",
+        "sources/pixel__body-2048.ktx2/006.json",
+        "sources/pixel__body-2048.ktx2/007.json"
       ],
-      "bytes": 322903,
-      "sha256": "059877d9a4ac3a5a2043b340426727fb30ec3ea67b2babb6e864d9aa8a9cdd8a",
+      "bytes": 344601,
+      "sha256": "149991b74c23dd2eb682e64037fa13c1105683b57d90290593c2749d8dcb21d6",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe pixel body-2048.ktx2 from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-05",
+        "notes": "Pixel solid black. Base is the current-master ETC1S body with UASTC coat lengths. Seed 355404. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "pixel/coat-1024.ktx2": {
       "chunks": [
-        "sources/luxe-pixel__coat-1024.ktx2/000.json"
+        "sources/pixel__coat-1024.ktx2/000.json",
+        "sources/pixel__coat-1024.ktx2/001.json"
       ],
-      "bytes": 141960,
-      "sha256": "296d18b7e9473012dd209bf72d56187505c3550ceb13f9325d088de45bfa9929",
+      "bytes": 77550,
+      "sha256": "13bb88252018ed7326e371b9075f2635ca1df15c01c8b0445237131df25a92b6",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe pixel coat-1024.ktx2 from the original 30a0bb4 registered coat. No UV repack. Linear registered RGBA region and length masks."
+        "tool": "Deterministic atlas authoring with Python, NumPy and Pillow; Basis Universal 1.16.3",
+        "date": "2026-11-12",
+        "notes": "Unmarked coat: RGB zero. Alpha is millimeters of fur divided by 35 on the shared rest atlas."
       }
     },
     "pixel/coat-2048.ktx2": {
@@ -1018,18 +1296,36 @@
     },
     "pixel/flow-1024.ktx2": {
       "chunks": [
-        "sources/luxe-pixel__flow-1024.ktx2/000.json"
+        "sources/pixel__flow-1024.ktx2/000.json",
+        "sources/pixel__flow-1024.ktx2/001.json",
+        "sources/pixel__flow-1024.ktx2/002.json",
+        "sources/pixel__flow-1024.ktx2/003.json",
+        "sources/pixel__flow-1024.ktx2/004.json",
+        "sources/pixel__flow-1024.ktx2/005.json",
+        "sources/pixel__flow-1024.ktx2/006.json",
+        "sources/pixel__flow-1024.ktx2/007.json",
+        "sources/pixel__flow-1024.ktx2/008.json",
+        "sources/pixel__flow-1024.ktx2/009.json",
+        "sources/pixel__flow-1024.ktx2/010.json",
+        "sources/pixel__flow-1024.ktx2/011.json",
+        "sources/pixel__flow-1024.ktx2/012.json",
+        "sources/pixel__flow-1024.ktx2/013.json",
+        "sources/pixel__flow-1024.ktx2/014.json",
+        "sources/pixel__flow-1024.ktx2/015.json",
+        "sources/pixel__flow-1024.ktx2/016.json",
+        "sources/pixel__flow-1024.ktx2/017.json",
+        "sources/pixel__flow-1024.ktx2/018.json"
       ],
-      "bytes": 842916,
-      "sha256": "a54f4d673536f629eb621ca2a4e5d65d16366effc9bd6f134872d584868c24a8",
+      "bytes": 819940,
+      "sha256": "7d490b45446e9e53c5b69516ffaac1c9c7cceb338a1be8123d9660c7f848a040",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe pixel flow-1024.ktx2 from the original 30a0bb4 registered coat. No UV repack. Rest-space comb in signed RGB remapped to [0,1]."
+        "tool": "Deterministic atlas authoring with Python, NumPy and Pillow; Basis Universal 1.16.3",
+        "date": "2026-11-12",
+        "notes": "Rest-space tangent direction in RGB, encoded from [-1,1] to [0,1] on the current master atlas."
       }
     },
     "pixel/normal-1024.ktx2": {
@@ -1105,66 +1401,83 @@
     },
     "pixel/strand-256.ktx2": {
       "chunks": [
-        "sources/luxe-pixel__strand-256.ktx2/000.json"
+        "sources/pixel__strand-256.ktx2/000.json",
+        "sources/pixel__strand-256.ktx2/001.json"
       ],
-      "bytes": 78454,
-      "sha256": "f3869e8892aba70a2e6bb1357691a2884c42c4c95c4483176753f80da10d07c4",
+      "bytes": 72921,
+      "sha256": "6ba22acd3c1623c0efd4d6cf4d56a6e398e5ca44bc96dc36df3b471d77f81b41",
       "width": 256,
       "height": 256,
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe pixel strand-256.ktx2 from the original 30a0bb4 registered coat. No UV repack. Linear R coverage, G cluster height, B roughness."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-05",
+        "notes": "Original periodic +V tapered fibers with linear red opacity and wrapped mip filtering."
       }
     },
     "biscuit/body-1024.ktx2": {
       "chunks": [
-        "sources/luxe-biscuit__body-1024.ktx2/000.json"
+        "sources/biscuit__body-1024.ktx2/000.json",
+        "sources/biscuit__body-1024.ktx2/001.json",
+        "sources/biscuit__body-1024.ktx2/002.json"
       ],
-      "bytes": 107449,
-      "sha256": "9011458de94ccfff571c5609183a740ded49139a08f3cd63903d72c5148406c0",
+      "bytes": 126325,
+      "sha256": "e56c9727b50c85111bdabc5c6bd50b56c4eb868a84d279cab7bf92ecdc75d81c",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe biscuit body-1024.ktx2 from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-04",
+        "notes": "Biscuit orange classic tabby. Seed 612119. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "biscuit/body-2048.ktx2": {
       "chunks": [
-        "sources/luxe-biscuit__body-2048.ktx2/000.json"
+        "sources/biscuit__body-2048.ktx2/000.json",
+        "sources/biscuit__body-2048.ktx2/001.json",
+        "sources/biscuit__body-2048.ktx2/002.json",
+        "sources/biscuit__body-2048.ktx2/003.json",
+        "sources/biscuit__body-2048.ktx2/004.json",
+        "sources/biscuit__body-2048.ktx2/005.json",
+        "sources/biscuit__body-2048.ktx2/006.json",
+        "sources/biscuit__body-2048.ktx2/007.json",
+        "sources/biscuit__body-2048.ktx2/008.json",
+        "sources/biscuit__body-2048.ktx2/009.json"
       ],
-      "bytes": 380775,
-      "sha256": "f486b3aeb5b353e1fd14684e8f17346094c2da1915ac939d03f14d78dcddcd4c",
+      "bytes": 409895,
+      "sha256": "167e5016cdfa8d027acde98e4183afe5e5f20a60e034e05475ac42b34bde03e8",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe biscuit body-2048.ktx2 from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-04",
+        "notes": "Biscuit orange classic tabby. Seed 612119. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "biscuit/coat-1024.ktx2": {
       "chunks": [
-        "sources/luxe-biscuit__coat-1024.ktx2/000.json"
+        "sources/biscuit__coat-1024.ktx2/000.json",
+        "sources/biscuit__coat-1024.ktx2/001.json",
+        "sources/biscuit__coat-1024.ktx2/002.json",
+        "sources/biscuit__coat-1024.ktx2/003.json",
+        "sources/biscuit__coat-1024.ktx2/004.json",
+        "sources/biscuit__coat-1024.ktx2/005.json"
       ],
-      "bytes": 371788,
-      "sha256": "754c3a1498348b455d38f3364a340ef8294827641c78f33cb817f272cd3270d7",
+      "bytes": 233705,
+      "sha256": "c0b854ef2f7c76391c408d1fcb4d539446afa8ab4a819e24fe07c9fd2c207a5e",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe biscuit coat-1024.ktx2 from the original 30a0bb4 registered coat. No UV repack. Linear registered RGBA region and length masks."
+        "tool": "Original rest-space coat painting and Basis Universal 1.16.4",
+        "date": "2026-11-13",
+        "notes": "R cream wash, G orange tabby markings, B zero, A fur length divided by 35 mm."
       }
     },
     "biscuit/coat-2048.ktx2": {
@@ -1217,18 +1530,27 @@
     },
     "biscuit/flow-1024.ktx2": {
       "chunks": [
-        "sources/luxe-biscuit__flow-1024.ktx2/000.json"
+        "sources/biscuit__flow-1024.ktx2/000.json",
+        "sources/biscuit__flow-1024.ktx2/001.json",
+        "sources/biscuit__flow-1024.ktx2/002.json",
+        "sources/biscuit__flow-1024.ktx2/003.json",
+        "sources/biscuit__flow-1024.ktx2/004.json",
+        "sources/biscuit__flow-1024.ktx2/005.json",
+        "sources/biscuit__flow-1024.ktx2/006.json",
+        "sources/biscuit__flow-1024.ktx2/007.json",
+        "sources/biscuit__flow-1024.ktx2/008.json",
+        "sources/biscuit__flow-1024.ktx2/009.json"
       ],
-      "bytes": 651530,
-      "sha256": "d0ad01fb39f134a83aef977ae29f9560f48a7e10ee4b966f38c61af87f0f5211",
+      "bytes": 439091,
+      "sha256": "8456dd422ae40f4ecb13a074e175b358f30dbf496543e12b8eb67b7e569cd30c",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe biscuit flow-1024.ktx2 from the original 30a0bb4 registered coat. No UV repack. Rest-space comb in signed RGB remapped to [0,1]."
+        "tool": "Original rest-space coat painting and Basis Universal 1.16.4",
+        "date": "2026-11-13",
+        "notes": "RGB encodes a rest-space tangent from [-1,1] to [0,1]."
       }
     },
     "biscuit/normal-1024.ktx2": {
@@ -1301,50 +1623,64 @@
     },
     "biscuit/strand-256.ktx2": {
       "chunks": [
-        "sources/luxe-biscuit__strand-256.ktx2/000.json"
+        "sources/biscuit__strand-256.ktx2/000.json",
+        "sources/biscuit__strand-256.ktx2/001.json"
       ],
-      "bytes": 79119,
-      "sha256": "7d9c2d9cb7354fd8b0b943c92d3ccdcbecf16903d32b9f3f91b9762fbb720373",
+      "bytes": 75630,
+      "sha256": "c4345d23ccccb9238e23af16be69a2d56fbf6c2312fdfc81c1a36cf65c062457",
       "width": 256,
       "height": 256,
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe biscuit strand-256.ktx2 from the original 30a0bb4 registered coat. No UV repack. Linear R coverage, G cluster height, B roughness."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-04",
+        "notes": "Original periodic +V tapered fibers with linear red opacity and wrapped mip filtering."
       }
     },
     "pepper/body-2048.ktx2": {
       "chunks": [
-        "sources/luxe-pepper__body-2048.ktx2/000.json"
+        "sources/pepper__body-2048.ktx2/000.json",
+        "sources/pepper__body-2048.ktx2/001.json",
+        "sources/pepper__body-2048.ktx2/002.json",
+        "sources/pepper__body-2048.ktx2/003.json",
+        "sources/pepper__body-2048.ktx2/004.json",
+        "sources/pepper__body-2048.ktx2/005.json",
+        "sources/pepper__body-2048.ktx2/006.json",
+        "sources/pepper__body-2048.ktx2/007.json",
+        "sources/pepper__body-2048.ktx2/008.json",
+        "sources/pepper__body-2048.ktx2/009.json",
+        "sources/pepper__body-2048.ktx2/010.json"
       ],
-      "bytes": 443169,
-      "sha256": "7e00650575b4e126ffce8019e57415380a36f3fd9d2394b6585d130c0470b1e5",
+      "bytes": 482809,
+      "sha256": "520f804f9e67416afefb2209050baf4eb6bd9e8b450191b56abe7f8a9753c8b3",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe pepper body-2048.ktx2 from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-04",
+        "notes": "Pepper mackerel tabby. Seed 510982. Fine fibers on the finished albedo, following a guide reconstructed from the original anatomical grain recipe and master UV0 surface normals. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "pepper/body-1024.ktx2": {
       "chunks": [
-        "sources/luxe-pepper__body-1024.ktx2/000.json"
+        "sources/pepper__body-1024.ktx2/000.json",
+        "sources/pepper__body-1024.ktx2/001.json",
+        "sources/pepper__body-1024.ktx2/002.json",
+        "sources/pepper__body-1024.ktx2/003.json"
       ],
-      "bytes": 126298,
-      "sha256": "d3fef377f5e6573f46f3014e5e043eef9f885fcec34cb15b48ea5d57285d343b",
+      "bytes": 149442,
+      "sha256": "9abb95c28d2b2ed6d19a1a690e4be507bab51d00013c9f1c16128014ae66a9b0",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe pepper body-1024.ktx2 from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-04",
+        "notes": "Pepper mackerel tabby. Seed 510982. Fine fibers on the finished albedo, following a guide reconstructed from the original anatomical grain recipe and master UV0 surface normals. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "pepper/coat-2048.ktx2": {
@@ -1386,18 +1722,25 @@
     },
     "pepper/coat-1024.ktx2": {
       "chunks": [
-        "sources/luxe-pepper__coat-1024.ktx2/000.json"
+        "sources/pepper__coat-1024.ktx2/000.json",
+        "sources/pepper__coat-1024.ktx2/001.json",
+        "sources/pepper__coat-1024.ktx2/002.json",
+        "sources/pepper__coat-1024.ktx2/003.json",
+        "sources/pepper__coat-1024.ktx2/004.json",
+        "sources/pepper__coat-1024.ktx2/005.json",
+        "sources/pepper__coat-1024.ktx2/006.json",
+        "sources/pepper__coat-1024.ktx2/007.json"
       ],
-      "bytes": 389621,
-      "sha256": "661a93aaaa319d33d1e8282c01c877f9dccb72e1b4af18398034d4ce9561e216",
+      "bytes": 324722,
+      "sha256": "419c74ea9547000e81f6986491afa45cb7ca3a371df0284ee4306fb51936046f",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe pepper coat-1024.ktx2 from the original 30a0bb4 registered coat. No UV repack. Linear registered RGBA region and length masks."
+        "tool": "Original rest-space coat painting and Basis Universal 1.15",
+        "date": "2026-11-13",
+        "notes": "Mask channels are red pale pigment, green mackerel markings, zero blue, and alpha for fur length in millimetres divided by 35. Lengths are 5 mm body, 10 mm chest, 9 mm cheeks and 8 mm tail. Current master UV0 SHA-256 8a3776396efb036ea9efa74e57790e1af66cc278e40637f392ea38d9793afe07."
       }
     },
     "pepper/eye-512.ktx2": {
@@ -1419,50 +1762,65 @@
     },
     "waffles/body-1024.ktx2": {
       "chunks": [
-        "sources/luxe-waffles__body-1024.ktx2/000.json"
+        "sources/waffles__body-1024.ktx2/000.json",
+        "sources/waffles__body-1024.ktx2/001.json",
+        "sources/waffles__body-1024.ktx2/002.json",
+        "sources/waffles__body-1024.ktx2/003.json"
       ],
-      "bytes": 112592,
-      "sha256": "c2bb4f96ba5734e4dab39b44ad11f719d84db668a3802f0fcd7e2b68856c3fe8",
+      "bytes": 138198,
+      "sha256": "5ec0f01c9f66162d7612f0419d2b3f4aaf3bac4c49d0034a08fe2b306fe4aa6a",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe waffles body-1024.ktx2 from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-04",
+        "notes": "Waffles tuxedo coat. Seed 140612. Painted original fine fibers over the finished albedo using master UV0 fur triangles, projected rest-space flow and coat-mask lengths. Darker roots and restrained warm tips."
       }
     },
     "waffles/body-2048.ktx2": {
       "chunks": [
-        "sources/luxe-waffles__body-2048.ktx2/000.json"
+        "sources/waffles__body-2048.ktx2/000.json",
+        "sources/waffles__body-2048.ktx2/001.json",
+        "sources/waffles__body-2048.ktx2/002.json",
+        "sources/waffles__body-2048.ktx2/003.json",
+        "sources/waffles__body-2048.ktx2/004.json",
+        "sources/waffles__body-2048.ktx2/005.json",
+        "sources/waffles__body-2048.ktx2/006.json",
+        "sources/waffles__body-2048.ktx2/007.json",
+        "sources/waffles__body-2048.ktx2/008.json",
+        "sources/waffles__body-2048.ktx2/009.json"
       ],
-      "bytes": 395767,
-      "sha256": "458277ce1c6816b822b5eebdf9760b5b5a0844f920e886b6f307e9ca1a586e70",
+      "bytes": 445190,
+      "sha256": "3626cacae2f3d6abbd5d2917bb495461f0890e4d7fdc7842b2053b14ebed8f65",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe waffles body-2048.ktx2 from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-04",
+        "notes": "Waffles tuxedo coat. Seed 140612. Painted original fine fibers over the finished albedo using master UV0 fur triangles, projected rest-space flow and coat-mask lengths. Darker roots and restrained warm tips."
       }
     },
     "waffles/coat-1024.ktx2": {
       "chunks": [
-        "sources/luxe-waffles__coat-1024.ktx2/000.json"
+        "sources/waffles__coat-1024.ktx2/000.json",
+        "sources/waffles__coat-1024.ktx2/001.json",
+        "sources/waffles__coat-1024.ktx2/002.json",
+        "sources/waffles__coat-1024.ktx2/003.json"
       ],
-      "bytes": 251163,
-      "sha256": "9636adfc67588d1b05523fe4c6fca299703bfe355de93bf8d3cb084f77a70f25",
+      "bytes": 135433,
+      "sha256": "d23227adc953f05a9206d0f8fff446fd010fa7b6fc340ba43859f6755c0f0064",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe waffles coat-1024.ktx2 from the original 30a0bb4 registered coat. No UV repack. Linear registered RGBA region and length masks."
+        "tool": "NumPy and Pillow rest-space UV painting and KTX-Software 4.4.2",
+        "date": "2026-11-13",
+        "notes": "Linear RGBA on UV0. R white spotting, G and B zero, A fur length divided by 35 mm. linear UASTC with full mip chain."
       }
     },
     "waffles/coat-2048.ktx2": {
@@ -1507,18 +1865,28 @@
     },
     "waffles/flow-1024.ktx2": {
       "chunks": [
-        "sources/luxe-waffles__flow-1024.ktx2/000.json"
+        "sources/waffles__flow-1024.ktx2/000.json",
+        "sources/waffles__flow-1024.ktx2/001.json",
+        "sources/waffles__flow-1024.ktx2/002.json",
+        "sources/waffles__flow-1024.ktx2/003.json",
+        "sources/waffles__flow-1024.ktx2/004.json",
+        "sources/waffles__flow-1024.ktx2/005.json",
+        "sources/waffles__flow-1024.ktx2/006.json",
+        "sources/waffles__flow-1024.ktx2/007.json",
+        "sources/waffles__flow-1024.ktx2/008.json",
+        "sources/waffles__flow-1024.ktx2/009.json",
+        "sources/waffles__flow-1024.ktx2/010.json"
       ],
-      "bytes": 677284,
-      "sha256": "aec69f5d3d076adf86e14c9663a43f5fab3b632dbdea45a32e723bbbc558c837",
+      "bytes": 466947,
+      "sha256": "503c4470cc24a6e9272daae32fd6a61725d6097d6505c295871102d6f0f8ae06",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe waffles flow-1024.ktx2 from the original 30a0bb4 registered coat. No UV repack. Rest-space comb in signed RGB remapped to [0,1]."
+        "tool": "NumPy and Pillow rest-space UV painting and KTX-Software 4.4.2",
+        "date": "2026-11-13",
+        "notes": "Unit rest-space tangent direction in linear RGB on UV0. linear UASTC with full mip chain."
       }
     },
     "waffles/normal-1024.ktx2": {
@@ -1604,50 +1972,64 @@
     },
     "waffles/strand-256.ktx2": {
       "chunks": [
-        "sources/luxe-waffles__strand-256.ktx2/000.json"
+        "sources/waffles__strand-256.ktx2/000.json",
+        "sources/waffles__strand-256.ktx2/001.json"
       ],
-      "bytes": 79375,
-      "sha256": "651b2c85e7ee3500d5c6b10d876ea49a5a50aa0e8a581b05de0f26837fa8707b",
+      "bytes": 74304,
+      "sha256": "7656ff7de6e2651e2a3e1f02d6d080bde026bfe5f1b43bbe1a6a0d9cbdb33b72",
       "width": 256,
       "height": 256,
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe waffles strand-256.ktx2 from the original 30a0bb4 registered coat. No UV repack. Linear R coverage, G cluster height, B roughness."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-04",
+        "notes": "Original periodic +V tapered fibers. Linear red is opacity. Wrapped filtering throughout the mip chain."
       }
     },
     "clementine/body-2048.ktx2": {
       "chunks": [
-        "sources/luxe-clementine__body-2048.ktx2/000.json"
+        "sources/clementine__body-2048.ktx2/000.json",
+        "sources/clementine__body-2048.ktx2/001.json",
+        "sources/clementine__body-2048.ktx2/002.json",
+        "sources/clementine__body-2048.ktx2/003.json",
+        "sources/clementine__body-2048.ktx2/004.json",
+        "sources/clementine__body-2048.ktx2/005.json",
+        "sources/clementine__body-2048.ktx2/006.json",
+        "sources/clementine__body-2048.ktx2/007.json",
+        "sources/clementine__body-2048.ktx2/008.json",
+        "sources/clementine__body-2048.ktx2/009.json",
+        "sources/clementine__body-2048.ktx2/010.json"
       ],
-      "bytes": 427442,
-      "sha256": "cbb7b91b3ccb6ad7dd06ef842d9125051d5e36c5fd161a0ce54da03e9094cfa7",
+      "bytes": 455263,
+      "sha256": "45fe3b97ea10c9d3b9a2a062b841ff75a8a0ac7aec9d66ca8dbfc1a8e59bb03b",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe clementine body-2048.ktx2 from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-04",
+        "notes": "Clementine calico kitten. Seed 610098. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "clementine/body-1024.ktx2": {
       "chunks": [
-        "sources/luxe-clementine__body-1024.ktx2/000.json"
+        "sources/clementine__body-1024.ktx2/000.json",
+        "sources/clementine__body-1024.ktx2/001.json",
+        "sources/clementine__body-1024.ktx2/002.json",
+        "sources/clementine__body-1024.ktx2/003.json"
       ],
-      "bytes": 123398,
-      "sha256": "4e500af3133a656f01b82775778aa6fdeeeeee4224bb2f2b41e2396831d8176c",
+      "bytes": 142913,
+      "sha256": "b75b809db6ecffa8339af7cb1eaff604d13b2f29d613546114fd8d5e047f2452",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe clementine body-1024.ktx2 from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-04",
+        "notes": "Clementine calico kitten. Seed 610098. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "clementine/eye-512.ktx2": {
@@ -1785,82 +2167,108 @@
     },
     "clementine/coat-1024.ktx2": {
       "chunks": [
-        "sources/luxe-clementine__coat-1024.ktx2/000.json"
+        "sources/clementine__coat-1024.ktx2/000.json",
+        "sources/clementine__coat-1024.ktx2/001.json",
+        "sources/clementine__coat-1024.ktx2/002.json",
+        "sources/clementine__coat-1024.ktx2/003.json"
       ],
-      "bytes": 322753,
-      "sha256": "7ec6c864ba805023dfc478184b87c4a72ddde4e6165dcd45e576f0e67f3ed2cd",
+      "bytes": 174430,
+      "sha256": "c20113d7dc6124775e7bb3ae457e36f81ae985166e73746a174fb3c01a0d5e33",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe clementine coat-1024.ktx2 from the original 30a0bb4 registered coat. No UV repack. Linear registered RGBA region and length masks."
+        "tool": "NumPy, SciPy and Pillow and Basis Universal 1.16.3",
+        "date": "2026-11-14",
+        "notes": "Linear RGBA. White spotting, orange-only tabby, orange pigment and fur length divided by 35 mm. Full mip chain, linear UASTC."
       }
     },
     "clementine/flow-1024.ktx2": {
       "chunks": [
-        "sources/luxe-clementine__flow-1024.ktx2/000.json"
+        "sources/clementine__flow-1024.ktx2/000.json",
+        "sources/clementine__flow-1024.ktx2/001.json",
+        "sources/clementine__flow-1024.ktx2/002.json",
+        "sources/clementine__flow-1024.ktx2/003.json",
+        "sources/clementine__flow-1024.ktx2/004.json",
+        "sources/clementine__flow-1024.ktx2/005.json",
+        "sources/clementine__flow-1024.ktx2/006.json",
+        "sources/clementine__flow-1024.ktx2/007.json",
+        "sources/clementine__flow-1024.ktx2/008.json",
+        "sources/clementine__flow-1024.ktx2/009.json",
+        "sources/clementine__flow-1024.ktx2/010.json",
+        "sources/clementine__flow-1024.ktx2/011.json"
       ],
-      "bytes": 677447,
-      "sha256": "5356249f6f26faf0f1f080c155815476382b4fb2cd8c2ed7929332845ebe0f4a",
+      "bytes": 495077,
+      "sha256": "43c70a4815be1512f9866260fe81c9c134d0764c8e819619d37b4cc6575ab88b",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe clementine flow-1024.ktx2 from the original 30a0bb4 registered coat. No UV repack. Rest-space comb in signed RGB remapped to [0,1]."
+        "tool": "NumPy, SciPy and Pillow and Basis Universal 1.16.3",
+        "date": "2026-11-14",
+        "notes": "Linear RGB normalized rest-space tangent direction, encoded from [-1,1] to [0,1]. Full mip chain, linear UASTC."
       }
     },
     "clementine/strand-256.ktx2": {
       "chunks": [
-        "sources/luxe-clementine__strand-256.ktx2/000.json"
+        "sources/clementine__strand-256.ktx2/000.json",
+        "sources/clementine__strand-256.ktx2/001.json"
       ],
-      "bytes": 69482,
-      "sha256": "e26e8f894d0c6c6b9ac2869d4cb74763b553ef2a180386f4ba26a008c097fbaa",
+      "bytes": 76365,
+      "sha256": "ed210d8a6ae8b1236539ac2fba28f1807550c1f4b1956e3d9b1c222a842e830d",
       "width": 256,
       "height": 256,
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe clementine strand-256.ktx2 from the original 30a0bb4 registered coat. No UV repack. Linear R coverage, G cluster height, B roughness."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-04",
+        "notes": "Original periodic +V tapered fibers with linear red opacity and wrapped mip filtering."
       }
     },
     "duchess/body-2048.ktx2": {
       "chunks": [
-        "sources/luxe-duchess__body-2048.ktx2/000.json"
+        "sources/duchess__body-2048.ktx2/000.json",
+        "sources/duchess__body-2048.ktx2/001.json",
+        "sources/duchess__body-2048.ktx2/002.json",
+        "sources/duchess__body-2048.ktx2/003.json",
+        "sources/duchess__body-2048.ktx2/004.json",
+        "sources/duchess__body-2048.ktx2/005.json",
+        "sources/duchess__body-2048.ktx2/006.json",
+        "sources/duchess__body-2048.ktx2/007.json",
+        "sources/duchess__body-2048.ktx2/008.json",
+        "sources/duchess__body-2048.ktx2/009.json"
       ],
-      "bytes": 399087,
-      "sha256": "d441d29a887a2ef18c3c4d3fdca1adc009d3d4339af2fdfd24ebdfce8de5cd5a",
+      "bytes": 439296,
+      "sha256": "e6e8c8a14de833a50d5199c89a0484e9d0a617cfcd03deafe26dfa31a6a1d1bf",
       "width": 2048,
       "height": 2048,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe duchess body-2048.ktx2 from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-05",
+        "notes": "Duchess cream longhair. Base is the current-master ETC1S body with UASTC coat lengths. Seed 283530. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "duchess/body-1024.ktx2": {
       "chunks": [
-        "sources/luxe-duchess__body-1024.ktx2/000.json"
+        "sources/duchess__body-1024.ktx2/000.json",
+        "sources/duchess__body-1024.ktx2/001.json",
+        "sources/duchess__body-1024.ktx2/002.json"
       ],
-      "bytes": 110478,
-      "sha256": "9093a5c2724ee9e46d208cb24b175531f01aa9dd3c53ef86d640f767571f8f71",
+      "bytes": 131205,
+      "sha256": "76b5fea60cf5e1d34a0f48c9ffa9cd1cd34891d1f85fe8bb67d0f81c99d6add5",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "srgb",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe duchess body-1024.ktx2 from the original 30a0bb4 registered coat. No UV repack. sRGB pigment with regional markings and skin detail."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-05",
+        "notes": "Duchess cream longhair. Base is the current-master ETC1S body with UASTC coat lengths. Seed 283530. Fine fibers on the finished albedo, following the original 1024px flow projected onto master UV0. Coat-mask lengths, dark roots and warm tips."
       }
     },
     "duchess/eye-512.ktx2": {
@@ -1995,50 +2403,64 @@
     },
     "duchess/coat-1024.ktx2": {
       "chunks": [
-        "sources/luxe-duchess__coat-1024.ktx2/000.json"
+        "sources/duchess__coat-1024.ktx2/000.json",
+        "sources/duchess__coat-1024.ktx2/001.json",
+        "sources/duchess__coat-1024.ktx2/002.json",
+        "sources/duchess__coat-1024.ktx2/003.json"
       ],
-      "bytes": 356331,
-      "sha256": "a2b848f0b26b276cb444c523170a3040c4add201d70acf3501049775d16c0479",
+      "bytes": 146255,
+      "sha256": "3a79c60ad265720ffba76870d35662e3d86feaed0b5a1089c5202e3ebdd88a88",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe duchess coat-1024.ktx2 from the original 30a0bb4 registered coat. No UV repack. Linear registered RGBA region and length masks."
+        "tool": "Deterministic NumPy and Pillow rest-space painting and Basis Universal",
+        "date": "2026-11-15",
+        "notes": "RGBA coat mask with pale wash, tail markings, zero partition and length divided by 35 mm. linear UASTC with full mip chain."
       }
     },
     "duchess/flow-1024.ktx2": {
       "chunks": [
-        "sources/luxe-duchess__flow-1024.ktx2/000.json"
+        "sources/duchess__flow-1024.ktx2/000.json",
+        "sources/duchess__flow-1024.ktx2/001.json",
+        "sources/duchess__flow-1024.ktx2/002.json",
+        "sources/duchess__flow-1024.ktx2/003.json",
+        "sources/duchess__flow-1024.ktx2/004.json",
+        "sources/duchess__flow-1024.ktx2/005.json",
+        "sources/duchess__flow-1024.ktx2/006.json",
+        "sources/duchess__flow-1024.ktx2/007.json",
+        "sources/duchess__flow-1024.ktx2/008.json",
+        "sources/duchess__flow-1024.ktx2/009.json",
+        "sources/duchess__flow-1024.ktx2/010.json"
       ],
-      "bytes": 675864,
-      "sha256": "b6d8e3dfb7da5094b34f356363540c3d953f137f53408f6dfb25abdc0f7f07d2",
+      "bytes": 467699,
+      "sha256": "7c26f8b2b6239c07ac7842e5ecc7b2c284ffcdb1f8b541fd5ae15a83b97e08a0",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe duchess flow-1024.ktx2 from the original 30a0bb4 registered coat. No UV repack. Rest-space comb in signed RGB remapped to [0,1]."
+        "tool": "Deterministic NumPy and Pillow rest-space painting and Basis Universal",
+        "date": "2026-11-15",
+        "notes": "Rest-space tangent vector encoded in RGB. linear UASTC with full mip chain."
       }
     },
     "duchess/strand-256.ktx2": {
       "chunks": [
-        "sources/luxe-duchess__strand-256.ktx2/000.json"
+        "sources/duchess__strand-256.ktx2/000.json",
+        "sources/duchess__strand-256.ktx2/001.json"
       ],
-      "bytes": 81759,
-      "sha256": "2ec65fe499d4d46ab9758c225549a6a6cdd51e2edf71e34e099f4ddf28faafc0",
+      "bytes": 77651,
+      "sha256": "31fd36a5b54704f7a5df09989b3fb265a67b2630268fa998e23bcec822e1269a",
       "width": 256,
       "height": 256,
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe duchess strand-256.ktx2 from the original 30a0bb4 registered coat. No UV repack. Linear R coverage, G cluster height, B roughness."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-05",
+        "notes": "Original periodic +V tapered fibers with linear red opacity and wrapped mip filtering."
       }
     },
     "pepper/strand-256.ktx2": {
@@ -2047,30 +2469,48 @@
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "chunks": [
-        "sources/luxe-pepper__strand-256.ktx2/000.json"
+        "sources/pepper__strand-256.ktx2/000.json",
+        "sources/pepper__strand-256.ktx2/001.json"
       ],
-      "bytes": 78560,
-      "sha256": "085a705cd88f42c09e061f92b5a74100348ec6d2730a6f55b2ab688d6f3a2dec",
+      "bytes": 74601,
+      "sha256": "5cd1684fef58ec765ea6834ed8a8d2130b2c4274e4e3c9f3be7eb71bc93f9e37",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe pepper strand-256.ktx2 from the original 30a0bb4 registered coat. No UV repack. Linear R coverage, G cluster height, B roughness."
+        "tool": "NumPy and Pillow procedural fiber painting and KTX-Software 4.4.2",
+        "date": "2026-12-04",
+        "notes": "Original periodic +V tapered fibers with linear red opacity and wrapped mip filtering."
       }
     },
     "pepper/flow-1024.ktx2": {
       "chunks": [
-        "sources/luxe-pepper__flow-1024.ktx2/000.json"
+        "sources/pepper__flow-1024.ktx2/000.json",
+        "sources/pepper__flow-1024.ktx2/001.json",
+        "sources/pepper__flow-1024.ktx2/002.json",
+        "sources/pepper__flow-1024.ktx2/003.json",
+        "sources/pepper__flow-1024.ktx2/004.json",
+        "sources/pepper__flow-1024.ktx2/005.json",
+        "sources/pepper__flow-1024.ktx2/006.json",
+        "sources/pepper__flow-1024.ktx2/007.json",
+        "sources/pepper__flow-1024.ktx2/008.json",
+        "sources/pepper__flow-1024.ktx2/009.json",
+        "sources/pepper__flow-1024.ktx2/010.json",
+        "sources/pepper__flow-1024.ktx2/011.json",
+        "sources/pepper__flow-1024.ktx2/012.json",
+        "sources/pepper__flow-1024.ktx2/013.json",
+        "sources/pepper__flow-1024.ktx2/014.json",
+        "sources/pepper__flow-1024.ktx2/015.json",
+        "sources/pepper__flow-1024.ktx2/016.json",
+        "sources/pepper__flow-1024.ktx2/017.json"
       ],
-      "bytes": 839370,
-      "sha256": "eb9e038b0ee281a7bde79d7ac71b1cb5f6a9899e98bd87877f03ec4db26e6e7b",
+      "bytes": 804966,
+      "sha256": "4773a98b94e6eaf01ce7ac2b0b4f77f264aa15c6173f754c4bd42fd11759c106",
       "width": 1024,
       "height": 1024,
       "mimeType": "image/ktx2",
       "colorSpace": "linear",
       "provenance": {
-        "tool": "Luxe registered rest-space paint and Basis Universal 1.16.3",
-        "date": "2026-12-14",
-        "notes": "Luxe pepper flow-1024.ktx2 from the original 30a0bb4 registered coat. No UV repack. Rest-space comb in signed RGB remapped to [0,1]."
+        "tool": "Registered master UV0 and _FURFLOW rasterization; KTX-Software UASTC",
+        "date": "2026-12-05",
+        "notes": "Linear RGB encodes the rest-space unit vector from [-1,1] to [0,1]. Seam-padded, wrapped full mip chain."
       }
     }
   }

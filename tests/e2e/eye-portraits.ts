@@ -29,10 +29,7 @@ export async function portraits() {
     scene.add(cat.root);
     const pov = new Vector3(), rotation = new Quaternion();
     cat.eyes(pov, rotation);
-    // Luxe pulls the POV back half of each resident's maxilla correction.
-    const clearanceMm: Record<string, number> = {mochi:20.5,waffles:20,pepper:21,biscuit:20,
-      clementine:19.5,juniper:21.5,pixel:19.5,duchess:21};
-    const error = head.worldToLocal(pov).distanceTo(new Vector3(0, .0215, restZ + clearanceMm[cat.id]! / 1000));
+    const error = head.worldToLocal(pov).distanceTo(new Vector3(0, .0215, restZ + .025));
     const target = head.localToWorld(new Vector3(0, .019, .04));
     const stats = [];
     for (const [col, angle] of [0, 0, .72, .72].entries()) {
