@@ -481,7 +481,7 @@ def arm(s,l):
     def weight(x,y,z):
         if y>=1230:return bind(up,"Shoulder"+l,.49*smooth((y-1260)/110))
         if y>910:return bind(up,fore,smooth((1105-y)/113))
-        return bind(fore,hand,smooth((847-y)/56))
+        return bind(fore,hand,smooth((856-y)/78))
     def sleeve(p,a,v):
         x,y,z=p
         r=1-v*.7
@@ -497,10 +497,12 @@ def arm(s,l):
     if lod==3:rows=rows[::2]
     shape("cream",rows,sleeve)
     shape("cream",rolled,sleeve)
-    shape("skin",[(270,787,63,23,30),(270,816,62,24,31),(269,849,53,25,33),
-        (263,898,39,32,41),(258,953,25,39,49),(250,1014,14,40,49),(245,1048,0,34,41)])
+    # The wrist shares one continuous skin surface from palm to elbow.
+    # Three transition loops straddle the joint so waves cannot open a seam.
     shape("skin",[(272,718,65,6,23),(273,731,65,13,37),(273,751,65,18,40),
-        (271,778,66,22,38),(269,808,62,23,28)],n=N(14,12,10,7))
+        (271,778,66,22,37),(270,797,64,23,32),(270,816,62,24,31),
+        (269,836,57,25,32),(268,855,51,26,34),(263,898,39,32,41),
+        (258,953,25,39,49),(250,1014,14,40,49),(245,1048,0,34,41)],n=N(18,14,10,7))
     for i,name in enumerate(["Thumb","Index","Middle","Ring","Pinky"]):
         rows=digits(i,s)
         def fingers(x,y,z):
@@ -636,19 +638,28 @@ def apron():
 def wardrobe():
     global m
     m=body
-    rings("skin",torso,[(1303,129,77,0,5),(1347,124,76,0,5),(1376,78,65,0,6),
-         (1393,57,53,0,5),(1423,49,51,0,2),(1470,46,50,0,4),(1505,50,53,0,9)],N(28,22,16,12))
+    # The first neck loop is exactly the turned inner edge of the collar.
+    # Both UV islands share coordinates, tessellation and skin weights.
+    collar=(1387,68,58,0,3)
+    segments=N(32,26,18,12)
+    def scoop(p,a,v):
+        x,y,z=p
+        front=max(0,cos(a))
+        k=smooth((y-1334)/49)*smooth((1416-y)/28)
+        return (x,y-(5+17*front*front)*k,z+13*front*k)
+    rings("skin",torso,[collar,(1398,55,52,0,5),(1423,49,51,0,2),
+          (1470,46,50,0,4),(1505,50,53,0,9)],segments,warp=scoop)
     rings("denim",torso,[(788,125,71),(835,170,97),(911,162,105),(978,142,96)],N(24,20,14,10))
     def rib(p,a,v):
         x,y,z=p
         f=G(y,0,1030,0,104,1)
+        if y>=1334:return scoop(p,a,v)
         return (x+4*f*sin(a*8+y*.03),y+4*f*sin(3*a+y*.015),z+4*f*sin(a*7+y*.03))
     rings("cream",torso,[(862,177,123,0,-4),(876,175,126,0,-4),(911,173,126,0,-6),(949,161,117),(987,154,113),
         (1021,144,105),(1063,147,109),(1104,146,110),(1161,157,118,0,5),
         (1229,167,123,0,10),(1283,178,112,0,8),(1334,197,90,0,4),(1360,167,78),
-        (1372,143,68),(1381,109,62),(1385,78,56)],N(32,26,18,12),warp=rib)
-    rings("cream",torso,[(1369,104,75),(1382,94,73),(1388,80,65),(1387,68,59),(1376,64,57)],
-          N(28,22,16,12),warp=lambda p,a,v:(p[0],p[1]-21*max(0,cos(a))**2,p[2]+14*max(0,cos(a))))
+        (1372,143,68),(1378,109,65),(1381,93,65),(1387,85,66),
+        (1390,77,63,0,2),collar],segments,warp=rib)
     for s,l in SIDES:
         arm(s,l);leg(s,l)
     apron()
