@@ -1,0 +1,404 @@
+[
+  {
+    "tier": "low",
+    "scene": "cafe",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "initialBytes": 12984528,
+    "webGL": {
+      "liveMB": 71,
+      "peakMB": 71,
+      "bufferMB": 7.6,
+      "textureMB": 59.3,
+      "renderbufferMB": 4.1,
+      "unpriced": []
+    },
+    "activeTier": "low",
+    "intervalMs": [
+      16.7,
+      16.8,
+      16.8
+    ],
+    "draws": [
+      62,
+      64,
+      64
+    ],
+    "triangles": [
+      185911,
+      189647,
+      189647
+    ],
+    "frameMs": 16.7,
+    "heapMB": 55,
+    "errors": []
+  },
+  {
+    "tier": "low",
+    "scene": "street",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "initialBytes": 12984528,
+    "webGL": {
+      "liveMB": 119.9,
+      "peakMB": 119.9,
+      "bufferMB": 12.5,
+      "textureMB": 103.4,
+      "renderbufferMB": 4.1,
+      "unpriced": []
+    },
+    "activeTier": "low",
+    "intervalMs": [
+      16.7,
+      16.7,
+      16.8
+    ],
+    "draws": [
+      39,
+      39,
+      39
+    ],
+    "triangles": [
+      110071,
+      110071,
+      110071
+    ],
+    "frameMs": 16.7,
+    "heapMB": 63,
+    "streetBytes": 6952628,
+    "errors": []
+  },
+  {
+    "tier": "phone",
+    "scene": "cafe",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "initialBytes": 13731712,
+    "webGL": {
+      "liveMB": 80,
+      "peakMB": 80,
+      "bufferMB": 8.1,
+      "textureMB": 61.3,
+      "renderbufferMB": 10.6,
+      "unpriced": []
+    },
+    "activeTier": "phone",
+    "intervalMs": [
+      16.7,
+      16.7,
+      16.8
+    ],
+    "draws": [
+      68,
+      70,
+      70
+    ],
+    "triangles": [
+      193606,
+      197342,
+      197342
+    ],
+    "frameMs": 16.7,
+    "heapMB": 65,
+    "errors": []
+  },
+  {
+    "tier": "phone",
+    "scene": "street",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "initialBytes": 13731712,
+    "webGL": {
+      "liveMB": 128.9,
+      "peakMB": 128.9,
+      "bufferMB": 12.9,
+      "textureMB": 105.4,
+      "renderbufferMB": 10.6,
+      "unpriced": []
+    },
+    "activeTier": "phone",
+    "intervalMs": [
+      16.7,
+      16.7,
+      16.8
+    ],
+    "draws": [
+      39,
+      39,
+      39
+    ],
+    "triangles": [
+      110071,
+      110071,
+      110071
+    ],
+    "frameMs": 16.7,
+    "heapMB": 76,
+    "streetBytes": 6952628,
+    "errors": []
+  },
+  {
+    "tier": "mobile-high",
+    "scene": "cafe",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "initialBytes": 13731712,
+    "webGL": {
+      "liveMB": 80,
+      "peakMB": 80,
+      "bufferMB": 8.1,
+      "textureMB": 62.4,
+      "renderbufferMB": 9.5,
+      "unpriced": []
+    },
+    "activeTier": "mobile-high",
+    "intervalMs": [
+      16.7,
+      16.7,
+      16.8
+    ],
+    "draws": [
+      66,
+      70,
+      70
+    ],
+    "triangles": [
+      189870,
+      197342,
+      197342
+    ],
+    "frameMs": 16.7,
+    "heapMB": 67,
+    "errors": []
+  },
+  {
+    "tier": "mobile-high",
+    "scene": "street",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "initialBytes": 13731712,
+    "webGL": {
+      "liveMB": 128.9,
+      "peakMB": 128.9,
+      "bufferMB": 12.9,
+      "textureMB": 106.5,
+      "renderbufferMB": 9.5,
+      "unpriced": []
+    },
+    "activeTier": "mobile-high",
+    "intervalMs": [
+      16.7,
+      16.7,
+      16.8
+    ],
+    "draws": [
+      39,
+      39,
+      39
+    ],
+    "triangles": [
+      110071,
+      110071,
+      110071
+    ],
+    "frameMs": 16.7,
+    "heapMB": 87,
+    "streetBytes": 6952628,
+    "errors": []
+  },
+  {
+    "tier": "desktop",
+    "scene": "cafe",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "initialBytes": 14435056,
+    "webGL": {
+      "liveMB": 204.6,
+      "peakMB": 204.6,
+      "bufferMB": 8.7,
+      "textureMB": 104.3,
+      "renderbufferMB": 91.6,
+      "unpriced": []
+    },
+    "activeTier": "desktop",
+    "intervalMs": [
+      16.7,
+      16.7,
+      16.8
+    ],
+    "draws": [
+      81,
+      94,
+      94
+    ],
+    "triangles": [
+      231853,
+      260552,
+      260552
+    ],
+    "frameMs": 16.7,
+    "heapMB": 94,
+    "errors": []
+  },
+  {
+    "tier": "desktop",
+    "scene": "street",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "initialBytes": 14435056,
+    "webGL": {
+      "liveMB": 244.7,
+      "peakMB": 254.4,
+      "bufferMB": 13.6,
+      "textureMB": 148.2,
+      "renderbufferMB": 83,
+      "unpriced": []
+    },
+    "activeTier": "desktop",
+    "intervalMs": [
+      16.7,
+      16.8,
+      16.8
+    ],
+    "draws": [
+      38,
+      39,
+      39
+    ],
+    "triangles": [
+      110047,
+      110071,
+      110071
+    ],
+    "frameMs": 19.4,
+    "heapMB": 104,
+    "streetBytes": 6952628,
+    "errors": []
+  },
+  {
+    "tier": "high",
+    "scene": "cafe",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "initialBytes": 14435056,
+    "webGL": {
+      "liveMB": 204.6,
+      "peakMB": 204.6,
+      "bufferMB": 8.7,
+      "textureMB": 104.3,
+      "renderbufferMB": 91.6,
+      "unpriced": []
+    },
+    "activeTier": "high",
+    "intervalMs": [
+      16.7,
+      16.7,
+      16.8
+    ],
+    "draws": [
+      81,
+      94,
+      94
+    ],
+    "triangles": [
+      231853,
+      260552,
+      260552
+    ],
+    "frameMs": 20,
+    "heapMB": 94,
+    "errors": []
+  },
+  {
+    "tier": "high",
+    "scene": "street",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "initialBytes": 14435056,
+    "webGL": {
+      "liveMB": 254.4,
+      "peakMB": 254.4,
+      "bufferMB": 13.6,
+      "textureMB": 149.2,
+      "renderbufferMB": 91.6,
+      "unpriced": []
+    },
+    "activeTier": "high",
+    "intervalMs": [
+      16.7,
+      16.7,
+      16.8
+    ],
+    "draws": [
+      38,
+      39,
+      39
+    ],
+    "triangles": [
+      110047,
+      110071,
+      110071
+    ],
+    "frameMs": 18.9,
+    "heapMB": 104,
+    "streetBytes": 6952628,
+    "errors": []
+  },
+  {
+    "tier": "ultra",
+    "scene": "cafe",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "initialBytes": 12375989,
+    "webGL": {
+      "liveMB": 232.7,
+      "peakMB": 232.7,
+      "bufferMB": 7.7,
+      "textureMB": 145.2,
+      "renderbufferMB": 79.8,
+      "unpriced": []
+    },
+    "activeTier": "ultra",
+    "intervalMs": [
+      16.7,
+      16.7,
+      16.7
+    ],
+    "draws": [
+      292,
+      318,
+      318
+    ],
+    "triangles": [
+      631035,
+      688433,
+      688433
+    ],
+    "frameMs": 25.3,
+    "heapMB": 145,
+    "errors": []
+  },
+  {
+    "tier": "ultra",
+    "scene": "street",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "initialBytes": 12375989,
+    "webGL": {
+      "liveMB": 273.2,
+      "peakMB": 282.6,
+      "bufferMB": 12.5,
+      "textureMB": 189.2,
+      "renderbufferMB": 71.6,
+      "unpriced": []
+    },
+    "activeTier": "ultra",
+    "intervalMs": [
+      16.7,
+      16.7,
+      16.8
+    ],
+    "draws": [
+      38,
+      39,
+      39
+    ],
+    "triangles": [
+      110047,
+      110071,
+      110071
+    ],
+    "frameMs": 16.7,
+    "heapMB": 177,
+    "streetBytes": 6952628,
+    "errors": []
+  }
+]
