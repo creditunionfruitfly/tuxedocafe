@@ -4,11 +4,11 @@ import {
 } from 'three';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import type { Settings } from '../input/settings.ts';
-import type { Seat } from '../economy/cafe.ts';
 import layout from '../../data/cafe-layout.json' with { type:'json' };
 import economy from '../../data/economy.json' with { type:'json' };
 import { coffeeService, lapThrow, openBook } from './seated-props.ts';
 
+export type Seat = 'table-1'|'table-2'|'sofa';
 type Options={
   scene:Scene;camera:PerspectiveCamera;settings:Pick<Settings,'reducedMotion'|'leftHanded'>;
   handModel:Object3D;clips:readonly AnimationClip[];lightHand:(node:Object3D)=>void;
