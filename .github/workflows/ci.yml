@@ -16,7 +16,7 @@ concurrency:
 jobs:
   ci:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45 # Full software WebGL suite, see docs/decisions/v5-browser-timeout.md
     env:
       # A decoy base: a hard-coded "/" or "/tuxedocafe/" fails here, before it can break a snapshot.
       VITE_BASE: /tuxedocafe/base-check/
