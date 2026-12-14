@@ -230,14 +230,18 @@ Every gesture starts from Hover, and releasing (or finishing the action) returns
 
 - **The hand** has 25 joints and ten poses. Skin and sleeve choices persist. A two-bone arm solver orients the wrist and follows the animated surface with the fingertips.
 - **Guided petting** brings you within reach automatically when you open a willing cat’s menu. Choose Face (cheek, chin, crown), Body (back, flank, belly) or Tail & paws (tail base, tail, paw). Hold an exposed spot to pet. With hold-to-toggle, tap once to start and again to release. The resident can decline or move away at any time. Leaving the close-up returns you to your original spot.
-- **Perks** opens five rotating previews with a Show grip control. The standalone viewer is available at `?lookdev=perks`. Purchases, playable sessions and harness walks are scheduled for later sprints.
+- **Perks** opens the café counter from the HUD, bar or a resident’s menu. Check the cost and remaining balance before confirming. Free previews and Show grip remain available in the menu and at `?lookdev=perks`. Harness walks are still in development.
 - **Linden Row** loads through the entrance behind the starting position. Choose Go outside and use the café door to return. The 40-metre sidewalk and planted courtyard share the indoor clock. The cats stay inside, their simulation continues and chore progress persists.
 - **Accessibility:** a toggle mode replaces holding, hold time is adjustable, a left-handed layout mirrors the HUD, sound captions describe purrs and meows, and a reduced-motion setting calms camera moves.
 - **Touch hygiene:** `touch-action: none` on the canvas, pointer capture for drags, safe-area insets respected, and the game pauses on `visibilitychange`.
 
 ## Chores, C$ and perks
 
-With these numbers a diligent player earns about C$86 an hour and spends roughly a quarter of play time on chores (from a 2,000-run simulation of these rules).
+**Tranquility.** New and returning profiles get a one-time C$10 stipend. Follow A Little Help through the stations, or close it with × to reveal your wallet, chore timers, Perks and Journal. The Controls panel reopens the tutorial. Tap a task to walk to its station. The food bag and litter tools support dragging and separate action buttons.
+
+The green bin beside the bar fills in one real hour. Choose **Empty trash** for C$50 when its pie is full. Its timer runs while away and restarts at collection. It never stacks rewards, and moving the café clock has no effect. The two litter trays share a chore schedule. Their pies show cleaning progress toward the next change.
+
+Excluding trash and the one-time stipend, a diligent player earns about C$86 an hour and spends roughly a quarter of play time on chores (from a 2,000-run simulation of these rules).
 
 | Chore | Pays | Available about every | Gesture |
 | --- | --- | --- | --- |
@@ -250,13 +254,13 @@ With these numbers a diligent player earns about C$86 an hour and spends roughly
 
 | Perk | Cost | What happens | Rules | Median time to afford from zero |
 | --- | --- | --- | --- | --- |
-| Coffee | C$5 | Sit at a table and drink a cappuccino in first person, with sips and latte art | About 3 minutes or until you stand; cats with a high bond may hop onto your lap | 3.8 min |
+| Coffee | C$5 | Sit at a table and drink a cappuccino in first person, with sips and latte art | The three-minute sequence repeats until Stand, with one charge per sitting. Close friends may hop onto your lap | 3.8 min |
 | Catnip | C$8 | Place a bag; responders sniff, lick, roll, rub and zoom | Only catnip responders react; about 10 minutes of effect, then that cat ignores catnip for the rest of the visit | 5.9 min |
 | Laser pointer | C$10 | Aim a dot for 2 minutes while cats stalk, wiggle and pounce | The dot never lands on a cat's head, and the session ends on a toy mouse the cats can catch | 7.4 min |
 | Feather toy | C$15 | Steer a wand toy with rope physics; cats bat, leap and catch | About 3 minutes, ending with a catch | 10.7 min |
 | Harness | C$20 | Fit a harness and walk a cat on the sidewalk outside | Only cats with enough bond and boldness agree; on the walk a cat may freeze, flop, sniff or explore; head back in any time | 14.4 min |
 
-Perks are bought per use from the counter. If a perk needs a willing cat and none qualifies, the menu says so before charging. All prices, payouts and timings live in `data/economy.json`; there are no real-money purchases.
+Choose **Sit & sip** at either table or order at the counter. **Sit & read** on the sofa is free. The decorative book stays open. Both scenes continue until Stand. The four indoor Perks are bought per use. If a perk needs a willing cat and none qualifies, the menu says so before charging. All prices, payouts and timings live in `data/economy.json`; there are no real-money purchases.
 
 ## Rendering spec
 

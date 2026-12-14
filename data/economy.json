@@ -1,7 +1,8 @@
 {
   "version": 1,
   "currency": "C$",
-  "player": { "walkSeconds": 10 },
+  "player": { "walkSeconds": 10, "stipend": 10 },
+  "trash": { "pays": 50, "intervalMs": 3600000 },
   "chores": {
     "water": { "pays": 1, "meanIntervalSeconds": 180, "taskSeconds": 5, "staffAfterSeconds": 120 },
     "food": { "pays": 2, "meanIntervalSeconds": 240, "taskSeconds": 8, "staffAfterSeconds": 120 },
