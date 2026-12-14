@@ -78,6 +78,33 @@ describe('Maven rig and authored motion',()=>{
     }
     f.motion.dispose();
   });
+  it.each([.48,shift.speed])('swings both arms freely past the apron at %f m/s',speed=>{
+    const f=fixture();
+    f.pose.speed=speed;f.pose.action='walk';
+    for(const side of ['L','R']){
+      f.motion.reset();
+      const bend:number[]=[],reach:number[]=[];
+      for(let i=1;i<=240;i++){
+        f.pose.actionSeconds=i*FIXED_STEP;
+        f.motion.step(FIXED_STEP,f.pose);
+        if(i<30)continue;
+        const shoulder=f.position('UpperArm'+side),elbow=f.position('Forearm'+side),wrist=f.position('Hand'+side);
+        const palm=f.position('Hand'+side,-.084),foot=f.position('Foot'+side);
+        const angle=wrist.sub(elbow).angleTo(elbow.sub(shoulder))*180/Math.PI;
+        bend.push(angle);reach.push(palm.z);
+        if(Math.abs(palm.z)<.11)expect(Math.abs(palm.x)).toBeGreaterThan(.245);
+        if(Math.abs(foot.z)>.22)expect(palm.z*foot.z).toBeLessThan(0);
+      }
+      const span=Math.max(...reach)-Math.min(...reach);
+      expect(span).toBeGreaterThan(.32*speed);
+      expect(span).toBeLessThan(.42*speed);
+      expect(Math.min(...bend)).toBeGreaterThan(10);
+      expect(Math.max(...bend)).toBeLessThan(30);
+      expect(Math.max(...bend)-Math.min(...bend)).toBeGreaterThan(8*speed);
+      expect(Math.max(...bend.slice(1).map((v,i)=>Math.abs(v-bend[i]!)))).toBeLessThan(2);
+    }
+    f.motion.dispose();
+  });
   it('reaches the tabletop and supports the chest and hindquarters through a whole lift',()=>{
     const f=fixture();
     f.pose.target={x:0,y:.7925,z:.49};

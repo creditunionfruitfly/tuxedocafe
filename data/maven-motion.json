@@ -1,5 +1,10 @@
 {
   "stride": 1.12, "serviceReach": 0.73, "transition": 0.24, "blink": 0.158, "blinkInterval": [2.65, 5.7],
+  "walkArms": {
+    "response": 0.11, "turnScale": 0.32, "sideScale": 0.5,
+    "shoulder": 5, "swing": 17, "flex": 6, "wrist": 4,
+    "shoulderLead": 12, "elbowLag": 48, "wristLag": 84
+  },
   "breath": 4.1, "gazeInterval": [1.2, 3.6], "saccade": 0.09, "expressionTau": 0.12,
   "hair": {"stiffness": 97, "damping": 14, "limit": 0.32},
   "cloth": {"stiffness": 64, "damping": 11, "limit": 0.38},

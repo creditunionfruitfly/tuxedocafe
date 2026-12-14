@@ -20,6 +20,20 @@ The following studio views use an isolated cast and ledger. They do not write to
 | `&view=chores` | Water at 13 s, food at 21 s and litter at 36 s, subject to actual traffic and staff cover |
 | `&view=aisle` | Residents approaching the staff route, yielding and replanning |
 
+### Walk study
+
+Use `&view=motions&clip=walk&angle=90` for the profile, then compare 55° and 0°. Watch the elbow as the wrist passes the apron and again as the hand changes direction. The shoulder leads the swing opposite the stepping foot. The forearm, wrist and fingers follow in sequence. The arc narrows for slow steps and turns. The settings in `data/maven-motion.json` use degrees for rotations and phase offsets, and seconds for the speed response.
+
+At 1.16 m/s, sampling both arms on the shipped rig at 30 Hz over frames 58–360 gave the ranges below. Elbow bend is the angle between the upper arm and forearm, with zero at full extension.
+
+| Measure | Earlier walk (`fde883c`) | Revised walk |
+| --- | ---: | ---: |
+| Elbow bend | 30.5–73.0° | 14.1–25.7° |
+| Largest change in one step of the simulation | 10.64° | 1.36° |
+| Palm travel from back to front | 43 cm | 42 cm |
+
+Run `node_modules/.bin/vitest run tests/unit/maven-motion.test.ts` to check bend, palm clearance, reach and foot timing at 0.48 and 1.16 m/s.
+
 ## Authoring and verification
 
 The editable model is `art/maven/Maven.blend`. Changes to the parametric source live in `art/maven/studio.py` and `art/maven/paint.py`. Run `python tools/art/maven/blender.py` with Blender 4.5's bpy, NumPy and Pillow to regenerate the Blender file and the four runtime GLBs. Normal builds use the checked-in runtime files and validate the bind matrices, morphs, textures and budgets in `npm run assets`. The geometry and rig are original. The portrait sheet and complexion study use generated artwork guided by the owner's reference. The reference itself stays local. The voice bank uses original formant synthesis. Rebuild it with `node tools/audio/maven-bank.ts` and FFmpeg.

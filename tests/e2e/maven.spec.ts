@@ -90,6 +90,20 @@ test('a missing staff model leaves the café and its usual shopping route playab
   await expect(page.locator('#purchase')).toBeEnabled();
 });
 
+test('the walk plays and pauses in profile on the Low rig',async({page},info)=>{
+  await page.goto('./?lookdev=maven&tier=low&view=motions&clip=walk&angle=90&play=0');
+  await expect(page.locator('body')).toHaveAttribute('data-maven','walk',{timeout:STARTUP_TIMEOUT});
+  const studio=page.locator('#fitting');
+  await expect(studio.locator('output')).toContainText('90°');
+  const canvas=page.locator('#view');
+  await studio.getByRole('button',{name:'Play',exact:true}).click();
+  const start=await canvas.screenshot();
+  await expect.poll(async()=>(await canvas.screenshot()).equals(start)).toBe(false);
+  await studio.getByRole('button',{name:'Pause',exact:true}).click();
+  const paused=await canvas.screenshot({path:info.outputPath('walk-profile.png')});
+  expect((await canvas.screenshot()).equals(paused)).toBe(true);
+});
+
 test('profile and overhead inspection preserve the paused face when the tab changes',async({page,isMobile})=>{
   test.skip(isMobile,'The same studio controls run in both layouts.');
   const errors:string[]=[];

@@ -101,7 +101,7 @@ export class MavenMotion {
   readonly #from=new Vector3();readonly #wrist=new Vector3();readonly #direction=new Vector3();
   readonly #mobile:boolean;readonly #low:boolean;
   #clock=0; #stride=0; #walk=0; #action=''; #blend=0; #gaze=0; #yaw=0; #pitch=0; #glance=0;
-  #blink=2; #lastTilt=0; #lastYaw=0; #lastSpeed=0;
+  #blink=2; #lastTilt=0; #lastYaw=0; #lastSpeed=0; #armSwing=0;
   constructor(root:Object3D,tier:Tier){
     this.#mobile=!TIER_CONFIG[tier].desktop;this.#low=tier==='low';
     root.traverse(node=>{
@@ -118,7 +118,7 @@ export class MavenMotion {
     this.#tools=new MavenTools(root);
   }
   reset(){
-    this.#clock=0; this.#action=''; this.#walk=this.#stride=this.#lastTilt=this.#lastYaw=this.#lastSpeed=0;
+    this.#clock=0; this.#action=''; this.#armSwing=this.#walk=this.#stride=this.#lastTilt=this.#lastYaw=this.#lastSpeed=0;
     this.#glance=this.#yaw=this.#pitch=this.#gaze=0;this.#blink=2;
     for(const spring of this.#springs)spring.angle=spring.rate=0;
     for(const j of this.#all){j.node.position.copy(j.rest);j.node.quaternion.identity();}
@@ -131,6 +131,9 @@ export class MavenMotion {
     const track=tracks[action]??motion.tracks.idle;
     const duration=periods[action]??track[track.length-1]![0]!;
     const phase=(seconds%duration)/duration, t=phase*duration;
+    // Locomotion follows distance. Sampling the idle torso on the clip clock
+    // would snap the shoulders back to its first key on every loop.
+    if(walk.has(action)){this.#key.fill(0);return phase;}
     let i=1;
     while(i<track.length-1&&t>track[i]![0]!)i++;
     const a=track[i-1]!,b=track[i]!,mix=smooth((t-a[0]!)/(b[0]!-a[0]!));
@@ -199,6 +202,25 @@ export class MavenMotion {
   }
   readonly #footTilt=new Quaternion();
 
+  // Free arms swing from the shoulder, opposite the foot on the same side.
+  // Offsetting each link's peak lets the hand coast through the reversal.
+  #walkArm(l:Limb){
+    const a=motion.walkArms,s=l.sign,cycle=TAU*this.#stride+(s>0?Math.PI:0);
+    const swing=this.#armSwing*Math.cos(cycle);
+    const lead=this.#armSwing*Math.cos(cycle+a.shoulderLead*rad);
+    const bend=this.#armSwing*Math.cos(cycle-a.elbowLag*rad);
+    const trail=this.#armSwing*Math.cos(cycle-a.wristLag*rad);
+    // Trace a shallow oval around the apron, drifting in at either end.
+    const pass=swing*swing;
+    l.shoulder.turn(0,-s*rad*a.shoulder*lead);
+    l.upper.turn(rad*(4.5-a.swing*swing),0,s*rad*(1-1.25*pass));
+    // The forearm already bends forward 15 degrees in the authored bind pose.
+    l.arm.turn(-rad*(4+a.flex*bend),0,s*rad*(1.5-1.5*pass-swing));
+    l.hand.turn(-rad*(12+a.wrist*trail),-s*(.09+.08*bend),-s*.04);
+    l.palm.copy(down).applyQuaternion(l.hand.q).multiplyScalar(.084).add(l.hand.p);
+    this.#fingers(l,.20+.035*trail);
+  }
+
   #arm(l:Limb,pose:MavenPose,phase:number,squat:number,hold:number,grip:number) {
     const {action:a,target,actionSeconds:t}=pose;
     const s=l.sign,k=s===1?3:6,p=l.palm, key=this.#key;
@@ -229,12 +251,10 @@ export class MavenMotion {
     if(a==='latte'&&s<0)p.x+=.011*Math.sin(12*t)*grip;
     if(a==='polish'&&s<0){p.x+=.03*Math.sin(8*t);p.y+=.024*Math.cos(8*t);}
     if(a==='wipe'&&s<0)p.z+=.035*Math.sin(phase*TAU);
-    const swing=-s*Math.cos(this.#stride*TAU)*this.#walk;
     if(a==='idle'||a==='look'){
       p.x-=s*.018; p.y+=s===1?.006:.015; p.z+=s===1?.026:.008;
       if(a==='idle'&&s>0)p.lerp(this.#wrist.set(.172,.987,.084),.77+.18*Math.sin(TAU*phase));
     }
-    p.z+=.215*swing;p.y+=.047*Math.abs(swing);
     const raise=clamp((p.y-1.22)/.18);
     l.shoulder.turn(0,-s*.115*clamp(p.z*2),s*raise*.12);
     const under=carrying?hold:0;
@@ -265,6 +285,10 @@ export class MavenMotion {
     l.hand.orient(q);
     p.copy(l.hand.p).addScaledVector(this.#direction,.084);
     const bend=(carrying?.19:atBar||low?.46:wave?.04:.21)+.045*Math.sin(this.#clock*1.7+s);
+    this.#fingers(l,bend);
+  }
+  #fingers(l:Limb,bend:number){
+    const s=l.sign;
     for(let i=0;i<l.fingers.length;i++){
       const node=l.fingers[i]!.node, thumb=i<3;
       node.rotation.set(thumb?.05:0,thumb?-s*.31:0,-s*bend*(thumb?.67:1+i*.021));
@@ -335,10 +359,12 @@ export class MavenMotion {
     }
     this.#clock+=dt;
     const phase=this.#sample(a,t);
-    const side=a==='sidestep',pivot=a==='turn'||a==='pivot';
-    const velocity=walk.has(a)?(pose.speed||shift.speed)*(a==='start'?smooth(phase):a==='stop'?1-smooth(phase):1):0;
+    const walking=walk.has(a),side=a==='sidestep',pivot=a==='turn'||a==='pivot';
+    const velocity=walking?(pose.speed||shift.speed)*(a==='start'?smooth(phase):a==='stop'?1-smooth(phase):1):0;
     this.#stride=(this.#stride+dt*velocity/motion.stride)%1;
     this.#walk+=(Number(velocity>0)-this.#walk)*(1-Math.exp(-dt*16));
+    const arms=motion.walkArms,amplitude=clamp(velocity/shift.speed)*(pivot?arms.turnScale:side?arms.sideScale:1);
+    this.#armSwing+=(amplitude-this.#armSwing)*(1-Math.exp(-dt/arms.response));
     const breath=small*Math.sin(this.#clock*TAU/motion.breath);
     const duration=serviceSeconds[a]??1,elapsed=t%duration;
     const reaching=a==='rake'?1:smooth(elapsed/motion.serviceReach);
@@ -359,7 +385,8 @@ export class MavenMotion {
     const hold=support.has(a)?1:a==='offer'?smooth(t/shift.cuddle.offer):a==='release'?1-smooth(t/.28):0;
     for(const limb of this.#limbs){
       this.#legs(limb,this.#stride,squat,side,pivot);
-      this.#arm(limb,pose,phase,squat,hold,Math.sin(phase*Math.PI));
+      if(walking)this.#walkArm(limb);
+      else this.#arm(limb,pose,phase,squat,hold,Math.sin(phase*Math.PI));
     }
     this.#secondary(dt,lean,velocity,squat,small);
     this.#blend=Math.min(1,this.#blend+dt/motion.transition);
