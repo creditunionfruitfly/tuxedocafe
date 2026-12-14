@@ -17,6 +17,19 @@
         { "event": "coffee_break", "type": "gain", "channel": 1, "value": 0.65 },
         { "event": "cafe_day", "type": "gain", "channel": 1, "value": 1 }
       ]
+    },
+    {
+      "id": "linden_walk",
+      "midi": "audio/cues/linden_walk.mid",
+      "tempoBpm": 80,
+      "ppq": 480,
+      "bars": 24,
+      "beatsPerBar": 4,
+      "loopStart": 0,
+      "loopEnd": 46080,
+      "gainDb": -3,
+      "voices": { "desktop": 64, "phone": 32, "low": 24 },
+      "liveChanges": []
     }
   ]
 }
