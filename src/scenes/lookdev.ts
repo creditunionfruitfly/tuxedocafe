@@ -10,15 +10,17 @@ import { parseTier } from '../core/tiers.ts';
 import { createRenderer } from '../render/renderer.ts';
 import { createCafe } from './cafe.ts';
 import { installOrientation } from '../input/orientation.ts';
-const ASSETS={cat:'art/cats/cat_placeholder_lod0.glb',hand:'art/hand.glb',cafe:'art/env_cafe.glb'} as const;
+import { sampleDaylight } from '../render/daylight.ts';
+import { reviewHour, selector, streetView, streetViews } from './inspection.ts';
+const ASSETS={street:'art/env_sidewalk.glb',cat:'art/cats/cat_placeholder_lod0.glb',hand:'art/hand.glb',cafe:'art/env_cafe.glb'} as const;
 const RESIDENTS={mochi:'Mochi',biscuit:'Biscuit',clementine:'Clementine',duchess:'Duchess',juniper:'Juniper',pepper:'Pepper',pixel:'Pixel',waffles:'Waffles'} as const;
 function isResident(value:string|null):value is keyof typeof RESIDENTS{
  return value!==null&&Object.hasOwn(RESIDENTS,value);
 }
 /** Explicit public asset whitelist: diagnostic URLs never become arbitrary fetches. */
-export function lookdevAsset(value:string):keyof typeof ASSETS|null{return value==='cat'||value==='hand'||value==='cafe'?value:null;}
+export function lookdevAsset(value:string):keyof typeof ASSETS|null{return value==='street'||value==='cat'||value==='hand'||value==='cafe'?value:null;}
 export async function mountLookdev(value:string):Promise<void>{
- const asset=lookdevAsset(value);if(!asset)throw new Error('Use ?lookdev=cat, hand or cafe.');
+ const asset=lookdevAsset(value);if(!asset)throw new Error('Use ?lookdev=cat, hand, street or cafe.');
  document.querySelector('#title-screen')?.setAttribute('hidden','');document.querySelector('.top-settings')?.setAttribute('hidden','');document.body.dataset.phase='lookdev';
  const params=new URLSearchParams(location.search),tier=parseTier(params.get('tier'))??'desktop';
  const id=params.get('cat');
@@ -30,9 +32,29 @@ export async function mountLookdev(value:string):Promise<void>{
  const studio=resident!==null&&resident!=='juniper';
  const display=createRenderer(document.querySelector<HTMLCanvasElement>('#view')!);display.configure(tier);
  let scene:Scene,camera:PerspectiveCamera,bones=0,orbit:OrbitControls|undefined,framePending=false;
- if(asset==='cafe'){
+ const controls=document.createElement('div');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let live=false, tick:((dt:number)=>void)|undefined, previous=0;
+ if(asset==='street'){
+  const street=await (await import('./downtown.ts')).downtown(tier,display.renderer);
+  scene=street.world;camera=new PerspectiveCamera(58,1,.04,140);
+  orbit=new OrbitControls(camera,display.renderer.domElement);
+  function frame(view:string|null){
+   const [x,y,z,a,b,c]=streetView(view);
+   camera.position.set(x,y,z);orbit!.target.set(a,b,c);orbit!.update();redraw();
+  }
+  let state=sampleDaylight(new Date(2026,5,21),.18,reviewHour(params.get('time')));
+  controls.append(selector('Street viewpoint',Object.keys(streetViews),params.get('view')??'east',frame),
+   selector('Local time',['06:00','12:00','17:00','18:00','18:30','00:00'],params.get('time')??'12:00',time=>{
+    state=sampleDaylight(new Date(2026,5,21),.18,reviewHour(time));street.frame(0,state,reduced);redraw();
+   }));
+  frame(params.get('view'));street.frame(0,state,reduced);
+  live=!reduced&&params.get('play')!=='0';
+  tick=dt=>street.frame(dt,state,reduced);
+  window.addEventListener('pagehide',event=>{if(!event.persisted)street.dispose();});
+ }else if(asset==='cafe'){
   const view=params.get('view'),exterior=view==='outdoor';
-  const cafe=createCafe(display.renderer,{invalidate:redraw});await cafe.load(tier);scene=cafe.scene;camera=cafe.camera;
+  const cafe=createCafe(display.renderer,{invalidate:redraw,lifebreather:true});await cafe.load(tier);scene=cafe.scene;camera=cafe.camera;
   if(view==='window'||exterior){
    if(exterior)camera.position.set(1.55,1.18,-5.52);
    else camera.position.set(-.6,1.44,-1.28);
@@ -143,17 +165,35 @@ export async function mountLookdev(value:string):Promise<void>{
   }else camera.position.copy(center).add(new Vector3(distance*.8,distance*.45,distance));
   camera.lookAt(center);orbit=new OrbitControls(camera,display.renderer.domElement);orbit.target.copy(center);orbit.minDistance=distance*.45;orbit.maxDistance=distance*4;orbit.update();
  }
- const subject=resident?RESIDENTS[resident]:asset==='cat'?'65-bone capsule rig diagnostic':asset==='hand'?'Wrist-rigged hand':'Café environment';
+ const subject=asset==='street'?'Linden Row':resident?RESIDENTS[resident]:asset==='cat'?'65-bone capsule rig diagnostic':asset==='hand'?'Wrist-rigged hand':'Café environment';
  const label=document.createElement('aside');label.id='lookdev-status';label.className='glass hud-card';label.style.top='100px';label.textContent=`${subject} · ${document.body.dataset.tier} · drag to inspect`;
- const links=document.createElement('p');for(const name of Object.keys(ASSETS)){const link=document.createElement('a');link.href=siteUrl(`?lookdev=${name}&tier=${document.body.dataset.tier}`);link.textContent=`${name}  `;links.append(link);}label.append(links);document.body.append(label);document.body.dataset.bones=String(bones);
+ const links=document.createElement('p');for(const name of Object.keys(ASSETS)){const link=document.createElement('a');link.href=siteUrl(`?lookdev=${name}&tier=${document.body.dataset.tier}`);link.textContent=`${name}  `;links.append(link);}label.append(links);
+ if(tick){
+  const play=document.createElement('button');play.type='button';play.textContent=live?'Pause':'Play';
+  play.onclick=()=>{live=!live;play.textContent=live?'Pause':'Play';redraw();};
+  controls.append(selector('Render tier',['low','phone','mobile-high','desktop','high','ultra'],tier,value=>{
+   params.set('tier',value);location.assign(siteUrl('?'+params.toString()));
+  }),play);
+  for(const field of controls.querySelectorAll('input,select'))(field as HTMLElement).style.width='auto';
+  play.className='icon-button';
+  label.append(controls);
+  links.hidden=true;
+  document.querySelector('footer')?.setAttribute('hidden','');
+  label.style.cssText='position:fixed;inset:auto auto 12px 12px;width:fit-content;max-width:calc(100% - 24px);padding:10px 14px;pointer-events:auto;font-size:12px;font-weight:600';
+  controls.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:5px';
+ }
+ if(asset==='street'&&params.get('hud')==='0')label.hidden=true;
+ document.body.append(label);document.body.dataset.bones=String(bones);
  installOrientation(()=>{});
  function redraw():void{
   if(!scene||!camera||framePending)return;
   framePending=true;
-  requestAnimationFrame(()=>{
-   framePending=false;
+  requestAnimationFrame(now=>{
+   if(live)tick?.(previous?Math.min(.05,(now-previous)/1000):0);
+   previous=now;framePending=false;
    camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
    display.render(scene,camera,orbit?.getDistance());
+   if(live)redraw();
    document.body.dataset.ready='true';
    document.body.dataset.drawCalls=String(display.renderer.info.render.calls);
    document.body.dataset.triangles=String(display.renderer.info.render.triangles);

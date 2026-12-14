@@ -44,6 +44,10 @@ test('courtyard streams on demand, recovers from a failed load and returns throu
     await expect(body).toHaveAttribute('data-local-hour','15.000');
     const x=await body.getAttribute('data-traffic');
     await expect.poll(()=>body.getAttribute('data-traffic')).not.toBe(x);
+    const calls=Number(await body.getAttribute("data-draw-calls"));
+    expect(calls).toBeGreaterThan(0);
+    expect(calls).toBeLessThanOrEqual(80);
+    expect(Number(await body.getAttribute("data-triangles"))).toBeLessThanOrEqual(200000);
     if(!i)await page.screenshot({path:info.outputPath('courtyard.png')});
     await faceDoor(page,isMobile);
     await door.getByText('Go inside').click();
@@ -51,5 +55,32 @@ test('courtyard streams on demand, recovers from a failed load and returns throu
     await expect(body).toHaveAttribute('data-player',/2.20/);
     await expect(body).toHaveAttribute('data-cats',cast!);
   }
+  expect(errors).toEqual([]);
+});
+
+test('street review stays still with reduced motion and redraws on clock changes', async ({ page, isMobile }, info) => {
+  const errors: string[] = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', msg => { if (msg.type() === 'error' && /WebGL|shader/i.test(msg.text())) errors.push(msg.text()); });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./?lookdev=street&view=east&time=12:00&tier=' + (isMobile ? 'phone' : 'desktop'));
+  const body = page.locator('body');
+  await expect(body).toHaveAttribute('data-ready', 'true', { timeout: STARTUP_TIMEOUT });
+  await expect(page.locator('#lookdev-status button')).toHaveText('Play');
+  await page.getByLabel('Street viewpoint').selectOption('courtyard');
+  const capture = async (name: string) => {
+    await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    const calls = Number(await body.getAttribute('data-draw-calls'));
+    expect(calls).toBeGreaterThan(0);
+    expect(calls).toBeLessThanOrEqual(isMobile ? 80 : 300);
+    expect(Number(await body.getAttribute('data-triangles'))).toBeLessThanOrEqual(900000);
+    // Exclude the HUD so a changed clock label alone cannot satisfy the test.
+    const { width, height } = page.viewportSize()!;
+    return page.screenshot({ path: info.outputPath(name + '.png'), clip: { x: 0, y: 0, width, height: Math.floor(height * .4) } });
+  };
+  const day = await capture('noon');
+  await page.getByLabel('Local time').selectOption('00:00');
+  const night = await capture('midnight');
+  expect(day.equals(night)).toBe(false);
   expect(errors).toEqual([]);
 });

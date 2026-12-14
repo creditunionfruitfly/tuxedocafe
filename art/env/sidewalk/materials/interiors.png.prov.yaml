@@ -1,0 +1,6 @@
+source: art/env/sidewalk/materials/prompts.json
+tool: OpenAI built-in image generation
+date: '2026-12-14'
+license: original
+author_role: master
+prompt: interiors

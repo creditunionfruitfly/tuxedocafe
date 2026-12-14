@@ -272,7 +272,7 @@ try {
           import('./scenes/downtown.ts'),
           import('./audio/street.ts').catch(()=>undefined),
         ]);
-        const block=await exterior.downtown();
+        const block=await exterior.downtown(tier,display.renderer);
         if(!playing||paused){block.dispose();return;}
         street=block;street.world.add(camera);stopSounds();
         if(audio && typeof AudioContext!=='undefined'){

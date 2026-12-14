@@ -28,6 +28,8 @@ One line per Codex session (AGENTS.md, Token budget). Shares come from `/status`
 | 2026-12-13 | Lifebreather | Master, Engine, Artist, Composer | GPT-6 | B | Not reported | This session has no /status allowance meter. Existing shares unchanged. |
 | 2026-12-13 | Lifebreather fix 1, automatic petting range | Master, Engine | GPT-6 | B | Not reported | No /status allowance meter is available in this session. |
 | 2026-12-13 | Tranquility | Master, Engine, Artist, Composer | GPT-6 | B | Not reported | Owner suspended agent limits for the sprint. No /status usage figure is available. Rendering budgets still apply. |
+| 2026-12-14 | V3 Luxe | Master, Artist and Engine | GPT-6 | Visual sprint | Not reported | Account allowance unavailable. Six original material sheets and local visual review. |
+| 2026-12-14 | V3 outdoor release | Master, Engine | GPT-6 | Visual sprint | Not reported | Account allowance unavailable. Retained final Tranquility cats and verified Linden Row. |
 
 ## Running totals
 
