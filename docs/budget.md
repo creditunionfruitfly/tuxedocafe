@@ -43,3 +43,5 @@ One line per Codex session (AGENTS.md, Token budget). Shares come from `/status`
 
 
 The original running totals above predate this implementation session. Current usage and remaining reserve are unverified until the owner can inspect their account status.
+
+- 2026-12-14 · V5 Unleashed · GPT-6 · Weekly share unavailable in this session.

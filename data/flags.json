@@ -1,7 +1,8 @@
 {
   "version": 1,
-  "defaults": ["cats", "lifebreather", "tranquility", "maven"],
+  "defaults": ["cats", "lifebreather", "tranquility", "maven", "unleashed"],
   "flags": [
+    { "id": "unleashed", "milestone": "M5", "description": "Automatic harness fitting and resident-led walks on Linden Row" },
     { "id": "maven", "milestone": "M5", "description": "Maven’s shift, conversations and café service" },
     { "id": "tranquility", "milestone": "M5", "description": "Café chores, purchases and seated experiences" },
     { "id": "cats", "milestone": "M2", "description": "Resident cast compatibility for existing visit links" },
