@@ -11,7 +11,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "tsc && eslint . && vitest run && node tools/provenance/check-provenance.ts && node .github/scripts/gen-pr-template.mjs --check",
+    "check": "tsc && eslint . && vitest run && node --test tools/art/harness-visual.test.ts && node tools/provenance/check-provenance.ts && node .github/scripts/gen-pr-template.mjs --check",
     "test:e2e": "playwright test",
     "test:live": "playwright test --config playwright.live.config.ts",
     "assets": "node tools/art/build-assets.ts",

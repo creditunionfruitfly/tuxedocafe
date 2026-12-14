@@ -173,7 +173,7 @@ if ( cafeClockActive > 0.5 ) {
     }
   }); };
   attach(room, false);
-  return { attachSubject(root: Object3D): void { if (!disposed) attach(root, true); }, update(state: DaylightState): void {
+  return { indoors(value:boolean){active.value=Number(value);}, attachSubject(root: Object3D): void { if (!disposed) attach(root, true); }, update(state: DaylightState): void {
     if (disposed) return;
     skyTop.value.fromArray(state.skyTop); skyHorizon.value.fromArray(state.skyHorizon);
     sun.value.fromArray(state.sunDirection); moon.value.fromArray(state.moonDirection);

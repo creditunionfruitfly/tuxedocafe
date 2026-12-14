@@ -50,7 +50,7 @@ export class Play {
     }
   }
   litter(index:0|1,dirty:boolean):void {
-    for (const {brain} of this.#cast.residents) brain.dirty[index]=dirty;
+    for (const {brain} of this.#cast.residents) if(!brain.walk?.outside)brain.dirty[index]=dirty;
   }
   occupied(index:0|1):boolean {
     const box=behavior.litter[index]!;

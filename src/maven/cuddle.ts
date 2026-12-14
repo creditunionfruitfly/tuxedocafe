@@ -46,7 +46,7 @@ export class Cuddle {
     const {player,cats}=this.host;
     if (player && distance(p,player)<r+.23) return false;
     for (const other of cats) {
-      if (other===cat) continue;
+      if (other===cat || other.walk?.outside) continue;
       if (distance(p,other.mover)<r+other.mover.radius || other.reserves(p,r)) return false;
     }
     return true;

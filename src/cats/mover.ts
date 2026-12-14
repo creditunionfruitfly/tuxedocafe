@@ -65,7 +65,7 @@ export class Mover {
     this.yaw = wrap(this.yaw + step); return diff - step;
   }
   place(x: number, z: number, y: number): void { this.x = x; this.z = z; this.y = y; }
-  step(dt: number): void {
+  step(dt: number, street = false): void {
     const next = this.#path[0];
     if (!next) return;
     this.#travelTick = true;
@@ -104,7 +104,7 @@ export class Mover {
         }
       }
     }
-    if (this.staffPassage && advance>0 &&
+    if (!street && this.staffPassage && advance>0 &&
         !this.staffPassage(this,this.x+dx*advance/distance,this.z+dz*advance/distance,this.radius)) {
       this.#retry=true; this.speed=0; return;
     }

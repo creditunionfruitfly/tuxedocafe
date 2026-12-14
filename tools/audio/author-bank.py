@@ -335,6 +335,9 @@ def evening_cue(spec):
 
 
 def cue(spec):
+    if spec.get('arrangement') == 'walk':
+        runpy.run_path(str(ROOT / 'tools/audio/author-walk.py'))['author'](spec, ROOT, OUT)
+        return
     if spec.get('arrangement') == 'liquid_dnb':
         runpy.run_path(str(ROOT / 'tools/audio/author-dnb.py'))['author'](spec, ROOT, OUT)
         return
@@ -461,5 +464,6 @@ if __name__ == '__main__':
     (OUT / 'cafe_bank.sf3.prov.yaml').write_text(PROV.format(what='SF3 bank'))
     for spec in json.loads((ROOT / 'audio/music.json').read_text())['tracks']:
         cue(spec)
-        (OUT / (spec['file'] + '.prov.yaml')).write_text(PROV.format(what=spec['title']))
+        if spec.get('arrangement') != 'walk':
+            (OUT / (spec['file'] + '.prov.yaml')).write_text(PROV.format(what=spec['title']))
     print(f'Authored the café bank and {len(json.loads((ROOT / "audio/music.json").read_text())["tracks"])} cues into public/assets/audio/.')

@@ -31,7 +31,7 @@ export async function onShift({tier,player,cafe,cast,bus,visit,life,mixer,sync,s
   const contact=new Vector3(),gaze=new Vector3();
   let expression='neutral',gesture='idle',age=0;
   const chat=mavenChat({
-    sync,order:life.order,cash:()=>visit.ledger.cash,
+    sync,walks:life.walks,order:life.order,cash:()=>visit.ledger.cash,
     end(){shift.endTalk();if(gesture!=='smile'){gesture='goodbye';expression='cheerful';age=0;}},
     react(mood,action){expression=mood;gesture=action;age=0;void voice.react(mood);},
     context(){

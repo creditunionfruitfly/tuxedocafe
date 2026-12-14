@@ -59,6 +59,22 @@ export class Jukebox {
   constructor(volume: number, mixer: AudioMixer, load: (id: SoundfontId) => Promise<MusicEngine> = id => loadEngine(mixer, id), soundfont: SoundfontId = 'aero') {
     this.#volume = volume; this.#soundfont = this.#activeBank = soundfont; this.#load = load;
   }
+  onSelection?: () => void;
+  /** Follow the outing without starting playback for a player who prefers silence. */
+  select(index: number): void {
+    if (index === this.index || !this.tracks[index]) return;
+    const previous = this.index;
+    this.index = index;
+    this.onSelection?.();
+    if (!this.playing) return;
+    const started = this.play(index), revision = this.#revision;
+    void started.catch(() => {
+      if (revision !== this.#revision) return;
+      // A failed download leaves the old song running.
+      this.index = previous;
+      this.onSelection?.();
+    });
+  }
   get track(): Track { return this.tracks[this.index]!; }
   get soundfont(): SoundfontId { return this.#soundfont; }
   get gainDb(): number { return this.#activeBank === 'c64' ? this.track.c64GainDb : this.track.gainDb; }

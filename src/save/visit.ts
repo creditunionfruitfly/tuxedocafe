@@ -3,7 +3,7 @@ import { DEFAULT_SETTINGS, cleanSettings, type Settings } from '../input/setting
 import type { Migrations, SavedState } from '../core/storage.ts';
 export interface Profile { name: string; pronouns: string; skin: string; sleeve: string }
 export interface Visit extends SavedState { schemaVersion: number; profile: Profile|null; settings: Settings; waterDone: boolean; ledger:Ledger }
-export function freshVisit(): Visit { return { schemaVersion:6, profile:null, settings:{...DEFAULT_SETTINGS}, waterDone:false, ledger:newLedger() }; }
+export function freshVisit(): Visit { return { schemaVersion:7, profile:null, settings:{...DEFAULT_SETTINGS}, waterDone:false, ledger:newLedger() }; }
 export const visitMigrations: Migrations = {
   1: save => {
     const settings = save.settings as Partial<Settings> | undefined;
@@ -19,6 +19,7 @@ export const visitMigrations: Migrations = {
     } };
   },
   3: save => ({ ...save, schemaVersion: 4, settings: { ...cleanSettings((save.settings ?? {}) as Partial<Settings>), soundfont: 'aero' } }),
+  6: save => ({ ...save, schemaVersion:7, ledger:{...save.ledger as Ledger, journal:{}} }),
   5: save => ({ ...save, schemaVersion:6, ledger:newLedger(save.waterDone===true) }),
   4: save => ({ ...save, schemaVersion: 5, settings: { ...save.settings as Partial<Settings>, timeMinutes: null } }),
 };

@@ -25,6 +25,7 @@ export interface Cafe {
   lightHand(root: Object3D): void;
   setResidents(residents: readonly Caster[]): void;
   updateShadows(activeTier?: Tier): void;
+  indoors(active:boolean):void;
   refreshClock(): void;
   dispose(): void;
 }
@@ -95,6 +96,7 @@ export function createCafe(renderer: WebGLRenderer, options: { lifebreather?: bo
   return {
     scene, camera, get daylight() { return daylight; }, object: id => objects.get(id),
     updateLighting(x, y, z) { bake?.probe.update(x, y, z); },
+    indoors(value){sky?.indoors(value);gi?.indoors(value);},
     refreshClock() { updateSky(sampleClock()); },
     lightHand(root) { if (gi) gi.attach(root); else useRoomProbe(root); sky?.attachSubject(root); },
     setResidents(cast) {

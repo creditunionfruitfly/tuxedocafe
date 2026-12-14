@@ -41,7 +41,11 @@ export function castDetail(cats: Resident[], source: Object3D | undefined, maps:
       const downshift = activeTier === 'low' && tier !== 'low';
       const maxNear = downshift ? 0 : activeTier === 'ultra' ? 8 : TIER_CONFIG[activeTier].desktop ? 3 : 1;
       frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+      const travelling=focused?.brain.walk?.outside;
       for (const item of entries) {
+        if(travelling&&item.cat!==focused){
+          item.visible=false;item.distance=Infinity;continue;
+        }
         const root = item.cat.root;
         bounds.center.copy(root.position); bounds.center.y += .2;
         item.visible = root.visible && frustum.intersectsSphere(bounds);
@@ -50,7 +54,10 @@ export function castDetail(cats: Resident[], source: Object3D | undefined, maps:
         else if (item.near) item.distance -= .18;
       }
       entries.sort((a,b) => a.distance - b.distance);
-      let slots = maxNear;
+      // The fitting camera stays close to one coat. Let background residents
+      // keep moving on the distant rig and defer their optional texture uploads.
+      const fitting = focused?.brain.walk?.phase === 'fitting';
+      let slots = fitting ? Math.min(maxNear, 1) : maxNear;
       for (const item of entries) {
         const { cat, close, far, morphs, body } = item;
         const near = item.near = item.visible && (tier === 'ultra' || item.distance < 2.8) && slots-- > 0;

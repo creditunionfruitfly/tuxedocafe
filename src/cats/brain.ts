@@ -1,3 +1,4 @@
+import type { HarnessWalk } from './harness.ts';
 import type { Cuddle } from '../maven/cuddle.ts';
 import { behavior } from './locations.ts';
 import catalog from '../../data/animation-catalog.json' with { type: 'json' };
@@ -26,7 +27,7 @@ const NEEDS = Object.keys(behavior.needRise) as Need[];
 const PAIRS = behavior.pairs as Record<string, string>;
 export const pairOf = (a: string, b: string): string => PAIRS[`${a}|${b}`] ?? PAIRS[`${b}|${a}`] ?? 'neutral';
 const GOALS = ['rest', 'eat', 'drink', 'litter', 'groom', 'explore', 'window', 'perch', 'play', 'zoomies', 'seekPlayer', 'avoidPlayer', 'socialize', 'scratch'] as const;
-export type Goal = (typeof GOALS)[number] | 'perk' | 'cuddle';
+export type Goal = (typeof GOALS)[number] | 'perk' | 'cuddle' | 'harness';
 export type Zone = keyof typeof behavior.petting.zones;
 export type Reaction = 'content' | 'warning' | 'over';
 const C = (name: string): string => `cat.${name}`;
@@ -63,6 +64,7 @@ export class Brain {
     this.#think = rng.range(0, behavior.rethinkSeconds[1]!);
   }
   staff:Cuddle|null=null;
+  walk:HarnessWalk|null=null;
   /** Preserve a committed jump arc and the single-lane litter exit while staff route. */
   reserves(p:Waypoint,r:number):boolean {
     if (!this.#committed) return false;
@@ -86,8 +88,8 @@ export class Brain {
   readonly dirty = [false,false];
   stress = 0;
   tray = -1;
-  willing(kind: Invitation['kind']): boolean {
-    if (this.engaged || this.partner || this.wantsSpace || this.meter>=.6 || this.mover.y!==0 ||
+  willing(kind: Invitation['kind'] | 'harness'): boolean {
+    if (this.walk || this.engaged || this.partner || this.wantsSpace || this.meter>=.6 || this.mover.y!==0 ||
         (this.#cooldown.avoidHand??0)>0 || this.busy || (this.#committed && this.#plan.length)) return false;
     if (kind==='catnip') return this.#responder && (this.#cooldown.nip??0)<=0;
     if (kind==='lap') return this.affinity>=behavior.perk.lapBond && (this.#cooldown.lap??0)<=0;
@@ -95,7 +97,7 @@ export class Brain {
   }
   watchRefill(station: 'food'|'water'): void {
     const spot = behavior.spots[station], me = this.mover;
-    if (this.blink.sleeping || Math.hypot(spot.x-me.x,spot.z-me.z)>behavior.perk.refillRange ||
+    if (this.walk?.outside || this.blink.sleeping || Math.hypot(spot.x-me.x,spot.z-me.z)>behavior.perk.refillRange ||
         Math.cos(faceTo(me,spot)-me.yaw)<0 || !clear(me,spot,.05)) return;
     this.affinity += (this.cap-this.affinity)*behavior.perk.refillBond;
     this.#cooldown[station] = behavior.perk.refillSeconds;
@@ -106,7 +108,7 @@ export class Brain {
   socialBreak(): void { this.#cooldown.greet = behavior.encounter.cooldown; }
   get planDone(): boolean { return this.#plan.length === 0; }
   get available(): boolean {
-    if (!this.socialReady || this.partner || this.busy || this.engaged || this.meter >= .6 || this.mover.y !== 0 || this.blink.sleeping ||
+    if (this.walk || !this.socialReady || this.partner || this.busy || this.engaged || this.meter >= .6 || this.mover.y !== 0 || this.blink.sleeping ||
         (this.#committed && this.#plan.length) || (this.#cooldown.avoidHand ?? 0) > 0) return false;
     if (this.#plan[0]?.kind === 'go' && this.#plan[0].direct) return false;
     return this.goal === 'explore' || this.goal === 'socialize' || this.goal === 'play' ||
@@ -124,12 +126,28 @@ export class Brain {
     this.#committed = (goal==='perk' && (this.#answer?.kind==='lap'||this.#answer?.kind==='catnip')) || COMMITTED.has(goal) || plan.some(step => step.kind === 'clip' && step.clip === C('rest.sleep_curl'));
   }
   step(dt: number, world: World): void {
-    this.mover.begin(); this.pulses = this.#queued; this.#queued = [];
+    this.mover.begin();
+    // A paid resident waits for the patron at the title screen. Loading a
+    // save before starting play must not consume the rest of their outing.
+    if (this.walk?.waitingPaid) return;
+    const previousPulses = this.pulses;
+    this.pulses = this.#queued; this.#queued = previousPulses; this.#queued.length = 0;
     for (const need of NEEDS) this.needs[need] = Math.min(1, this.needs[need] + behavior.needRise[need] * dt);
     for (const key in this.#cooldown) this.#cooldown[key]! -= dt;
-    const me = this.mover;
     const tuning = behavior.perk;
-    this.stress = this.dirty[0] || this.dirty[1] ? Math.min(1,this.stress+dt*tuning.stressRise) : Math.max(0,this.stress-dt*tuning.stressRecovery);
+    this.stress = !this.walk?.outside && (this.dirty[0] || this.dirty[1]) ? Math.min(1,this.stress+dt*tuning.stressRise) : Math.max(0,this.stress-dt*tuning.stressRecovery);
+    if (this.walk) this.walk.step(dt, world);
+    else this.#indoor(dt, world);
+    this.#run(dt, world);
+    this.staff?.support(this);
+    if (!this.#petting) this.meter = Math.max(0, this.meter - behavior.petting.drain * dt);
+    if (this.engaged) this.layers = [...this.layers, ...this.#extra];
+    const relaxed = this.meter < .6 && (this.#petting || (this.action ? RESTING.has(this.action) || this.action === 'cat.social.head_rub' : !this.mover.moving));
+    if (this.blink.step(dt, this.action === SLEEP ? 'asleep' : relaxed ? 'relaxed' : 'alert', this.pulses.includes(SLOW_BLINK))) this.pulses.push(SLOW_BLINK);
+    this.#petting = false; this.#extra.length = 0; this.strokeQuality = 0;
+  }
+  #indoor(dt: number, world: World): void {
+    const me = this.mover;
     if (this.tray>=0 && this.dirty[this.tray] && this.#plan[0]?.kind==='go' && !this.#plan[0].direct) this.interrupt([], 'explore');
     if (this.#answer && this.goal==='perk') this.#checkOffer();
     if (!this.engaged && !this.#plan.length && me.y === 0 && !walkable(me.x, me.z, me.radius)) {
@@ -146,13 +164,6 @@ export class Brain {
       if (free) this.#rethink(world);
     }
     if (!world.social && free && this.#canGreet()) this.#meet(world);
-    this.#run(dt, world);
-    this.staff?.support(this);
-    if (!this.#petting) this.meter = Math.max(0, this.meter - behavior.petting.drain * dt);
-    if (this.engaged) this.layers = [...this.layers, ...this.#extra];
-    const relaxed = this.meter < .6 && (this.#petting || (this.action ? RESTING.has(this.action) || this.action === 'cat.social.head_rub' : !this.mover.moving));
-    if (this.blink.step(dt, this.action === SLEEP ? 'asleep' : relaxed ? 'relaxed' : 'alert', this.pulses.includes(SLOW_BLINK))) this.pulses.push(SLOW_BLINK);
-    this.#petting = false; this.#extra = []; this.strokeQuality = 0;
   }
   #checkOffer(): void {
     const reply = this.#answer!, first = this.#plan[0];
@@ -177,7 +188,7 @@ export class Brain {
   }
   /** A patron came close for a close-up. The cat decides, on its own terms, whether to stay. */
   engage(patron: Waypoint, guided = false): boolean {
-    if (this.partner || this.blink.sleeping || (guided && (this.meter >= .6 || this.wantsSpace))) return false;
+    if (this.walk || this.partner || this.blink.sleeping || (guided && (this.meter >= .6 || this.wantsSpace))) return false;
     if (this.busy || (this.#committed && this.#plan.length) || (this.#cooldown.avoidHand ?? 0) > 0) { if (!this.busy && !this.#committed) this.interrupt(this.#away(patron), 'avoidPlayer'); return false; }
     const chance = Math.min(.95, Math.max(.1, this.affinity / this.cap * .5 + this.affinity * .5 + this.traits.sociability * .3 - .15));
     if (this.rng.next() > chance) { this.interrupt(this.#away(patron), 'avoidPlayer'); return false; }
@@ -240,6 +251,7 @@ export class Brain {
   score(goal: Goal, world: World): number {
     const n = this.needs, t = this.traits, near = world.player ? Math.hypot(world.player.x - this.mover.x, world.player.z - this.mover.z) : Infinity;
     switch (goal) {
+      case 'harness': return this.walk?.utility() ?? 0;
       case 'cuddle': return this.staff?.score(this) ?? 0;
       case 'rest': return n.energy * 1.1;
       case 'perk': return this.invitation ? perkUtility(this,this.invitation,world) : 0;
@@ -290,7 +302,7 @@ export class Brain {
   }
   #canGreet(): boolean {
     const me = this.mover;
-    if (this.engaged || this.busy || this.#committed || this.meter >= .6 || me.y !== 0 ||
+    if (this.walk || this.engaged || this.busy || this.#committed || this.meter >= .6 || me.y !== 0 ||
         (this.#cooldown.greet ?? 0) > 0 || (this.#cooldown.avoidHand ?? 0) > 0) return false;
     if (this.#plan[0]?.kind === 'go' && this.#plan[0].direct) return false;
     if (this.goal !== 'explore' && this.goal !== 'socialize' && this.action !== C('rest.sit_idle')) return false;
@@ -378,6 +390,7 @@ export class Brain {
   #build(goal: Goal, world: World): Step[] {
     const r = this.rng, s = behavior.spots, me = this.mover, ears = [C('layer.ears_forward')], happyTail = [C(this.affinity > .5 ? 'layer.tail_up' : 'layer.tail_flick')];
     switch (goal) {
+      case 'harness':
       case 'cuddle': return []; // Requires a live invitation and a fresh reservation.
       case 'perk': {
         const offer = this.invitation;
@@ -473,6 +486,7 @@ export class Brain {
       case 'go':
         if (fresh) { if (!me.goTo(step.to, step.speed ?? behavior.gaitSpeed[step.gait] * this.scale, step.direct)) { this.interrupt([]); return; } this.pulses.push(C('loco.start')); }
         if (me.stalled) {
+          if (this.walk) { this.interrupt([]); return; }
           // Never advance into a care clip when its approach failed.
           me.resetProgress();
           const movers = world.cats.map(cat => cat.mover);
@@ -484,7 +498,7 @@ export class Brain {
           this.action = null; this.layers = [];
           return;
         }
-        me.step(dt);
+        me.step(dt, this.walk?.outside);
         if (step.direct && this.tray>=0) {
           const lip=behavior.litter[this.tray]!.x-.39;
           me.y=Math.max(0,Math.min(1,(me.x-lip+.13)/.23))*.063;

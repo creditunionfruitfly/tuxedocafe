@@ -97,7 +97,7 @@ export class CloseUp {
       this.#menu([...zones, { id: 'pet', label: 'Back' }]);
       this.#group = id; this.#pose = brain.action;
     } else if (this.#guided && id === 'perks') {
-      this.#menu([...['Coffee','Catnip','Laser','Feather','Harness'].map(label => ({ id: 'perk:' + label, label })), { id: 'back', label: 'Back' }]);
+      this.#menu([...['Coffee','Catnip','Laser','Feather','Harness'].map(label => ({ id: 'perk:' + label, label:label==='Harness'?'Harness walk':label })), { id: 'back', label: 'Back' }]);
     } else if (id === 'pet') this.#menu([...ZONES.map(zone => ({ ...zone, hold: true })), { id: 'back', label: 'Back' }]);
     else if (id === 'perks') this.#menu([...PERKS.map(label => ({ id: `perk:${label}`, label, disabled: true })), { id: 'back', label: 'Back' }]);
     else if (id === 'back') { this.#hold(this.#zone ?? 'back' as Zone, false); this.#menu(MAIN); }

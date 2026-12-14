@@ -251,16 +251,20 @@ export async function loadCast(tier: Tier, world: Rng, renderer: WebGLRenderer, 
           current?.reset().setEffectiveWeight(1).fadeIn(FADE).play();
         }
         if (current && wanted === 'cat.react.walk_away') current.timeScale = Math.max(.3, mover.speed / (.85 * scale * strideScale));
+        // Median stance displacement on the authored 30 Hz clips (m/s).
+        // The low clip is an action and must be scaled independently of gait.
+        if (current && wanted === 'cat.perk.harness_low_walk') current.timeScale = mover.speed / (.3 * scale);
         const speed = mover.speed / scale, gait = gaitFor(speed), base = current && !CATALOG.get(current.getClip().name)?.overWalk ? 0 : 1;
         for (const g of gaits) {
           fade(g, g.getClip().name === gait ? base : 0, dt, 1 / FADE);
-          const authored = CATALOG.get(g.getClip().name)?.authoredSpeed ?? 0;
+          const name = g.getClip().name;
+          const authored = brain.walk && name === 'cat.loco.walk' ? .583 : CATALOG.get(name)?.authoredSpeed ?? 0;
           if (authored) g.timeScale = Math.max(.3, speed / (authored * strideScale));
         }
         for (const [name, layer] of actions) if (CATALOG.get(name)?.layer === 'additive' && CATALOG.get(name)?.loop) fade(layer, brain.layers.includes(name) ? 1 : 0, dt, 4);
         for (const name of brain.layers) { const layer = action(name); if (layer && !weights.has(layer)) fade(layer, 0, dt, 4); }
         accumulated += dt;
-        if (!root.userData.distant || brain.partner || brain.engaged || brain.pulses.length || accumulated >= 1 / 15) {
+        if (brain.walk || !root.userData.distant || brain.partner || brain.engaged || brain.pulses.length || accumulated >= 1 / 15) {
           mixer.update(accumulated); accumulated = 0;
           pose?.apply(brain);
         }
@@ -273,13 +277,20 @@ export async function loadCast(tier: Tier, world: Rng, renderer: WebGLRenderer, 
     };
   });
   const detail = lifebreather ? castDetail(residents, far?.scene, maps, owned, tier, renderer) : undefined;
-  const movers = brains.map(brain => brain.mover);
+  // Reuse these arrays on every tick. The travelling cat still updates its own
+  // needs and mixer here, but cannot block a tray, social meeting or café route.
+  const indoor: Brain[] = [], movers: Brain['mover'][] = [];
+  const shared = { player: null as Waypoint | null, cats: indoor, social: !!encounters };
   return {
     residents, encounters, view: detail?.view,
     step(dt, player) {
-      const shared: World = { player, cats: brains, social: !!encounters };
+      shared.player = player;
+      indoor.length = movers.length = 0;
+      for (const cat of brains) if (!cat.walk?.outside) {
+        indoor.push(cat); movers.push(cat.mover);
+      }
       encounters?.step(dt,shared);
-      reserveTrayExits(brains);
+      reserveTrayExits(indoor);
       for (const resident of residents) resident.step(dt, shared);
       separateCats(movers);
       for (const resident of residents) resident.animate(dt);

@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import YAML from 'yaml';
 import { activityCaptions, activityRate, renderActivity } from '../../audio/tranquility.ts';
+import { captions, renderWalk, type WalkCue } from '../../audio/sfx/sidewalk/walk.ts';
 import { checkSidecar } from '../provenance/sidecar.ts';
 import { inspectMidi } from './midi.ts';
 import { inspectSoundfont } from './soundfont.ts';
@@ -58,6 +59,27 @@ check('café activities', () => {
   assert(renderActivity('cat.meow') === null, 'Activity foley may only render its own events');
   assert(bytes < 1.5 * 1024 ** 2, 'Activity foley exceeds the decoded memory allowance');
   console.log('Café activities: ' + events.length + ' original cues, ' + bytes + ' bytes decoded.');
+});
+
+check('harness walk', () => {
+  provenance('audio/sfx/sidewalk/walk.ts');
+  let bytes = 0;
+  for (const key of Object.keys(captions) as WalkCue[]) {
+    const pcm = renderWalk(key);
+    bytes += pcm.byteLength;
+    const peak = pcm.reduce((max, sample) => Math.max(max, Math.abs(sample)), 0);
+    assert(peak > .02 && peak < .24 && pcm[0] === 0 && pcm.at(-1) === 0 && !!captions[key], key + ': invalid walk cue');
+  }
+  assert(bytes <= 560000, 'Walk foley exceeds memory budget');
+  const file = 'public/assets/audio/linden_walk.mid';
+  provenance(file);
+  assert(digest(file) === digest('audio/cues/linden_walk.mid'), 'Rebuild the walking score');
+  const midi = inspectMidi(readFileSync(file));
+  for (const bank of ['cafe_bank', 'c64_bank']) {
+    const presets = inspectSoundfont(readFileSync('public/assets/audio/' + bank + '.sf3'));
+    for (const preset of midi.presets) assert(presets.has(preset), bank + ': missing program ' + preset);
+  }
+  console.log('Walk foley: ' + Object.keys(captions).length + ' original cues, ' + bytes + ' bytes decoded.');
 });
 
 check('cue manifest', () => {

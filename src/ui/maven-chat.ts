@@ -1,6 +1,6 @@
 import { assetUrl } from '../core/assets.ts';
 import { moods, topics } from './maven-topics.ts';
-import { perks, type Perk } from '../economy/cafe.ts';
+import { perks, type Rental, type Perk } from '../economy/cafe.ts';
 import prices from '../../data/economy.json' with {type:'json'};
 import { titles } from './cafe-hud.ts';
 import './maven-chat.css';
@@ -15,7 +15,8 @@ export function portrait(element:HTMLElement,mood:string) {
 
 interface Host {
   sync():void; end():void; react(mood:string,gesture:string):void;
-  order(kind:Perk):{panel:HTMLDialogElement;issue:string};
+  walks:boolean;
+  order(kind:Rental):{panel:HTMLDialogElement;issue:string};
   context():[number,string?]; cash():number;
 }
 
@@ -57,13 +58,14 @@ export function mavenChat(host:Host) {
   }
   function buy(){
     show('welcoming','What can I get you? You have C$'+host.cash()+'.','listen');
-    for(const p of perks)button(titles[p]+' · C$'+prices.perks[p].cost,()=>{
+    const menu:readonly Rental[]=host.walks?[...perks,'harness']:perks;
+    for(const p of menu)button(titles[p]+' · C$'+prices.perks[p].cost,()=>{
       panel.close();confirming=true;
       const {panel:shop,issue}=host.order(p);
       const mood=!issue?'focused':host.cash()<prices.perks[p].cost?'concerned':'apologetic';
       const note=document.createElement('div');note.className='maven-note';
       const picture=document.createElement('div');picture.className='maven-face';picture.setAttribute('role','img');portrait(picture,mood);
-      note.append(picture,issue?(mood==='concerned'?'We can save that one for later.':'Let’s give the cats a little time.'):'Shall I get that ready?');
+      note.append(picture,issue?(mood==='concerned'?'We can save that one for later.':'Let’s give the cats a little time.'):p==='harness'?'Let them sniff the vest first. I’ll help with the straps.':'Shall I get that ready?');
       shop.querySelector('h2')!.after(note);
       host.react(mood,'listen');
       shop.addEventListener('close',()=>{note.remove();confirming=false;host.end();host.sync();},{once:true});

@@ -25,7 +25,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45 # Full software WebGL suite, see docs/decisions/v5-browser-timeout.md
     env:
       VITE_BASE: /tuxedocafe/ # job-wide: vite preview and the tests read it too
       VITE_CHANNEL: main
@@ -103,7 +103,7 @@ jobs:
   live-smoke:
     needs: [build, deploy]
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45 # Full software WebGL suite, see docs/decisions/v5-browser-timeout.md
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

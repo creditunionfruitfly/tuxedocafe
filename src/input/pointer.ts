@@ -113,7 +113,8 @@ export function installPointer(canvas: HTMLCanvasElement,camera: PerspectiveCame
         if(doubleTap.tap(x,y,e.timeStamp/1000)){
           // On a slow frame the first tap may already have started a walk.
           hideMenu();
-          if(!player.jumpTo(tapPoint.x,tapPoint.z))bus.emit('notice',{text:`Choose a clear floor spot within ${controls.jumpMaxMeters} metres.`});
+          if(player.companion)player.walkTo(tapPoint.x,tapPoint.z);
+          else if(!player.jumpTo(tapPoint.x,tapPoint.z))bus.emit('notice',{text:`Choose a clear floor spot within ${controls.jumpMaxMeters} metres.`});
         }else{
           pendingFloorTap=true;tapReachable=reachable();tapPoint.copy(hit.point);
           floorTap={target:hit.target,point:tapPoint};

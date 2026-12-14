@@ -1,3 +1,5 @@
+import { outings, type Outings } from './interaction/outings.ts';
+import { createWalkAudio } from './audio/unleashed.ts';
 import { activitySounds } from './audio/activity.ts';
 import { stationTargets } from './scenes/stations.ts';
 import { activities } from './interaction/activities.ts';
@@ -48,11 +50,22 @@ async function boot():Promise<void>{
 const body=document.body,bus=new EventBus();
 const stamp=document.querySelector<HTMLElement>('#build-stamp');if(stamp)stamp.textContent=formatStamp(buildInfo);
 const flags=parseFlags(buildInfo.flags,location.search,console.warn,cafeDefaults);body.dataset.flags=[...flags].join(',');
+const study=lookdev==='harness',unleashed=study||flags.has('unleashed');
+let trip:Outings|undefined,walkAudio:ReturnType<typeof createWalkAudio>|undefined;
 const lifebreather=flags.has('lifebreather'),tranquility=flags.has('tranquility');
 let life:ReturnType<typeof activities>|undefined;
 let maven:Awaited<ReturnType<typeof import('./interaction/barista.ts').onShift>>|undefined;
 const store=new SaveStore(buildInfo.channel,browserStorage(),freshVisit,visitMigrations,text=>bus.emit('notice',{text}));
-await store.open();const visit=cleanVisit(await store.load('visit'));const save=():Promise<void>=>store.save('visit',visit);
+if(!study)await store.open();
+const visit=study?freshVisit():cleanVisit(await store.load('visit'));
+const save=():Promise<void>=>study?Promise.resolve():store.save('visit',visit);
+if(study){
+  visit.profile={name:'Fern',pronouns:'',skin:'#bc8165',sleeve:'#46887b'};
+  Object.assign(visit.ledger,{cash:100,credited:true,dismissed:true});
+  visit.settings.leftHanded=query.get('left')==='1';
+  visit.settings.reducedMotion=query.get('reduced')==='1';
+  if(query.get('clean')==='1')body.dataset.clean='true';
+}
 store.onConflict=()=>{
   bus.emit('session',{playing:false});
   const conflict=document.createElement('dialog');conflict.className='glass shop';
@@ -60,8 +73,8 @@ store.onConflict=()=>{
   document.body.append(conflict);conflict.oncancel=e=>e.preventDefault();
   conflict.querySelector('button')!.onclick=()=>location.reload();conflict.showModal();
 };
-window.addEventListener('storage',e=>{if(e.key?.endsWith(':visit'))store.current('visit');});
-watchUpdates(buildInfo,save,reload=>{const button=document.querySelector<HTMLButtonElement>('#update');if(button){button.hidden=false;button.onclick=reload;}});
+if(!study)window.addEventListener('storage',e=>{if(e.key?.endsWith(':visit'))store.current('visit');});
+if(!study)watchUpdates(buildInfo,save,reload=>{const button=document.querySelector<HTMLButtonElement>('#update');if(button){button.hidden=false;button.onclick=reload;}});
 let rendererReady=false;
 const failBoot=(error:unknown):void=>{
   document.querySelector<HTMLElement>('#unsupported')?.removeAttribute('hidden');body.dataset.ready='unsupported';console.warn('Café loading failed',error);if(rendererReady)window.dispatchEvent(new Event('cafe:asset-error'));
@@ -90,7 +103,7 @@ try {
   const pointer=installPointer(canvas,camera,player,targets,bus,holding,water,visit.settings,tapCat,ray=>{
     if(street||loadingStreet||life?.busy)return;
     const cat=cast&&closeup.pick(ray,cast.residents,Infinity);if(cat&&cat.brain!==maven?.shift.cuddle)enterCatView(cat);
-  },()=>!!life?.busy);
+  },()=>!!life?.busy&&!trip?.active);
   const gl=display.renderer.getContext() as WebGL2RenderingContext,probe=probeDevice(gl),benchmark=new TierBenchmark();
   const override=parseTier(new URLSearchParams(location.search).get('tier')),requestedTier=override??parseTier(visit.settings.tier);
   let tier=requestedTier??(probe.mobile?'phone':'desktop');
@@ -101,7 +114,7 @@ try {
   const head=new Vector3(),orientation=new Quaternion();
   let effects:CatPlayer|undefined;
   const sounds=activitySounds(bus,mixer,visit.settings);
-  const stopSounds=():void=>{sounds.stop();effects?.stopAll();foley.reset();clearCaptions();};
+  const stopSounds=():void=>{walkAudio?.stop();sounds.stop();effects?.stopAll();foley.reset();clearCaptions();};
   document.querySelector('#start')!.addEventListener('click',()=>{
     if(!cast||typeof AudioContext==='undefined')return;
     try{
@@ -142,9 +155,10 @@ try {
   };
   bus.on('radial:select',({id})=>{
     if(!lifebreather||!id.startsWith('perk:')||!closeup.target||previewing)return;
-    previewBuild=roster.cats.find(c=>c.id===closeup.target?.id)?.model.build;
+    const resident=closeup.target.id;
+    previewBuild=roster.cats.find(c=>c.id===resident)?.model.build;
     closeup.exit();player.park();
-    if(life)life.select(id.slice(5));else preview(id.slice(5));
+    if(life)life.select(id.slice(5),resident);else preview(id.slice(5));
   });
   let pendingFrame:WebGLSync|null=null;
   const releaseFrame=():void=>{
@@ -164,10 +178,11 @@ try {
     }
     const start=document.querySelector<HTMLButtonElement>('#start')!;
     start.disabled=false;start.setAttribute('aria-busy','false');body.dataset.ready='true';
+    if(study)start.click();
   };
-  const forwardVector=new Vector3(),focusPoint=new Vector3();
+  const forwardVector=new Vector3(),focusPoint=new Vector3(),patron={x:0,z:0};
   const loop=new FixedLoop(dt=>{
-    if(document.hidden)return;
+    if(document.hidden||contextLost||trip?.paused||(!playing&&trip?.active))return;
     guided?.restore();hand.step(dt);
     if(playing&&!previewing&&!loadingStreet){
       if(maven){
@@ -176,14 +191,17 @@ try {
       }
       life?.step(dt);
     }
-    cast?.step(dt,playing&&!street&&!life?.seated.active?{x:player.x,z:player.z}:null);closeup.step(dt,{x:player.x,z:player.z});body.dataset.closeup=closeup.target?.id??'';
+    patron.x=player.x;patron.z=player.z;
+    cast?.step(dt,playing&&!street&&!life?.seated.active?patron:null);closeup.step(dt,patron);body.dataset.closeup=closeup.target?.id??'';
+    if(playing)trip?.step(dt);
     if(guided)body.dataset.touchZone=guided.contact??'';
     if(cast?.encounters)body.dataset.encounter=cast.encounters.summary;
-    if(playing&&cast&&!street&&!previewing&&!document.hidden)foley.step(dt,cast.residents);
+    if(playing&&cast&&!previewing&&(!street||trip?.active))foley.step(dt,street?trip!.voices:cast.residents);
     if(!playing||catView.target||loadingStreet||previewing||life?.locked()||maven?.chat.open)return;
     const k=keyboard.keys;const stick=pointer.stick;if(!closeup.target)player.step(dt,Math.max(-1,Math.min(1,Number(k.has('d'))-Number(k.has('a'))+stick.side)),Math.max(-1,Math.min(1,Number(k.has('w'))-Number(k.has('s'))+stick.forward)));player.steer(dt,Number(k.has('arrowleft'))-Number(k.has('arrowright')),Number(k.has('arrowup'))-Number(k.has('arrowdown')));
-    pointer.step(dt);bus.emit('player',{x:player.x,z:player.z});body.dataset.player=`${player.x.toFixed(2)},${player.z.toFixed(2)}`;
+    pointer.step(dt);patron.x=player.x;patron.z=player.z;bus.emit('player',patron);body.dataset.player=`${player.x.toFixed(2)},${player.z.toFixed(2)}`;
     body.dataset.carry=holding.id??'';body.dataset.look=`${player.yaw.toFixed(3)},${player.pitch.toFixed(3)},${player.lean.toFixed(3)}`;
+    if(street)return;
     for(const [id,placed] of holding.placements){
       const p=holding.id===id?holding.position:placed,model=cafe.object(id),proxy=targetMap.get(id);
       if(proxy){proxy.box.min.set(p.x-.25,p.y-.08,p.z-.25);proxy.box.max.set(p.x+.25,p.y+.18,p.z+.25);}
@@ -191,7 +209,8 @@ try {
     }
   },alpha=>{
     if(previewing)return;
-    for(const cat of cast?.residents??[])cat.render(alpha);
+    if(street)trip?.resident?.render(alpha);
+    else if(cast)for(const cat of cast.residents)cat.render(alpha);
     if(!street)maven?.render(alpha);
     const watched=catView.target,aspect=canvas.clientWidth/Math.max(canvas.clientHeight,1);
     const blink=watched?.brain.blink,closed=blink?.closed(alpha*FIXED_STEP)??0;
@@ -207,6 +226,7 @@ try {
     maven?.frame(frameDelta,!watched&&!street&&!life?.seated.active&&!closeup.target&&!life?.aiming&&!life?.placing);
     if(life?.seated.active){life.seated.render(camera,aspect,alpha);updateLids(life.seated.blink,false);cafe.updateLighting(camera.position.x,camera.position.y,camera.position.z);}
     life?.project(playing&&!street&&!watched&&!closeup.target);
+    if(!trip?.render(playing?frameDelta:0))hand.update(playing&&!watched&&!life?.seated.active,!!holding.id||!!life?.aiming,visit.settings.leftHanded);
     if(effects&&cast)for(const cat of cast.residents){
       if(!effects.tracking(cat.id))continue;
       // Keep the resident's own voice centered when watching through its eyes.
@@ -214,8 +234,7 @@ try {
       else{cat.eyes(head,orientation);head.applyMatrix4((watched?catView.camera:camera).matrixWorldInverse);}
       effects.position(cat.id,head.x,head.y,head.z);
     }
-    hand.update(playing&&!watched&&!life?.seated.active,!!holding.id||!!life?.aiming,visit.settings.leftHanded);
-    const subject=closeup.target?.root;
+    const subject=trip?.resident?.root??closeup.target?.root;
     if(subject){focusPoint.copy(subject.position);focusPoint.y+=.24*subject.scale.x;focusPoint.applyMatrix4(camera.matrixWorldInverse);}
     if(contextLost)return;
     // Keep input and the fixed step running while the GPU finishes a paced frame.
@@ -247,11 +266,12 @@ try {
     if(elapsed>0)display.adapt(elapsed);
     previousDraw=frameTime;
     if(street){
+      if(trip?.resident)cast?.view?.(camera,cafe.lightHand,playing,tier,trip.resident);
       street.frame(frameDelta,cafe.daylight,visit.settings.reducedMotion);
       soundscape?.update(camera,street.cars,visit.settings.effects);
       body.dataset.traffic=street.cars[0]!.node.position.x.toFixed(2);
     }else{
-      cast?.view?.(watched?catView.camera:camera,cafe.lightHand,playing,tier,closeup.target);
+      cast?.view?.(watched?catView.camera:camera,cafe.lightHand,playing,tier,trip?.resident??closeup.target);
       cafe.updateShadows(tier);
     }
     display.render(street?.world??scene,watched?catView.camera:camera,watched?1.8:life?.seated.active?life.seated.focus:subject?-focusPoint.z:undefined);
@@ -278,34 +298,40 @@ try {
   bus.on('clock:change',()=>cafe.refreshClock());
   bus.on('profile',profile=>hand.customize(profile.skin,profile.sleeve));
   bus.on('player',({x,z})=>{if(!street)cafe.updateLighting(x,1.3,z);});
+  async function loadStreet(){
+    const [exterior,audio]=await Promise.all([import('./scenes/downtown.ts'),import('./audio/street.ts').catch(()=>undefined)]);
+    const block=await exterior.downtown(tier,display.renderer);
+    if(audio&&typeof AudioContext!=='undefined'){
+      try{soundscape??=audio.createStreetSound(mixer);}catch{ /* A silent visit still works. */ }
+    }
+    return block;
+  }
+  function switchScene(block?:NonNullable<typeof street>){
+    stopSounds();
+    if(!block){
+      soundscape?.leave(visit.settings.effects);scene.add(camera);street?.dispose();
+      targets.splice(0,targets.length,...indoor);delete body.dataset.traffic;
+    }else{
+      block.world.add(camera);
+      soundscape?.mute(document.hidden);soundscape?.enter(visit.settings.effects);
+      targets.splice(0,targets.length,makeProxy('door',[0,1.11,0],[1.2,2.22,.20],['Go inside']));
+    }
+    street=block;cafe.indoors(!street);player.relocate(street?.map);
+    player.passage=street?undefined:maven?.shift.passage;maven?.reset();
+    if(!street)maven?.chat.remember('street');
+    body.dataset.location=street?'downtown':'cafe';
+  }
   async function crossDoor(){
     if(loadingStreet||holding.id||!playing||closeup.target||life?.busy||maven?.chat.open)return;
     loadingStreet=true;pointer.active(false);player.park();
     try{
-      if(street){
-        soundscape?.leave(visit.settings.effects);scene.add(camera);street.dispose();street=undefined;
-        targets.splice(0,targets.length,...indoor);delete body.dataset.traffic;
-      }else{
+      if(street)switchScene();
+      else{
         bus.emit('notice',{text:'Opening the courtyard…'});
-        const [exterior,audio]=await Promise.all([
-          import('./scenes/downtown.ts'),
-          import('./audio/street.ts').catch(()=>undefined),
-        ]);
-        const block=await exterior.downtown(tier,display.renderer);
+        const block=await loadStreet();
         if(!playing||paused){block.dispose();return;}
-        street=block;street.world.add(camera);stopSounds();
-        if(audio && typeof AudioContext!=='undefined'){
-          try{
-            soundscape??=audio.createStreetSound(mixer);soundscape.mute(document.hidden);
-            soundscape.enter(visit.settings.effects);
-          }catch{ /* A blocked output must not strand the visitor. */ }
-        }
-        targets.splice(0,targets.length,makeProxy('door',[0,1.11,0],[1.2,2.22,.20],['Go inside']));
+        switchScene(block);
       }
-      player.relocate(street?.map);
-      player.passage=street?undefined:maven?.shift.passage;maven?.reset();
-      if(!street)maven?.chat.remember('street');
-      body.dataset.location=street?'downtown':'cafe';
       bus.emit('notice',{text:street?'Linden Row · Turn around to return to the café.':'Welcome back to the café.'});
     }catch(error){
       console.warn('Courtyard unavailable',error);
@@ -315,7 +341,7 @@ try {
   bus.on('action',({target,action})=>{
     if(!pointer.interact(target,action))return;
     if(target==='maven'){maven?.interact(action);return;}
-    if(target==='door'){void crossDoor();return;}
+    if(target==='door'){if(trip?.active)trip.stop();else void crossDoor();return;}
     body.dataset.lastAction=`${target}:${action}`;
     if(life&&target!=='water-bowl'&&target!=='tap'&&action!=='Place'){life.action(target);return;}
     if(action==='Place'){if(!water.filled&&!visit.waterDone)bus.emit('notice',{text:'Bring the blue bowl to the tap to fill it.'});return;}
@@ -324,7 +350,7 @@ try {
     else if(action==='Clean')bus.emit('notice',{text:'This station is tidy. Staff keep every cat comfortable.'});else bus.emit('notice',{text:'A lovely spot for a quiet cup.'});
   });
   installOrientation(value=>{paused=value;soundscape?.mute(value||!playing||document.hidden);if(paused){stopSounds();maven?.reset();}loop.paused=value;loop.reset();syncInput();});
-  canvas.addEventListener('webglcontextlost',()=>{contextLost=true;releaseFrame();submittedView=presentedView=false;delete body.dataset.catViewReady;previousDraw=0;});
+  canvas.addEventListener('webglcontextlost',(event)=>{event.preventDefault();contextLost=true;void save();stopSounds();releaseFrame();submittedView=presentedView=false;delete body.dataset.catViewReady;previousDraw=0;});
   canvas.addEventListener('webglcontextrestored',()=>{contextLost=false;redraw=true;});
   mountShell(bus,visit,save,tranquility);mountAbout(buildInfo);
   const jukebox=new Jukebox(visit.settings.music,mixer,undefined,visit.settings.soundfont);
@@ -355,8 +381,20 @@ try {
     for(const cat of cast.residents){scene.add(cat.root);cat.render(0);}
     cafe.setResidents(cast.residents);cafe.updateShadows();body.dataset.cats=cast.residents.map(cat=>cat.id).join(',');
   }
-  if(tranquility)life=activities({cafe,bus,player,cast,visit,save,hand:hand.group,handModel:gltf.scene,clips:gltf.animations,
+  if(unleashed&&tranquility){
+    walkAudio=createWalkAudio(bus,mixer,visit.settings,jukebox);
+    trip=outings({cast,study,cafe,bus,player,visit,hand,audio:walkAudio,save,sync:syncInput,
+      load:loadStreet,switchScene,canEnter:()=>playing&&!contextLost&&!paused&&!document.hidden&&(study||store.current('visit'))});
+  }
+  if(tranquility)life=activities({outings:trip,cafe,bus,player,cast,visit,save,hand:hand.group,handModel:gltf.scene,clips:gltf.animations,
     canvas,water,holding,sync:syncInput,preview,outside:()=>!!street||loadingStreet});
+  if(study&&trip){
+    const studio=(await import('./scenes/walk-studio.ts')).walkStudio(query,player);
+    trip.inspect(studio);
+    document.getElementById('start')!.addEventListener('click',()=>{
+      if(studio.selected)void trip?.begin(studio.selected);else life?.select('harness');
+    },{once:true});
+  }
   // The first render skips the hidden hand. Compile every scene material before
   // input starts so the first reach cannot stall hover dwell or a floor tap.
   await display.compileAsync(scene,camera);
@@ -371,7 +409,7 @@ try {
     if(!continuous&&!redraw){if(previousDraw){previousDraw=0;loop.reset();}return;}
     redraw=false;frameDelta=frameTime&&!paused?Math.min(.1,Math.max(0,(time-frameTime)/1000)):0;frameTime=time;loop.frame(time);
   });
-  window.addEventListener('pagehide',event=>{releaseFrame();void save();if(!event.persisted){ended=true;maven?.dispose();sounds.dispose();soundscape?.dispose();street?.dispose();life?.dispose();cast?.dispose();hand.dispose();cafe.dispose();}});
+  window.addEventListener('pagehide',event=>{releaseFrame();void save();if(!event.persisted){ended=true;trip?.dispose();maven?.dispose();sounds.dispose();soundscape?.dispose();street?.dispose();life?.dispose();cast?.dispose();hand.dispose();cafe.dispose();}});
 } catch(error) {
   failBoot(error);
 }
@@ -387,4 +425,4 @@ else if(lookdev==='perks'){
     standalone:true,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,leftHanded:false,
   });
 }
-else if(lookdev)await mountLookdev(lookdev);else await boot();
+else if(lookdev&&lookdev!=='harness')await mountLookdev(lookdev);else await boot();

@@ -1,0 +1,52 @@
+#wallet #go-walk{padding:7px 10px;font-size:12px;margin-bottom:0}
+.walk-shop{width:min(650px,95vw);background:linear-gradient(140deg,#fffef9f5,#e3f7eff5);padding:24px}
+.walk-shop .maven-note{margin:6px 0}
+.walk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.walk-grid button{display:grid;justify-items:center;align-content:start;background:#ffffff89;border-radius:18px;border:1px solid #fff;box-shadow:0 3px 8px #34593509;padding:10px 3px;gap:3px}
+.walk-grid button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #378675,0 3px 8px #3459351c;background:linear-gradient(150deg,#f1fffd,#c1efda)}
+.walk-grid svg{width:clamp(45px,9vh,72px)}
+.walk-grid strong{font-size:14px}
+.walk-grid small{color:#546f69;font-size:11px}
+.walk-grid [data-state=ready] small{color:#1a674d;font-weight:650}
+.walk-details{padding:12px 0}
+.walk-details p{margin:0 0 5px;min-height:2.9em}
+.walk-details small,.memories{font-size:13px;line-height:1.5}
+.walk-details small{font-weight:650}
+.walk-actions{display:flex;gap:16px;align-items:center}
+.walk-actions #preview{background:none;white-space:nowrap;box-shadow:none;border:0;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.walk-actions #purchase{margin:0}
+#walking>div,#walking nav,#walk-studio{position:absolute;display:flex;align-items:center;gap:5px;box-shadow:0 6px 24px #16363022}
+#walking>div{flex-direction:column;align-items:start;gap:3px;top:92px;left:max(24px,env(safe-area-inset-left));padding:13px 18px;max-width:260px;font-size:13px;border-radius:18px}
+#walking strong{color:#276553}
+#walking nav{bottom:max(36px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border-radius:42px;padding:5px}
+#walking button,#walk-studio button{border:1px solid #fff;border-radius:30px;background:linear-gradient(#fff,#ddf4eb);padding:10px 17px;min-height:44px;white-space:nowrap;font-weight:650;font-size:13px}
+#walking button:last-child,#walking button[aria-pressed=true]{background:linear-gradient(#438f80,#256757);color:white}
+body.left-handed #walking nav{flex-direction:row-reverse}
+body[data-walk] :is(#brand,#notice,footer){display:none}
+body[data-walk] #walking>div{top:max(24px,env(safe-area-inset-top))}
+#walk-studio{left:50%;transform:translateX(-50%);position:fixed;top:12px;z-index:5;padding:6px;max-width:98vw;gap:4px;border-radius:18px}
+#walk-studio select{width:auto}
+@media(min-height:561px) and (max-width:1090px){#walk-studio{max-width:42vw;flex-wrap:wrap;justify-content:center}}
+body[data-clean] :is(#play-hud,#walk-studio,#music-pill,#brand,.top-settings,#notice,footer,#cat-caption){visibility:hidden}
+@media(max-height:560px){
+  .walk-shop{padding:12px 18px;width:min(740px,95vw)}
+  .walk-grid{gap:5px}
+  .walk-grid button{grid-template-columns:auto 1fr;align-items:center;justify-items:start;gap:0 6px;border-radius:12px;padding:6px}
+  .walk-grid svg{grid-row:1/3;width:36px}
+  .walk-grid strong{font-size:12px}
+  .walk-grid small{font-size:10px;text-align:left}
+  .walk-details{padding:7px 0}
+  .walk-details p{min-height:0;margin:0}
+  .walk-details small{font-size:11px}
+  .walk-shop .maven-note{font-size:12px}
+  .walk-shop .maven-note .maven-face{width:32px;height:32px}
+  #walking nav{bottom:max(10px,env(safe-area-inset-bottom))}
+  #walking button{font-size:12px;padding:8px 12px}
+  body[data-walk] #walking>div{top:12px;left:max(12px,env(safe-area-inset-left));max-width:195px;padding:9px 12px;font-size:11px}
+  #walk-studio{top:6px;max-width:46vw;flex-wrap:wrap;justify-content:center}
+  #walk-studio button,#walk-studio select{padding:4px 6px;font-size:10px;min-height:32px}
+  #walk-studio{gap:2px;padding:3px;max-width:47vw}
+  #walk-studio select{padding:4px 2px;min-height:32px;max-width:72px}
+  body[data-walk] #cat-caption{bottom:auto;top:106px;left:12px;transform:none;max-width:25vw;font-size:11px}
+  body[data-walk]:not(:has(#walk-studio)) #cat-caption{top:88px}
+}

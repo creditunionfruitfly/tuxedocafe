@@ -1,0 +1,30 @@
+{
+  "minAffinityRatio": 0.6,
+  "minBoldness": 0.5,
+  "maxStress": 0.45,
+  "maxMeter": 0.45,
+  "loadLimit": 45,
+  "lookDelay": 3,
+  "approachLimit": 18,
+  "sniffSeconds": 1.8,
+  "fitSeconds": 3.6,
+  "departureLimit": 8,
+  "returnSeconds": 2.8,
+  "pauseSeconds": 2.5,
+  "attentionSeconds": 6,
+  "discoverySeconds": 2.8,
+  "revisitSeconds": 18,
+  "bondPerDiscovery": 0.004,
+  "maxBond": 0.016,
+  "softLength": 1.65,
+  "maxLength": 2.1,
+  "fitting": { "x": 0, "z": 1.5 },
+  "entrance": { "x": 0, "z": 2.6 },
+  "outside": { "x": 0.22, "z": -2.5 },
+  "walkers": {
+    "mochi": { "pace": 0.72, "curiosity": 0.9, "likes": ["door", "bench", "leaf"] },
+    "waffles": { "pace": 0.48, "curiosity": 0.52, "likes": ["bench", "door"] },
+    "biscuit": { "pace": 0.61, "curiosity": 0.75, "likes": ["planter", "window", "door"] },
+    "juniper": { "pace": 0.92, "curiosity": 0.96, "likes": ["lamp", "leaf", "window"] }
+  }
+}

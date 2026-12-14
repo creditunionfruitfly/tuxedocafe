@@ -1,4 +1,5 @@
 import rules from '../../data/economy.json' with { type:'json' };
+import tuning from '../../data/harness.json' with { type:'json' };
 import chores from '../../data/chores.json' with { type:'json' };
 import { createRng } from '../core/rng.ts';
 import type { Seat } from '../scenes/seated.ts';
@@ -8,19 +9,23 @@ export const perks = ['coffee','catnip','laser','feather'] as const;
 export type Job = typeof jobs[number];
 export type Perk = typeof perks[number];
 export type { Seat };
-export type Session = {kind:Perk|'reading';remaining:number;seat?:Seat;placement?:{x:number;z:number}};
+export type Rental = Perk|'harness';
+export type Outing = {kind:'harness';resident:string;paid:true;discoveries:string[];seat?:never};
+export type Session = Outing | {kind:Perk|'reading';remaining:number;seat?:Seat;placement?:{x:number;z:number}};
+const walker=(id:string)=>typeof id==='string'&&Object.hasOwn(tuning.walkers,id);
+const entries=(v:unknown)=>Array.isArray(v)?[...new Set(v.filter((s):s is string=>typeof s==='string'&&s.length>0&&s.length<200))].slice(0,24):[];
 interface Station { age:number; cycle:number; interval:number }
 export interface Ledger {
   cash:number; credited:boolean; nextTrash:number; guide:number; dismissed:boolean;
   stations:Record<Job,Station>; tray:0|1; filled:number;
-  session:Session|null; bonds:Record<string,number>; immune:string[]; activeNip:string[];
+  session:Session|null; journal:Record<string,string[]>; bonds:Record<string,number>; immune:string[]; activeNip:string[];
 }
 const station = (interval:number):Station => ({age:-interval,interval,cycle:0});
 export function newLedger(waterDone=false):Ledger {
   return {cash:0,credited:false,nextTrash:0,guide:waterDone?2:0,dismissed:false,
     stations:{water:{...station(waterDone?rules.chores.water.meanIntervalSeconds:0),cycle:waterDone?1:0},
       food:station(waterDone?0:rules.chores.food.meanIntervalSeconds),litter:station(rules.chores.litter.meanIntervalSeconds)},
-    tray:0,filled:0,session:null,bonds:{},immune:[],activeNip:[]};
+    tray:0,filled:0,session:null,journal:{},bonds:{},immune:[],activeNip:[]};
 }
 const finite=(n:number,min:number,max:number)=>Number.isFinite(n)&&n>=min&&n<=max;
 const names=(v:string[])=>Array.isArray(v)?v.filter(x=>typeof x==='string').slice(0,8):[];
@@ -41,8 +46,12 @@ export function restoreLedger(v:Ledger|undefined,waterDone:boolean):Ledger {
   if(data.stations.water.age>=0&&finite(v.filled,0,1))data.filled=v.filled;
   for(const [id,value] of Object.entries(v.bonds??{}))if(finite(value,0,1))data.bonds[id]=value;
   data.immune=names(v.immune);
+  for(const [id,list] of Object.entries(v.journal??{}))if(walker(id))data.journal[id]=entries(list);
   const s=v.session;
-  if(s?.kind==='reading')data.session={kind:'reading',seat:'sofa',remaining:0};
+  if(s?.kind==='harness'){
+    if(s.paid===true&&data.credited&&walker(s.resident))
+      data.session={kind:'harness',resident:s.resident,paid:true,discoveries:entries(s.discoveries)};
+  }else if(s?.kind==='reading')data.session={kind:'reading',seat:'sofa',remaining:0};
   else if(s&&perks.includes(s.kind)&&finite(s.remaining,0,rules.perks[s.kind].durationSeconds)){
     data.session={kind:s.kind,remaining:s.remaining};
     if(s.kind==='coffee')data.session.seat=s.seat==='table-2'?s.seat:'table-1';
@@ -105,6 +114,7 @@ export class Economy {
   buy(session:Session,eligible:boolean):boolean{
     const d=this.data;
     if(d.session||!eligible||!d.credited)return false;
+    if(session.kind==='harness'&&(!walker(session.resident)||!session.paid))return false;
     const cost=session.kind==='reading'?0:rules.perks[session.kind].cost;
     if(d.cash<cost)return false;
     d.cash-=cost;d.session=session;
