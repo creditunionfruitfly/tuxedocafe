@@ -21,7 +21,7 @@ export function createHand(camera: PerspectiveCamera) {
     group.rotation.set(.06, Math.PI, 0);
   }
   return {
-    group,
+    group, setPose,
     update(playing: boolean, holding: boolean, left = false): void {
       group.visible = playing;
       if (touch && !holding) return;

@@ -4,6 +4,7 @@ uniform highp sampler3D cafeGi0;
 uniform highp sampler3D cafeGi1;
 uniform highp sampler3D cafeGi2;
 uniform highp sampler3D cafeGi3;
+uniform float cafeGiActive;
 uniform vec3 cafeGiMin;
 uniform vec3 cafeGiMax;
 uniform vec3 cafeGiSize;
@@ -41,8 +42,10 @@ vCafeGiPosition = (modelMatrix * cafeGiPosition).xyz;`);
 export function giFragmentShader(source: string): string {
   return source.replace('#include <common>', `#include <common>\n${GI_SAMPLING_GLSL}`)
     .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+if (cafeGiActive > 0.5) {
 vec3 cafeReflection = inverseTransformDirection(reflect(-geometryViewDir, normal), viewMatrix);
 cafeIndirect(vCafeGiPosition, inverseTransformDirection(normal, viewMatrix), cafeReflection, material.roughness, irradiance, radiance);
 clearcoatRadiance = radiance;
-iblIrradiance = vec3(0.0);`);
+iblIrradiance = vec3(0.0);
+}`);
 }

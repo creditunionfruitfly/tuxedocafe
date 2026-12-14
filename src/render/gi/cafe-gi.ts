@@ -61,7 +61,9 @@ export function createCafeGi(root: Object3D, initialLight: GiLight, onUpdate?: (
   });
   const status: GiStatus = { state: 'building', triangles: geometry.triangles.length / 9, probes: count, updates: 0, milliseconds: 0 };
   const originals = new Map<Mesh, Mesh['material']>(), clones = new Map<MeshStandardMaterial, MeshStandardMaterial>();
+  const active={value:1};
   const patch: MaterialShaderPatch = { key: 'cafe-runtime-gi-l1', apply(shader) {
+    shader.uniforms.cafeGiActive=active;
     for (let i = 0; i < 4; i++) shader.uniforms[`cafeGi${i}`] = { value: textures[i] };
     shader.uniforms.cafeGiMin = { value: new Vector3(...grid.min) }; shader.uniforms.cafeGiMax = { value: new Vector3(...grid.max) }; shader.uniforms.cafeGiSize = { value: new Vector3(...grid.size) };
     shader.vertexShader = giVertexShader(shader.vertexShader); shader.fragmentShader = giFragmentShader(shader.fragmentShader);
@@ -116,7 +118,7 @@ export function createCafeGi(root: Object3D, initialLight: GiLight, onUpdate?: (
     send(initialLight, true);
   } catch (error) { fail(String(error)); }
   attach(root);
-  return { status, ready, attach, setLight(light: GiLight): void { if (status.state === 'error' || status.state === 'disposed') return; if (running) pending = light; else send(light); }, dispose(): void {
+  return { status, ready, attach, indoors(value:boolean){active.value=Number(value);}, setLight(light: GiLight): void { if (status.state === 'error' || status.state === 'disposed') return; if (running) pending = light; else send(light); }, dispose(): void {
     if (status.state === 'disposed') return;
     status.state = 'disposed'; if (timeout) clearTimeout(timeout); worker?.terminate(); worker = undefined; pending = undefined; rejectReady(new Error('The café GI was disposed.'));
     for (const [mesh, material] of originals) mesh.material = material;
