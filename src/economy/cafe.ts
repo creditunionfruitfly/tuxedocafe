@@ -1,12 +1,13 @@
 import rules from '../../data/economy.json' with { type:'json' };
 import chores from '../../data/chores.json' with { type:'json' };
 import { createRng } from '../core/rng.ts';
+import type { Seat } from '../scenes/seated.ts';
 
 export const jobs = ['water','food','litter'] as const;
 export const perks = ['coffee','catnip','laser','feather'] as const;
 export type Job = typeof jobs[number];
 export type Perk = typeof perks[number];
-export type Seat = 'table-1'|'table-2'|'sofa';
+export type { Seat };
 export type Session = {kind:Perk|'reading';remaining:number;seat?:Seat;placement?:{x:number;z:number}};
 interface Station { age:number; cycle:number; interval:number }
 export interface Ledger {
