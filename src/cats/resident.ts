@@ -1,3 +1,5 @@
+import { bindExpressions, loadExpressions } from '../cats/expressions.ts';
+import { sculptResident, muzzleRetraction } from '../../art/cats/luxe.ts';
 import { AdditiveAnimationBlendMode, AnimationMixer, AnimationUtils, Group, LoopOnce, LoopRepeat, Matrix4, Mesh, Quaternion, Vector3, type AnimationAction, type AnimationClip, type MeshStandardMaterial, type Object3D, type WebGLRenderer } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -15,7 +17,7 @@ import { reachable, type Waypoint } from '../scenes/navigation.ts';
 import { separateCats } from './mover.ts';
 import { Brain, type World } from './brain.ts';
 import { castDetail } from './detail.ts';
-import { addDuchessFur } from './duchess-fur.ts';
+import { addSilhouette } from './duchess-fur.ts';
 import { applyResidentTextures, loadResidentTextures } from './surfaces.ts';
 
 export interface Resident { readonly id: string; readonly name: string; readonly root: Object3D; readonly brain: Brain; step(dt: number, world: World): void; render(alpha: number): void; eyes(position: Vector3, orientation: Quaternion): void }
@@ -97,7 +99,7 @@ function applyKittenProportions(root: Object3D, scale: number): void {
   }
 }
 
-export function applyResidentBuild(root: Object3D, id: string): number {
+export function applyResidentBuild(root: Object3D, id: string, owned?: Set<{ dispose(): void }>): number {
   const scale = residentScale(id);
   root.scale.setScalar(scale);
   const morph = id === 'clementine' ? 'headKitten' : 'bodyFat';
@@ -136,6 +138,7 @@ export function applyResidentBuild(root: Object3D, id: string): number {
   for (const child of head?.children ?? []) {
     if (child.name === 'eye_L' || child.name === 'eye_R') child.position.z -= eyeInset(id);
   }
+  sculptResident(root, id, owned);
   return scale;
 }
 
@@ -152,11 +155,12 @@ export function startSpot(rng: Rng, taken: readonly Waypoint[]): Waypoint {
 export async function loadCast(tier: Tier, world: Rng, renderer: WebGLRenderer, lifebreather = false): Promise<Cast> {
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const supplement = lifebreather && optionalAssetUrl('art/cats/cat_social.glb');
-  const [model, anims, maps, social, far] = await Promise.all([
+  const [model, anims, maps, social, far, expressions] = await Promise.all([
     loader.loadAsync(assetUrl(`art/cats/cat_master_${residentLod(tier)}.glb`)), loader.loadAsync(assetUrl('art/cats/cat_anims.glb')),
     loadResidentTextures(cats.cats.map(cat => cat.id), tier, renderer, lifebreather),
     supplement ? loader.loadAsync(supplement).catch(() => null) : null,
     lifebreather && tier !== 'low' ? loader.loadAsync(assetUrl('art/cats/cat_master_lod2.glb')) : null,
+    loadExpressions(),
   ]);
   // Additive layers are authored against a reference pose; convert them once for every cat's mixer.
   const clips = new Map<string, AnimationClip>(anims.animations.map(clip => [clip.name, clip]));
@@ -176,7 +180,7 @@ export async function loadCast(tier: Tier, world: Rng, renderer: WebGLRenderer, 
     const start = cat.id === 'mochi' ? { x: .6, z: -1.5 } : startSpot(rng, placed);
     placed.push(start);
     const root = clone(model.scene);
-    const scale = applyResidentBuild(root, cat.id);
+    const scale = applyResidentBuild(root, cat.id, owned);
     const strideScale = cat.model.build === 'kitten' ? kitten.groups.frontLegs.length : 1;
     const head = root.getObjectByName('head') ?? root, eyeL = cameraSocket(head, 'eye_L', cat.id), eyeR = cameraSocket(head, 'eye_R', cat.id), rotation = new Matrix4();
     root.traverse(node => {
@@ -185,8 +189,9 @@ export async function loadCast(tier: Tier, world: Rng, renderer: WebGLRenderer, 
       const material = (node.material as MeshStandardMaterial).clone(); node.material = material; owned.add(material);
       applyResidentTextures(node, material, maps[index]!, cat.id);
     });
-    if (cat.id === 'duchess') addDuchessFur(root, tier, maps[index]!.body, owned);
+    addSilhouette(root, tier, maps[index]!.body, cat.id, owned);
     const brain = new Brain(cat.id, rng, start, scale), mover = brain.mover, mixer = new AnimationMixer(root), actions = new Map<string, AnimationAction>();
+    const express = bindExpressions(root, expressions);
     const pose = encounters ? new SocialPose(root) : null;
     brains.push(brain);
     const action = (name: string): AnimationAction | null => {
@@ -213,12 +218,13 @@ export async function loadCast(tier: Tier, world: Rng, renderer: WebGLRenderer, 
         if (eyeL?.parent === head && eyeR?.parent === head) position.copy(eyeL.position).lerp(eyeR.position, .5);
         else if (head === root) position.set(0, .29, .29); // Standing placeholder without a head joint.
         else position.set(0, .0215, .0535);
-        position.z += .025;
+        position.z += .025 - muzzleRetraction(cat.id) * .5;
         // During a greeting the other muzzle can be millimetres from the eye
         // socket. Ease back inside the hidden viewer before the near plane cuts it.
         const peer = brain.partner;
         if (peer) {
-          const clearance = Math.hypot(mover.x - peer.mover.x, mover.z - peer.mover.z) - muzzle(brain) - muzzle(peer);
+          const clearance = Math.hypot(mover.x - peer.mover.x, mover.z - peer.mover.z) - muzzle(brain) - muzzle(peer)
+            + muzzleRetraction(cat.id) * scale + muzzleRetraction(peer.id) * peer.scale;
           const t = Math.max(0, Math.min(1, (.24 - clearance) / .24));
           position.z -= .13 * t * t * (3 - 2 * t) / scale;
         }
@@ -252,6 +258,7 @@ export async function loadCast(tier: Tier, world: Rng, renderer: WebGLRenderer, 
         accumulated += dt;
         if (!root.userData.distant || brain.partner || brain.engaged || brain.pulses.length || accumulated >= 1 / 15) {
           mixer.update(accumulated); accumulated = 0;
+          express(current?.getClip().name ?? null, current?.time ?? 0, brain.blink.closed(), current?.getEffectiveWeight());
           pose?.apply(brain);
         }
       },

@@ -8,6 +8,7 @@ import { batchRoom } from '../render/batch-room.ts';
 import { loadCafeBake, useRoomProbe } from '../render/baked-lighting.ts';
 import { createCatShadows, type CatShadows } from '../render/cat-shadows.ts';
 import { cafeClockSample, clockGi, watchCafeClock } from '../render/cafe-clock.ts';
+import { windowRow } from '../render/window-row.ts';
 import { bindCafeSky } from '../render/cafe-sky.ts';
 import type { DaylightState } from '../render/daylight.ts';
 import type { createCafeGi } from '../render/gi/cafe-gi.ts';
@@ -61,6 +62,7 @@ export function createCafe(renderer: WebGLRenderer, options: { lifebreather?: bo
   const sampleClock = () => cafeClockSample(new Date(), query(), options.timeMinutes?.() ?? null);
   let daylight = sampleClock(), solvedBucket = daylight.bucket;
   let sky: ReturnType<typeof bindCafeSky> | undefined;
+  let row: ReturnType<typeof windowRow>;
   let stopClock: (() => void) | undefined;
   let environmentMap: ReturnType<PMREMGenerator['fromScene']> | undefined;
   let bake: Awaited<ReturnType<typeof loadCafeBake>> | undefined, gi: ReturnType<typeof createCafeGi> | undefined;
@@ -73,7 +75,7 @@ export function createCafe(renderer: WebGLRenderer, options: { lifebreather?: bo
     direction.fromArray(state.direction);
     sun.position.copy(sun.target.position).addScaledVector(direction, 12);
     sun.color.fromArray(state.color); sun.intensity = state.intensity;
-    sky?.update(state);
+    sky?.update(state); row?.update(state);
     if (scene.background instanceof Color) scene.background.fromArray(state.skyHorizon);
     bake?.probe.setTint(...state.probeTint);
     if (gi && state.bucket !== solvedBucket) { solvedBucket = state.bucket; gi.setLight(clockGi(state)); }
@@ -164,8 +166,9 @@ export function createCafe(renderer: WebGLRenderer, options: { lifebreather?: bo
         await loadBaked(room);
       }
       sky = bindCafeSky(room, { baked: !gi });
+      if (options.lifebreather) row = windowRow(scene, options.invalidate);
       stopClock = watchCafeClock(query, updateSky, () => options.timeMinutes?.() ?? null);
     },
-    dispose() { stopClock?.(); sky?.dispose(); shadows?.dispose(); gi?.dispose(); bake?.dispose(); if (room) disposeMeshes(room); sun.dispose(); environmentMap?.dispose(); },
+    dispose() { stopClock?.(); row?.dispose(); sky?.dispose(); shadows?.dispose(); gi?.dispose(); bake?.dispose(); if (room) disposeMeshes(room); sun.dispose(); environmentMap?.dispose(); },
   };
 }

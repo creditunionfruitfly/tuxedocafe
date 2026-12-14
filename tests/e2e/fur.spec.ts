@@ -32,3 +32,25 @@ test('Mochi compiles the fur finish and survives missing optional maps', async (
   for (const asset of furAssets) expect(aborted.has(asset)).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('Juniper keeps both irises on fallback and the inspection controls can pose a blink', async ({page,isMobile}, info) => {
+  const errors:string[]=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('console',m=>{if(m.type()==='error'&&/shader|WebGL/i.test(m.text()))errors.push(m.text());});
+  await page.route('**/juniper/eye-*.ktx2*',route=>route.abort());
+  const fallback = page.waitForResponse(r=>r.url().includes('/juniper/eye.png')&&r.ok());
+  await page.goto('./?lookdev=cat&cat=juniper&view=eyes&play=0&tier='+(isMobile?'low':'desktop'));
+  await fallback;
+  await expect(page.locator('body')).toHaveAttribute('data-ready','true',{timeout:60000});
+  const animation=page.getByLabel('Animation',{exact:true});
+  await expect(animation.locator('option')).toHaveCount(90);
+  await page.screenshot({path:info.outputPath('juniper-fallback.jpg')});
+  await animation.selectOption('blink');
+  await expect(page.locator('body')).toHaveAttribute('data-clip','blink');
+  await page.getByLabel('Detail',{exact:true}).selectOption('turntable');
+  await page.getByLabel('Turntable degrees').fill('90');
+  await animation.selectOption('cat.loco.walk');
+  await page.getByRole('button',{name:'Play',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Pause',exact:true})).toBeVisible();
+  expect(errors).toEqual([]);
+});

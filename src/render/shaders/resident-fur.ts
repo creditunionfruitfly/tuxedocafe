@@ -1,4 +1,4 @@
-import { ShaderChunk, type Mesh, type MeshStandardMaterial, type Texture } from 'three';
+import { DoubleSide, ShaderChunk, type Mesh, type MeshStandardMaterial, type Texture } from 'three';
 import { addMaterialPatch } from './material-patches.ts';
 
 export type FurMaps = { flow: Texture; strand: Texture; coat: Texture; phase: Texture };
@@ -46,7 +46,10 @@ float furResolved = 1.0 - smoothstep(0.018, 0.12, furFootprint);
 float furMask = (1.0 - step(0.5, furSurface)) * smoothstep(0.0, 0.002, furLength) * furValid;
 float furLengthContrast = mix(0.55, 1.0, furLong);
 float furDetail = furMask * furResolved * furLengthContrast;
-float furStrand = textureGrad(furStrandMap, furTileUv, furGradX, furGradY).r;
+vec3 furBundle = textureGrad(furStrandMap, furTileUv, furGradX, furGradY).rgb;
+float furStrand = furBundle.r;
+float cluster = (furBundle.g - 0.54) * furDetail;
+roughnessFactor = mix(roughnessFactor, clamp(furBundle.b, 0.56, 0.94), 0.45 * furDetail);
 float furRelief = (furStrand - furStrandMean) * furDetail;
 // Differentiate the same filtered red sample along authored tile +V. Solve the
 // local screen→tile Jacobian instead of mistaking screen Y for hair direction.
@@ -58,7 +61,7 @@ float furAlongSlope = (furActualX.x * furSampleDy - furActualY.x * furSampleDx) 
 float furTaper = clamp(-furAlongSlope * 0.0015 / furPeriod.y, -1.0, 1.0)
   * smoothstep(1e-12, 1e-10, abs(furTileDet)) * furDetail;
 // A restrained symmetric normal variation preserves the mean coat pigment.
-normal = normalize(normal + furAcross * furRelief * mix(0.20, 0.36, furLong));
+normal = normalize(normal + furAcross * (furRelief * mix(0.23, 0.38, furLong) + cluster * 0.18));
 `;
 
 const direct = /* glsl */`
@@ -112,10 +115,11 @@ export function applyStrandFur(mesh: Mesh, material: MeshStandardMaterial, maps:
         .replace('#include <lights_fragment_begin>', lights)
         .replace('#include <opaque_fragment>', /* glsl */`
           // Zero-centered contrast: light tips and dark roots keep the atlas mean.
-          outgoingLight += totalDiffuse * furRelief * vec3(0.40, 0.38, 0.36);
+          outgoingLight += totalDiffuse * furRelief * vec3(0.44, 0.41, 0.38);
+          outgoingLight += totalDiffuse * cluster * vec3(0.16, 0.14, 0.11);
           // The signed periodic coverage derivative has zero mean before the small
           // symmetric bound: restrained warm tips and dark roots preserve pigment.
-          outgoingLight += totalDiffuse * furTaper * vec3(0.050, 0.040, 0.030);
+          outgoingLight += totalDiffuse * furTaper * vec3(0.065, 0.050, 0.032);
           float furGrazing = 1.0 - saturate(dot(nonPerturbedNormal, furView));
           float furFlowFacing = 1.0 - abs(dot(furTangent, furView));
           outgoingLight += totalDiffuse * furSheen * furMask * pow2(furGrazing)
@@ -124,4 +128,43 @@ export function applyStrandFur(mesh: Mesh, material: MeshStandardMaterial, maps:
         `);
     },
   });
+}
+
+/** Preserve the low-tier two-iris sampler. Optical falloff and catchlights
+ * follow the posed globe normal, including during changes of gaze. */
+export function applyLuxeFinish(mesh: Mesh, material: MeshStandardMaterial, id: string) {
+  // The recessed socket lining is the reverse of the orbital shell. The
+  // opaque pass can show its underside without an extra draw at grazing angles.
+  if (material.name === 'cat_fur') material.side = DoubleSide;
+  if (material.name === 'cat_eye' && mesh.geometry.userData.luxe) {
+    material.roughness = .24;
+    addMaterialPatch(material, {
+      key: 'luxe-iris',
+      apply(shader) {
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <color_fragment>', `#include <color_fragment>
+            vec2 iris = vMapUv - 0.5;
+            float irisEdge = smoothstep(0.15, 0.32, length(iris * vec2(1.10,1.50)));
+            float pupil = 1.0 - smoothstep(0.87, 1.03, length(iris * vec2(14.8, 4.1)));
+            float lidShade = smoothstep(-0.03, 0.23, iris.y);
+            diffuseColor.rgb *= (1.0 - 0.94 * irisEdge) * (1.0 - 0.43 * lidShade);
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.003,0.002,0.004), pupil);`)
+          .replace('#include <opaque_fragment>', `
+            vec3 irisReflection = reflect(-normalize(vViewPosition), normal);
+            vec2 windowEdge = abs(irisReflection.xy - vec2(-0.29,0.31));
+            float glint = 1.0 - smoothstep(0.4,1.12,length(windowEdge*vec2(5.4,4.6)));
+            glint += 0.50 * (1.0 - smoothstep(0.025,0.097,length(irisReflection.xy-vec2(-0.05,0.41))));
+            float meniscus = smoothstep(0.44,0.77,-irisReflection.y) * (1.0 - irisEdge);
+            outgoingLight -= totalSpecular * (0.45 + 0.48 * pupil);
+            outgoingLight += vec3(0.93,0.97,1.0) * glint * smoothstep(0.0,0.45,irisReflection.z)
+              * min(1.40, 0.73 + length(totalDiffuse) * 1.7);
+            outgoingLight += vec3(0.07,0.095,0.11) * meniscus;
+            if (vMapUv.x < 0.0) outgoingLight = vec3(0.004,0.002,0.003);
+            #include <opaque_fragment>`);
+      },
+    });
+  }
+  if (material.name === 'cat_cornea') material.opacity = .085;
+  if (material.name === 'cat_whisker' && id !== 'pixel') material.color.setRGB(.381,.364,.319);
+  if (material.name === 'cat_nose_leather' && id === 'mochi') material.vertexColors = false;
 }

@@ -1,3 +1,4 @@
+import { sculptResident } from '../../art/cats/luxe.ts';
 import { Frustum, Matrix4, Mesh, MeshStandardMaterial, SkinnedMesh, Sphere, Vector3, type Object3D, type PerspectiveCamera, type WebGLRenderer } from 'three';
 import { TIER_CONFIG, type Tier } from '../core/tiers.ts';
 import { applyResidentTextures, loadResidentTextures, type ResidentTextures } from './surfaces.ts';
@@ -15,6 +16,8 @@ function distantSkin(cat: Resident, source: Object3D | undefined, maps: Resident
     if (!(node instanceof SkinnedMesh)) return;
     const copy = node.clone(false);
     copy.bind(body.skeleton, body.bindMatrix);
+    owned.add(node.geometry);
+    sculptResident(copy, cat.id, owned);
     copy.material = (node.material as MeshStandardMaterial).clone();
     applyResidentTextures(copy, copy.material, maps, cat.id);
     // Coat binding identifies the batched irises by the original archive name.
@@ -66,7 +69,11 @@ export function castDetail(cats: Resident[], source: Object3D | undefined, maps:
           for (const t of Object.values(textures)) if (t) { if (disposed) t.dispose(); else owned.add(t); }
           if (disposed) return;
           for (const mesh of close) {
-            if (!(mesh.material instanceof MeshStandardMaterial) || mesh.name === 'duchess_fur') continue;
+            if (!(mesh.material instanceof MeshStandardMaterial)) continue;
+            if (mesh.name === 'duchess_fur' || mesh.name === 'guard_fur') {
+              mesh.material.map = textures.body;
+              continue;
+            }
             const old = mesh.material, next = old.clone();
             applyResidentTextures(mesh, next, textures, cat.id);
             mesh.material = next; owned.add(next); old.dispose(); owned.delete(old);
