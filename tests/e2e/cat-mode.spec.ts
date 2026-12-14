@@ -12,18 +12,13 @@ function mochiPoint(page: Page, afterYield = false): { x: number; y: number } {
 }
 
 test('watch a resident from their menu, stay parked, and leave even when they fall asleep', async ({ page, isMobile }, info) => {
+  test.slow();
   // Hold simulation time through setup and the first cat-view screenshot. Keep
   // real animation callbacks running so software WebGL can finish its handoff.
   // Otherwise Mochi can finish settling to sleep while Playwright is clicking.
   await page.addInitScript(() => {
     const requestFrame = window.requestAnimationFrame.bind(window);
-    let simulationTime = 1000, previous: number | undefined;
-    window.requestAnimationFrame = callback => requestFrame(time => {
-      simulationTime = Math.max(simulationTime, Number(document.documentElement.dataset.catClock ?? 1000));
-      if (document.documentElement.dataset.advanceCatClock === 'true') simulationTime += time - (previous ?? time);
-      previous = time;
-      callback(simulationTime);
-    });
+    window.requestAnimationFrame = callback => requestFrame(() => callback(Number(document.documentElement.dataset.catClock ?? 1000)));
   });
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -32,13 +27,6 @@ test('watch a resident from their menu, stay parked, and leave even when they fa
   const body = page.locator('body'), center = page.locator('#radial-menu .radial-center'), lids = page.locator('#cat-eyelids');
   const exit = page.getByRole('button', { name: 'Exit cat mode' }), status = page.locator('#cat-view-status');
   await expect(body).toHaveAttribute('data-ready', 'true', { timeout: STARTUP_TIMEOUT });
-  await lids.evaluate(node => {
-    const observer = new MutationObserver(() => {
-      const value = Number(node.style.getPropertyValue('--closed'));
-      if (value > .2 && value < .8) { node.dataset.midClosure = String(value); observer.disconnect(); }
-    });
-    observer.observe(node, { attributeFilter: ['style'] });
-  });
   await page.locator('#start').click(); await page.locator('#patron-name').fill('River');
   await page.getByRole('button', { name: 'Make yourself at home' }).click();
   // One fixed-step batch initializes the patron state without advancing the nap.
@@ -60,14 +48,23 @@ test('watch a resident from their menu, stay parked, and leave even when they fa
   await expect.poll(closure).toBe(0);
   const viewDraws = Number(await body.getAttribute('data-draw-calls'));
   await page.screenshot({ path: info.outputPath('cat-view-open.png') });
-  await page.evaluate(() => { document.documentElement.dataset.advanceCatClock = 'true'; });
-  await page.keyboard.down('w'); await page.keyboard.press('ArrowRight'); await page.mouse.wheel(0, -200); await page.keyboard.up('w');
-  // Hold an observed in-between frame just for the screenshot; actual sleep continues underneath.
-  await expect(lids).toHaveAttribute('data-mid-closure', /^0\./, { timeout: 25_000 });
-  const sample = Number(await lids.getAttribute('data-mid-closure'));
-  const snapshot = await page.addStyleTag({ content: `#cat-eyelids { --closed: ${sample} !important; }` });
+  await page.keyboard.down('w'); await page.keyboard.press('ArrowRight'); await page.mouse.wheel(0, -200);
+  // Drive the same bounded fixed-step batches on a GPU and software WebGL.
+  // Stop on the actual intermediate frame, then continue the resident's nap.
+  const advance = (untilClosed: boolean) => lids.evaluate(async (node, full) => {
+    const clock = document.documentElement.dataset;
+    for (let tick = 0; tick < 25 * 30; tick += 5) {
+      clock.catClock = String(Number(clock.catClock) + 5 * 1000 / 30);
+      await new Promise(requestAnimationFrame);
+      const value = Number(node.style.getPropertyValue('--closed'));
+      if (full ? value === 1 : value > .2 && value < .8) return true;
+    }
+    return false;
+  }, untilClosed);
+  expect(await advance(false)).toBe(true);
+  await page.keyboard.up('w');
   await page.screenshot({ path: info.outputPath('cat-view-mid-blink.png') });
-  await snapshot.evaluate(style => style.parentNode?.removeChild(style));
+  expect(await advance(true)).toBe(true);
   await expect(status).toHaveText('Mochi is asleep', { timeout: 25_000 });
   await expect.poll(closure).toBeCloseTo(1);
   await page.screenshot({ path: info.outputPath('cat-view-asleep.png') });

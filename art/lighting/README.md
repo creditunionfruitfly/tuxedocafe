@@ -6,30 +6,18 @@ The compressed float32 UV layout lives in the manifest; PNG base64 is split
 into `sources/lightmap-*.json` chunks of at most one million characters so
 normal builds reproduce the exact authoring result without installing Blender.
 `applyCafeLightBake` rejects stale geometry, mean material albedo, or emission.
-Movable water/food bowls and the scoop are excluded from the static bake.
-The two exterior pines are also excluded and use direct light plus room probes.
-Their predecessor's sphere-tree corners are validated against the original
-signature and removed from the exported architecture primitive after UV1 is
-applied. Thus the room's baked UVs and irradiance are preserved without
-rendering the old trees or binding the atlas to the pines. The retained atlas
-can still contain the predecessor trees' indirect contribution outdoors;
-rebake when changing the exterior lighting or surrounding architecture.
-
-For the next full bake, first remove the temporary `retiredTrees` array,
-`retired(...)` helper and its three calls per old tree from
-`art/env/cafe/generate.ts`. Keep the outdoor `plant(...)` calls if those pots
-are still wanted, and delete the post-`applyCafeLightBake` corner-removal loop.
-Leave `exterior-pines` in `UNBAKED` in `tools/art/bake-cafe.ts`: these detailed
-needles remain probe/direct lit and receive no static atlas slots. Then run the
-commands below from this clean source and commit the new manifest and PNG
-chunks. The new bake signature covers only the actual room and pots; it cannot
-accidentally incorporate the retired spheres.
+Movable bowls, the scoop, bin lid and exterior pines use probe and direct
+lighting. The entrance now shares the static atlas. The polished floor is
+baked on a single plane and its packed UV transform is projected onto the
+individual millimetre-scale chamfers. This avoids a visible change of lighting
+across each board at the compact resolution. Bevels keep their actual normals
+for live highlights.
 
 ## Reproduce
 
-Use official Blender 4.0.2 or a compatible later release with Cycles CPU.
-NumPy is included in official Blender distributions. The Ubuntu package build
-also works with Python 3.12 NumPy; OpenImageDenoise is not required.
+Use Blender 4.5.3 LTS or a compatible later release with Cycles CPU.
+NumPy is included in official Blender distributions. For denoising, use the official standalone
+Intel Open Image Denoise 2.3.3 command line release.
 
 ```bash
 ART_BAKE_EXPORT=cafe-input.json ART_UNCOMPRESSED=1 node --input-type=module -e "import('./art/env/cafe/generate.ts').then(m => m.makeCafe())"
@@ -43,7 +31,7 @@ Cycles traces six diffuse bounces at 96 fixed samples, seed 2718, with direct
 and indirect diffuse enabled and surface color excluded. Source average PBR
 albedos remain in the scene for colored secondary bounces. Soft daylight enters
 through the existing window, with an original procedural world, a warm sun and
-three pendant emitters. Contact occlusion follows real ray visibility; there
+three pendant emitters and a warm service-bay wash. Contact occlusion follows real ray visibility; there
 is no painted shadow mask, downloaded HDRI, or extra AO multiplier.
 
 After the Cycles bake, use the official Intel Open Image Denoise 2.3.3 CPU
@@ -53,8 +41,9 @@ and secondary illumination remain derived from the actual ray-traced scene.
 The filter accepts color-only lightmaps; normal/albedo guides are not part of
 its documented input. Metadata records its version, filter and source.
 If the float checkpoint is unavailable, the tool can recover HDR irradiance
-from the verified original RGBM source. Original room irradiance quantization
-error is under .004; metadata explicitly records this recovery when used.
+from the verified original RGBM source. Metadata records the actual maximum reconstruction error and any checkpoint
+recovery. A minimum RGBM multiplier of 4/255 limits interpolation artifacts
+on dim plaster and wood.
 
 ## Runtime contract
 

@@ -1,7 +1,8 @@
 {
   "version": 1,
-  "defaults": ["cats", "lifebreather"],
+  "defaults": ["cats", "lifebreather", "tranquility"],
   "flags": [
+    { "id": "tranquility", "milestone": "M5", "description": "Café chores, purchases and seated experiences" },
     { "id": "cats", "milestone": "M2", "description": "Resident cast compatibility for existing visit links" },
     { "id": "lifebreather", "milestone": "M5", "description": "Eight residents, social encounters, guided touch, downtown and perk previews" }
   ]

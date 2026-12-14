@@ -1,8 +1,9 @@
+import { newLedger, restoreLedger, type Ledger } from '../economy/cafe.ts';
 import { DEFAULT_SETTINGS, cleanSettings, type Settings } from '../input/settings.ts';
 import type { Migrations, SavedState } from '../core/storage.ts';
 export interface Profile { name: string; pronouns: string; skin: string; sleeve: string }
-export interface Visit extends SavedState { schemaVersion: number; profile: Profile|null; settings: Settings; waterDone: boolean }
-export function freshVisit(): Visit { return { schemaVersion:5, profile:null, settings:{...DEFAULT_SETTINGS}, waterDone:false }; }
+export interface Visit extends SavedState { schemaVersion: number; profile: Profile|null; settings: Settings; waterDone: boolean; ledger:Ledger }
+export function freshVisit(): Visit { return { schemaVersion:6, profile:null, settings:{...DEFAULT_SETTINGS}, waterDone:false, ledger:newLedger() }; }
 export const visitMigrations: Migrations = {
   1: save => {
     const settings = save.settings as Partial<Settings> | undefined;
@@ -18,11 +19,13 @@ export const visitMigrations: Migrations = {
     } };
   },
   3: save => ({ ...save, schemaVersion: 4, settings: { ...cleanSettings((save.settings ?? {}) as Partial<Settings>), soundfont: 'aero' } }),
+  5: save => ({ ...save, schemaVersion:6, ledger:newLedger(save.waterDone===true) }),
   4: save => ({ ...save, schemaVersion: 5, settings: { ...save.settings as Partial<Settings>, timeMinutes: null } }),
 };
 export function cleanVisit(value: Visit): Visit {
   const fresh=freshVisit();
   const p=value.profile;
   if(p && typeof p.name==='string' && p.name.trim() && typeof p.pronouns==='string' && /^#[\da-f]{6}$/i.test(p.skin) && /^#[\da-f]{6}$/i.test(p.sleeve)) fresh.profile={...p,name:p.name.trim().slice(0,24),pronouns:p.pronouns.slice(0,32)};
-  fresh.settings=cleanSettings(value.settings??{});fresh.waterDone=value.waterDone===true;return fresh;
+  fresh.settings=cleanSettings(value.settings??{});fresh.waterDone=value.waterDone===true;
+  fresh.ledger=restoreLedger(value.ledger,fresh.waterDone);return fresh;
 }

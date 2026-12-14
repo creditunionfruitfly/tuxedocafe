@@ -2,6 +2,7 @@ import { AdditiveAnimationBlendMode, AnimationMixer, AnimationUtils, Group, Loop
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import { behavior } from './locations.ts';
 import cats from '../../data/cats.json' with { type: 'json' };
 import builds from '../../data/cat-builds.json' with { type: 'json' };
 import catalog from '../../data/animation-catalog.json' with { type: 'json' };
@@ -268,6 +269,12 @@ export async function loadCast(tier: Tier, world: Rng, renderer: WebGLRenderer, 
     step(dt, player) {
       const shared: World = { player, cats: brains, social: !!encounters };
       encounters?.step(dt,shared);
+      if (!encounters) for (const mover of movers) mover.reserved=[];
+      // The path out of a litter tray is a single lane, shared with the aisle.
+      for (const visitor of brains) if (visitor.tray>=0) {
+        const exit = behavior.litter[visitor.tray]!.from;
+        for (const mover of movers) if (mover!==visitor.mover) mover.reserved=[...mover.reserved,exit];
+      }
       for (const resident of residents) resident.step(dt, shared);
       separateCats(movers);
       for (const resident of residents) resident.animate(dt);

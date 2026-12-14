@@ -1,4 +1,4 @@
-import behavior from '../../data/behavior.json' with { type: 'json' };
+import { behavior } from './locations.ts';
 import builds from '../../data/cat-builds.json' with { type: 'json' };
 import { clear, reachable, type Waypoint } from '../scenes/navigation.ts';
 import { pairOf, type Brain, type Step, type World } from './brain.ts';

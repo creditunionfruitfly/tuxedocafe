@@ -1,3 +1,4 @@
+import layout from '../../data/cafe-layout.json' with {type:'json'};
 import { Vector2, Vector3, Raycaster, type PerspectiveCamera, type Ray } from 'three';
 import { objectPie } from '../ui/hover-menu.ts';
 import { Gestures } from './gestures.ts';
@@ -10,7 +11,7 @@ import type { EventBus } from '../core/events.ts';
 import type { Player } from '../scenes/player.ts';
 import type { Settings } from './settings.ts';
 import controls from '../../data/interaction.json' with { type: 'json' };
-export function installPointer(canvas: HTMLCanvasElement,camera: PerspectiveCamera,player: Player,targets: readonly ProxyTarget[],bus: EventBus,holding: HoldDrag,water: TapFill,settings: Settings,onTap?: (ray: Ray) => boolean,onRightClick?: (ray: Ray) => void): { step(dt:number):void; readonly stick:{side:number;forward:number}; hit():ProxyHit|null; interact(target:string,action:string):boolean; active(value:boolean):void; dispose():void } {
+export function installPointer(canvas: HTMLCanvasElement,camera: PerspectiveCamera,player: Player,targets: readonly ProxyTarget[],bus: EventBus,holding: HoldDrag,water: TapFill,settings: Settings,onTap?: (ray: Ray) => boolean,onRightClick?: (ray: Ray) => void,modal:()=>boolean=()=>false): { step(dt:number):void; readonly stick:{side:number;forward:number}; hit():ProxyHit|null; interact(target:string,action:string):boolean; active(value:boolean):void; dispose():void } {
   const gestures=new Gestures(),doubleTap=new DoubleTap(),raycaster=new Raycaster(),ndc=new Vector2(),carryPoint=new Vector3(),tapPoint=new Vector3(),rate={yaw:0,pitch:0},stick={side:0,forward:0},middle={x:0,y:0};
   const tapTarget=targets.find(item=>item.id==='tap');
   const pointers=new Map<number,{x:number;y:number;startX:number;startY:number}>(),progressEvent={progress:0};
@@ -34,15 +35,18 @@ export function installPointer(canvas: HTMLCanvasElement,camera: PerspectiveCame
   const updateHit=():void=>{ndc.set(x/canvas.clientWidth*2-1,-y/canvas.clientHeight*2+1);raycaster.setFromCamera(ndc,camera);hit=raycastProxies(raycaster.ray,targets,holding.id??'',undefined,player.map.bounds);};
   const isSurface=(target:ProxyTarget):boolean=>target.kind==='floor'||target.id.startsWith('table-');
   const showMenu=(pick:Selection|null=hit,px=x,py=y,hover=false):void=>{
-    if(!pick||catMenu)return;
+    if(!pick||catMenu||modal())return;
     // A fresh mouse dwell can switch between objects. Explicit taps, including
     // Place, stay pinned while the player crosses other objects to a button.
     if(menu&&(!hover||!menu.hover||menu.target===pick.target))return;
     if(!reachable(pick)){bus.emit('notice',{text:'Move closer to reach this. Tap the floor to walk there, or double-tap a clear spot to jump.'});return;}
     const {target,point}=pick;
+    if(target.id==='water-bowl'&&!water.available){
+      if(!hover)bus.emit('notice',{text:'The water is fresh. Look for the marker when it needs a refill.'});
+      return;
+    }
     let actions=target.actions;
-    if(isSurface(target)){
-      if(!holding.id)return;
+    if(isSurface(target)&&holding.id){
       actions=['Place'];
     }else if(holding.id&&(target.id!=='tap'||holding.id!=='water-bowl'))return;
     if(!actions.length)return;
@@ -61,6 +65,7 @@ export function installPointer(canvas: HTMLCanvasElement,camera: PerspectiveCame
   const interact=(target:string,action:string):boolean=>{
     const pick=menu;
     if(!enabled||!pick||pick.target.id!==target)return false;
+    if(modal()||(target==='water-bowl'&&!water.available)){hideMenu();return false;}
     hideMenu();
     if(!reachable(pick)){bus.emit('notice',{text:'Move closer to reach this.'});return false;}
     if(action==='Pick up'){if(!holding.start(target))return false;latched=true;filling=false;}
@@ -72,7 +77,7 @@ export function installPointer(canvas: HTMLCanvasElement,camera: PerspectiveCame
     if(!enabled)return;e.preventDefault();touchMode=e.pointerType==='touch';canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY});x=e.clientX;y=e.clientY;updateHit();lastTarget=hit?.target.id??'';pendingFloorTap=false;hideMenu();
     if(pointers.size===2){const values=[...pointers.values()];pinch=Math.hypot(values[0]!.x-values[1]!.x,values[0]!.y-values[1]!.y);Object.assign(middle,midpoint());}
     const kind=hit?.target.kind??'none';
-    gestures.press(kind==='object'&&(!reachable()||hit?.target.id==='door')?'none':kind,e.button===2,pointers.size);
+    gestures.press(kind==='object'&&(!reachable()||modal()||!water.available||!holding.placements.has(hit?.target.id??''))?'none':kind,e.button===2,pointers.size);
     if(gestures.state==='look'||gestures.state==='move')doubleTap.reset();
   };
   const move=(e:PointerEvent):void=>{
@@ -82,7 +87,7 @@ export function installPointer(canvas: HTMLCanvasElement,camera: PerspectiveCame
       if(state==='look'){player.look(dx,dy,touchMode);doubleTap.reset();hideMenu();}
       else if(state==='move'&&pointers.size===2){const centre=midpoint();moveStick(centre.x-middle.x,centre.y-middle.y,stick);doubleTap.reset();hideMenu();}
       else if(state==='radial'){radialX=x-previous.startX;radialY=y-previous.startY;doubleTap.reset();hideMenu();}
-      else if(state==='hold'&&!holding.id&&reachable()){hideMenu();holding.start(lastTarget);latched=settings.holdToggle;}
+      else if(state==='hold'&&!holding.id&&water.available&&!modal()&&reachable()){hideMenu();holding.start(lastTarget);latched=settings.holdToggle;}
       if(pointers.size>1){const values=[...pointers.values()],a=values[0]!,b=values[1]!,next=Math.hypot(a.x-b.x,a.y-b.y);if(pinch)player.lean=Math.max(-.2,Math.min(.3,player.lean+(next-pinch)*.001));pinch=next;}
     }
   };
@@ -130,7 +135,7 @@ export function installPointer(canvas: HTMLCanvasElement,camera: PerspectiveCame
     if(gestures.down&&gestures.state==='radial'&&pointers.size===1){radialRate(radialX,radialY,touchMode,settings.reducedMotion,rate);player.turn(rate.yaw*dt,rate.pitch*dt);}
     if(holding.id){
       const under=filling&&!!tapTarget&&withinReach(player,tapTarget)&&holding.id==='water-bowl';
-      if(under)holding.move(-2,controls.tapBowlHeightMeters,-3.68);else{filling=false;const side=settings.leftHanded?-controls.carrySideMeters:controls.carrySideMeters;carryPoint.set(side,controls.carryHeightMeters-1.6,-controls.carryForwardMeters).applyEuler(camera.rotation);holding.move(player.x+carryPoint.x,1.6+carryPoint.y,player.z+carryPoint.z);}
+      if(under)holding.move(layout.tap.x,layout.tap.base+.126,layout.tap.z);else{filling=false;const side=settings.leftHanded?-controls.carrySideMeters:controls.carrySideMeters;carryPoint.set(side,controls.carryHeightMeters-1.6,-controls.carryForwardMeters).applyEuler(camera.rotation);holding.move(player.x+carryPoint.x,1.6+carryPoint.y,player.z+carryPoint.z);}
       const progress=water.step(dt,under);if(under&&progress!==lastProgress){progressEvent.progress=progress;lastProgress=progress;bus.emit('chore:progress',progressEvent);}
     }
   },dispose(){cancel();offMenu();window.removeEventListener('keydown',escape);canvas.removeEventListener('pointerleave',leave);canvas.removeEventListener('pointerdown',down);canvas.removeEventListener('pointermove',move);canvas.removeEventListener('pointerup',up);canvas.removeEventListener('pointercancel',cancel);window.removeEventListener('blur',cancel);canvas.removeEventListener('wheel',wheel);canvas.removeEventListener('contextmenu',context);}};

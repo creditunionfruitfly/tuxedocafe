@@ -10,3 +10,9 @@ it('picks each prop up where it was placed, accepts tables, and returns invalid 
 });
 it('uses bounded horizontal reach for floor props and tap actions',async()=>{const {withinReach}=await import('../../src/interaction/proxies.ts');const bowl=makeProxy('water-bowl',[1.4,.13,-.7],[.5,.26,.5],['Pick up']);expect(withinReach({x:0,z:2.2},bowl)).toBe(false);expect(withinReach({x:1.4,z:.5},bowl)).toBe(true);expect(withinReach({x:1.4,z:1.21},bowl)).toBe(false);});
 it('answers floor taps across the room but keeps objects within 7 m',async()=>{const {Ray,Vector3}=await import('three');const far=new Ray(new Vector3(-4.5,1.6,2.7),new Vector3(9,-1.6,-7.2).normalize()),hit=raycastProxies(far,[]);expect(hit?.target.id).toBe('floor');expect(hit!.point.distanceTo(far.origin)).toBeGreaterThan(11);const bowl=makeProxy('water-bowl',[0,.13,-6.5],[.5,.26,.5],['Pick up']);expect(raycastProxies(new Ray(new Vector3(0,.13,2),new Vector3(0,0,-1)),[bowl])).toBeNull();});
+
+it('cannot pre-fill a clean bowl and block the next paid refill',()=>{
+ const fill=new TapFill();fill.available=false;
+ expect(fill.step(3,true)).toBe(0);expect(fill.returnToStation(1.4,-.7)).toBe(false);
+ fill.available=true;expect(fill.step(3,true)).toBe(1);expect(fill.returnToStation(1.4,-.7)).toBe(true);
+});

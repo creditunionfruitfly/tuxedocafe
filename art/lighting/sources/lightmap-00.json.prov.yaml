@@ -1,5 +1,5 @@
 source: tools/art/bake-cafe.py; tools/art/bake-denoise.py
 tool: Blender Cycles CPU; Intel Open Image Denoise 2.3.3 RTLightmap high
-date: '2026-10-16'
+date: '2026-12-13'
 license: original
 author_role: artist

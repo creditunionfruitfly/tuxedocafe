@@ -1,6 +1,7 @@
+import layout from '../../../data/cafe-layout.json' with { type: 'json' };
 import { Document } from '@gltf-transform/core';
-import { BoxGeometry, CylinderGeometry, SphereGeometry, TorusGeometry, BufferGeometry, Vector3, Quaternion,
-  Shape, ExtrudeGeometry, CatmullRomCurve3, TubeGeometry, CurvePath, LineCurve3, CubicBezierCurve3 } from 'three';
+import { BoxGeometry, Float32BufferAttribute, CylinderGeometry, SphereGeometry, TorusGeometry, BufferGeometry, Vector3, Quaternion,
+  LatheGeometry, Vector2, Shape, ExtrudeGeometry, CatmullRomCurve3, TubeGeometry, CurvePath, LineCurve3, CubicBezierCurve3 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { primitive, saveAsset } from '../../../tools/art/gltf.ts';
@@ -11,7 +12,7 @@ import { assertContact, assertEnclosed, assertPostUnderDeck, assertSurfaceUV } f
 
 type P = [number, number, number];
 const palette = {
-  plaster: [0.92, .875, .78], oak: [.54, .34, .19], oakLight: [.65, .45, .28],
+  pine: [.84, .75, .65], plaster: [0.92, .875, .78], oak: [.54, .34, .19], oakLight: [.65, .45, .28],
   oakPale: [.72, .52, .34], oakDark: [.41, .25, .15], lagoon: [.055, .28, .26],
   teal: [.10, .43, .39], brass: [.63, .46, .22], cream: [.97, .94, .85],
   charcoal: [.075, .095, .09], terracotta: [.63, .26, .15], leaf: [.15, .34, .14],
@@ -28,7 +29,7 @@ export async function makeCafe() {
   const scene = doc.createScene('Tuxedo Cafe · conservatory');
   const materials = await createCafeMaterials(doc);
   const groups = new Map<string, Map<Color, BufferGeometry[]>>();
-  const retiredTrees: { color: Color; start: number; count: number }[] = [];
+  const { sofa, counter, tap: faucet, bin, scoop } = layout;
   let group = 'architecture';
   const add = (geo: BufferGeometry, color: Color, pos: P, rot: P = [0, 0, 0]) => {
     if (geo.index) { const expanded = geo.toNonIndexed(); geo.dispose(); geo = expanded; }
@@ -63,24 +64,48 @@ export async function makeCafe() {
     add(geo, color, start.add(end).multiplyScalar(.5).toArray() as P);
   };
 
-  // Real gaps, beveled profiles and staggered plank lengths catch grazing light.
-  box([10, .10, 8], 'oakDark', [0, -.08, -1]);
-  for (let row = 0; row < 40; row++) for (let col = 0; col < 8; col++) {
-    const x = -4.875 + row * .25, z = -4.5 + col;
-    box([.242, .025, .987], (['oak', 'oakLight', 'oakPale'] as const)[(row * 7 + col * 3 + row % 3) % 3]!, [x, -.016, z]);
+  // Long growth rings run towards the glazing. Each board has a 1mm chamfer
+  // and a different UV origin, so adjacent plank ends and grain never line up.
+  box([10, .1, 8], 'oak', [0, -.08, -1]);
+  for (let i = 0; i < 50; i++) {
+    const x = -4.9 + i * .2;
+    let start = -5;
+    for (let j = 0; start < 3; j++) {
+      const end = Math.min(3, start + (j === 0 ? .65 + i * .87 % 1.85 : 2.46 + (.31 * i + j * .29) % .62));
+      const z = (start + end) / 2, half = (end - start) * .5;
+      const board = new BufferGeometry(), points: number[] = [];
+      const corner = (k: number, edge = false): P => [(k % 4 < 2 ? -1 : 1) * (edge ? .1 : .0988),
+        edge ? -.001 : 0, (k % 4 === 1 || k % 4 === 2 ? 1 : -1) * (edge ? half : half - .001)];
+      points.push(...corner(0), ...corner(1), ...corner(2), ...corner(0), ...corner(2), ...corner(3));
+      for (let k = 0; k < 4; k++) points.push(...corner(k), ...corner(k, true), ...corner(k + 1, true),
+        ...corner(k), ...corner(k + 1, true), ...corner(k + 1));
+      board.setAttribute('position', new Float32BufferAttribute(points, 3));
+      board.computeVertexNormals();
+      const uv = add(board, 'pine', [x, 0, z]).getAttribute('uv');
+      for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) + (i * .27 + j * .61) % 1,
+        uv.getY(k) + (i * .39 + j * .33) % 1);
+      start = end;
+    }
   }
   box([.16, 3.35, 8.1], 'plaster', [-5.03, 1.65, -1]);
   box([.16, 3.35, 8.1], 'plaster', [5.03, 1.65, -1]);
-  box([10, .85, .16], 'plaster', [0, .41, -5]);
-  box([10, .55, .16], 'plaster', [0, 3.08, -5]);
-  box([4.8, 2.0, .16], 'plaster', [-2.6, 1.82, -5]);
-  box([.85, 2, .16], 'plaster', [4.6, 1.82, -5]);
+  // The bar's back wall is recessed. Full-height returns keep the staff aisle
+  // separate from the courtyard and clear of the window's jamb.
+  box([5.25, .85, .16], 'plaster', [2.375, .41, -5]);
+  box([5.25, .55, .16], 'plaster', [2.375, 3.08, -5]);
+  box([4.87, 3.35, .16], 'plaster', [-2.64, 1.65, -6.52]);
+  for (const x of [-5.03, -.26]) box([.16, 3.35, 1.6], 'plaster', [x, 1.65, -5.72]);
+  box([4.8, .12, 1.54], 'cream', [-2.63, 3.38, -5.80]);
+  box([4.8, .1, 1.5], 'stone', [-2.63, -.05, -5.75]);
+  box([.24, 2.01, .16], 'plaster', [-.09, 1.82, -5]);
+  box([.94, 2.01, .16], 'plaster', [4.54, 1.82, -5]);
   box([10, .12, 8.1], 'cream', [0, 3.38, -1]);
   box([12, 4, .03], 'sky', [0, 1.9, -8.8]);
-  box([7, .04, 3], 'plaster', [1.5, -.02, -6.5]);
+  box([5.3, .04, 3], 'plaster', [2.35, -.02, -6.5]);
   box([7, .65, .16], 'oakPale', [1.5, .325, -8]);
   for (const x of [.05, 2.05, 4.05]) {
     box([.07, 2, .22], 'oakDark', [x, 1.82, -4.98]);
+    if (x > 4) continue;
     box([2.04, .08, .22], 'oakDark', [x + 1, .85, -4.98]);
     box([2.04, .08, .22], 'oakDark', [x + 1, 2.8, -4.98]);
   }
@@ -91,8 +116,7 @@ export async function makeCafe() {
   }
   for (let z = -4.8; z < 3; z += .48) box([.065, 1.0, .035], 'oakLight', [-4.93, .5, z]);
   for (let x = -4.8; x < 5; x += .65) box([.075, .10, 8], 'oakLight', [x, 3.25, -1]);
-  // Entry wall behind the patron closes the room for 360° look. It stays out of the
-  // static bake (probe-lit like the bowls) until the next Cycles rebake.
+  // The entrance now shares the static atlas.
   group = 'entry';
   for (const side of [-1, 1]) {
     box([4.51, 3.35, .16], 'plaster', [side * 2.855, 1.65, 3.03]);
@@ -119,17 +143,54 @@ export async function makeCafe() {
     ball([.022, .022, .022], 'brass', [x, 1.8, 2.85]);
   }
   group = 'architecture';
-  // Window banquette, upholstered channel seams and brass feet.
-  const banquetteSeat = box([3.4, .46, .65], 'lagoon', [2.0, .34, -4.45], .065);
-  const banquetteBack = box([3.4, .58, .16], 'teal', [2.0, .855, -4.72], .045);
-  assertContact('banquette back/seat', banquetteSeat, banquetteBack);
-  for (let x = .5; x < 3.7; x += .22) box([.012, .43, .03], 'lagoon', [x, .85, -4.62]);
-  for (const x of [.55, 3.5]) cyl(.025, .2, 'brass', [x, .1, -4.18]);
-  // Fluted coffee counter, stone lip, joinery and espresso equipment.
-  box([3.6, .94, .88], 'paintLagoon', [-2.8, .47, -4.2], .045);
-  for (let x = -4.52; x < -1.05; x += .10) cyl(.037, .82, 'oakLight', [x, .48, -3.735]);
-  box([3.76, .10, 1.0], 'stone', [-2.8, .99, -4.16], .04);
-  box([3.65, .03, .025], 'brass', [-2.8, .19, -3.69]);
+  // Upholstered plinth, plump cushions and contrasting welt cord.
+  const {x: sx, z: sz, width: sw, depth: sd, seat} = sofa;
+  const welt = (width: number, depth: number, pos: P, pitch = 0) => {
+    const path: Vector3[] = [];
+    for (let i = 0; i < 4; i++) for (let j = 0; j <= 5; j++) {
+      const a = (i + j / 5) * Math.PI / 2;
+      path.push(new Vector3((i === 0 || i === 3 ? 1 : -1) * (width / 2 - .055) + .055 * Math.cos(a),
+        0, (i < 2 ? 1 : -1) * (depth / 2 - .055) + .055 * Math.sin(a)));
+    }
+    add(new TubeGeometry(new CatmullRomCurve3(path, true), 64, .0045, 5, true), 'lagoon', pos, [pitch, 0, 0]);
+  };
+  const base = box([sw, .21, sd], 'lagoon', [sx, .225, sz], .06);
+  box([sw - .06, .065, sd - .065], 'oakDark', [sx, .115, sz], .024);
+  const back = box([sw, .74, .16], 'lagoon', [sx, .62, sz - .36], .069);
+  assertContact('sofa back/base', base, back);
+  const cushionWidth = (sw - .34) / 3;
+  for (const i of [-1, 0, 1]) {
+    const x = sx + i * cushionWidth;
+    const cushion = box([cushionWidth, .17, .69], 'teal', [x, seat - .085, sz + .115], .077);
+    welt(cushionWidth - .014, .676, [x, seat - .052, sz + .115]);
+    const pillow = box([cushionWidth, .64, .21], 'teal', [x, .74, sz - .186], .09, [-.13, 0, 0]);
+    welt(cushionWidth - .016, .621, [x, .746, sz - .149], Math.PI / 2 - .13);
+    assertContact('sofa seat/base', cushion, base); assertContact('sofa pillow/back', pillow, back);
+  }
+  for (const side of [-1, 1]) {
+    box([.19, .47, .86], 'lagoon', [sx + side * (sw / 2 - .085), .445, sz + .018], .079);
+    box([.20, .115, .85], 'teal', [sx + side * (sw / 2 - .085), .669, sz + .025], .055);
+    for (const end of [-1, 1]) {
+      const x = sx + side * (sw / 2 - .155), z = sz + end * .34;
+      cyl(.035, .12, 'oakDark', [x, .06, z], .055);
+      cyl(.038, .03, 'brass', [x, .015, z]);
+    }
+  }
+  // Slabs surround a true opening over a recessed basin.
+  const { x: bx, z: bz, width: bw, height: top, depth: bd } = counter;
+  const { x: fx, z: fz, y: fy, base: basin } = faucet;
+  box([bw - .16, top - .14, bd - .16], 'paintLagoon', [bx, (top - .14) / 2, bz], .045);
+  for (let x = -4.52; x < -1.05; x += .10) cyl(.037, .82, 'oakLight', [x, .48, bz + .46]);
+  box([3.65, .03, .025], 'brass', [bx, .19, bz + .505]);
+  const slab = (x0: number, x1: number, z0: number, z1: number) =>
+    box([x1 - x0, .14, z1 - z0], 'stone', [(x0 + x1) / 2, top - .07, (z0 + z1) / 2], .006);
+  slab(bx - bw / 2, fx - .31, bz - bd / 2, bz + bd / 2);
+  slab(fx + .31, bx + bw / 2, bz - bd / 2, bz + bd / 2);
+  slab(fx - .31, fx + .31, bz - bd / 2, fz - .25);
+  slab(fx - .31, fx + .31, fz + .25, bz + bd / 2);
+  const mount = [0, 0, bz + 4.2] as const;
+  const mounted = groups.get(group)!;
+  const origins = new Map([...mounted].map(([color, list]) => [color, list.length]));
   box([.9, .45, .46], 'charcoal', [-3.65, 1.28, -4.24], .035);
   box([.84, .1, .54], 'brass', [-3.65, 1.06, -4.19], .018);
   box([.82, .27, .015], 'brass', [-3.65, 1.3, -4.002], .012);
@@ -145,39 +206,43 @@ export async function makeCafe() {
     cyl(.075, .035, 'cream', [-4.1, 1.52 + i * .035, -4.23]);
     cyl(.048, .09, 'cream', [-3.55 + (i % 3) * .15, 1.5475, -4.24]);
   }
-  // Sink and articulated goose-neck tap at the engine proxy coordinates.
+  for (const [color, list] of mounted) for (const part of list.slice(origins.get(color) ?? 0)) part.translate(...mount);
   group = 'sink';
-  box([.72, .065, .65], 'brass', [-2, 1.07, -3.68], .035);
-  box([.58, .018, .47], 'charcoal', [-2, 1.105, -3.68], .035);
-  for (const dx of [-.30, .30]) box([.025, .035, .5], 'brass', [-2 + dx, 1.113, -3.68], .009);
-  for (const z of [-3.93, -3.43]) box([.61, .035, .025], 'brass', [-2, 1.113, z], .009);
-  cyl(.035, .004, 'brass', [-2, 1.117, -3.68]);
+  box([.62, .02, .50], 'charcoal', [fx, basin - .01, fz], .006);
+  for (const d of [-1, 1]) {
+    box([.02, .13, .5], 'brass', [fx + d * .30, top - .065, fz]);
+    box([.6, .13, .02], 'brass', [fx, top - .065, fz + d * .24]);
+    box([.038, .014, .52], 'brass', [fx + d * .307, top, fz], .006);
+    box([.6, .014, .038], 'brass', [fx, top, fz + d * .247], .006);
+  }
+  cyl(.04, .004, 'brass', [fx, basin + .002, fz]);
   group = 'tap';
+  const foot = fz - .325;
   const tapPath = new CurvePath<Vector3>();
-  tapPath.add(new LineCurve3(new Vector3(-2, 1.1, -3.92), new Vector3(-2, 1.38, -3.92)));
-  tapPath.add(new CubicBezierCurve3(new Vector3(-2, 1.38, -3.92), new Vector3(-2, 1.57, -3.92),
-    new Vector3(-2, 1.57, -3.68), new Vector3(-2, 1.38, -3.68)));
-  tapPath.add(new LineCurve3(new Vector3(-2, 1.38, -3.68), new Vector3(-2, 1.29, -3.68)));
+  tapPath.add(new LineCurve3(new Vector3(fx, top, foot), new Vector3(fx, fy + .08, foot)));
+  tapPath.add(new CubicBezierCurve3(new Vector3(fx, fy + .08, foot), new Vector3(fx, fy + .28, foot),
+    new Vector3(fx, fy + .28, fz), new Vector3(fx, fy + .08, fz)));
+  tapPath.add(new LineCurve3(new Vector3(fx, fy + .08, fz), new Vector3(fx, fy + .02, fz)));
   const tap = add(new TubeGeometry(tapPath, 40, .023, 10, false), 'brass', [0, 0, 0]);
-  const tapFoot = cyl(.048, .038, 'brass', [-2, 1.12, -3.92]);
-  const nozzle = cyl(.028, .045, 'brass', [-2, 1.30, -3.68]);
+  const tapFoot = cyl(.048, .038, 'brass', [fx, top + .019, foot]);
+  const nozzle = cyl(.028, .045, 'brass', [fx, fy + .0225, fz]);
   assertContact('tap continuous foot', tap, tapFoot); assertContact('tap outlet', tap, nozzle);
-  beam([-1.96, 1.13, -3.92], [-1.88, 1.23, -3.92], .012, 'brass');
-  ring(.022, .005, 'charcoal', [-2, 1.278, -3.68]);
+  beam([fx + .022, top + .04, foot], [fx + .12, top + .13, foot], .012, 'brass');
+  ring(.022, .005, 'charcoal', [fx, fy, fz]);
   group = 'architecture';
   // Shelves and a pastry display. Clear acrylic is represented by teal edging.
   for (const y of [1.55, 2.1]) {
-    box([2.55, .065, .32], 'oakLight', [-3.35, y, -4.76], .02);
+    box([2.55, .065, .32], 'oakLight', [-3.35, y, -6.28], .02);
     for (const x of [-4.35, -2.35]) {
-      box([.035, .2, .025], 'brass', [x, y - .09, -4.91]);
-      beam([x, y - .18, -4.91], [x, y - .025, -4.62], .012, 'brass');
+      box([.035, .2, .025], 'brass', [x, y - .09, -6.43]);
+      beam([x, y - .18, -6.43], [x, y - .025, -6.14], .012, 'brass');
     }
-    for (let i = 0; i < 8; i++) cyl(.045, .11, 'cream', [-4.35 + i * .19, y + .085, -4.73], .06);
+    for (let i = 0; i < 8; i++) cyl(.045, .11, 'cream', [-4.35 + i * .19, y + .085, -6.25], .06);
   }
-  box([.63, .05, .48], 'oakLight', [-1.38, 1.08, -4.14], .02);
-  for (const x of [-1.66, -1.1]) for (const z of [-4.35, -3.93]) box([.018, .35, .018], 'glass', [x, 1.27, z]);
-  box([.65, .025, .50], 'glass', [-1.38, 1.45, -4.14]);
-  for (let i = 0; i < 4; i++) ball([.08, .055, .045], 'pastry', [-1.57 + (i % 2) * .25, 1.14, -4.26 + Math.floor(i / 2) * .24]);
+  box([.63, .05, .48], 'oakLight', [-1.38, 1.065, -4.52], .02);
+  for (const x of [-1.66, -1.1]) for (const z of [-4.73, -4.31]) box([.018, .35, .018], 'glass', [x, 1.27, z]);
+  box([.65, .025, .50], 'glass', [-1.38, 1.45, -4.52]);
+  for (let i = 0; i < 4; i++) ball([.08, .055, .045], 'pastry', [-1.57 + (i % 2) * .25, 1.14, -4.64 + Math.floor(i / 2) * .24]);
 
   const chair = (x: number, z: number, angle: number) => {
     const local = (p: P): P => [x + p[0] * Math.cos(angle) + p[2] * Math.sin(angle), p[1],
@@ -218,22 +283,19 @@ export async function makeCafe() {
       cyl(.023, .025, 'charcoal', local([side * .23, .009, .20]));
     }
   };
-  for (const [i, x, z] of [[1, -2, -.6], [2, .5, -3.1]]) {
-    group = `table-${i}`;
-    const top = cyl(.66, .065, 'oakPale', [x!, .76, z!]); ring(.64, .012, 'brass', [x!, .795, z!]);
+  for (const [index, {x, z}] of layout.tables.entries()) {
+    group = `table-${index + 1}`;
+    const top = cyl(.66, .065, 'oakPale', [x, layout.tableHeight - .0325, z]); ring(.64, .012, 'brass', [x, .795, z]);
     const pedestal = cyl(.07, .72, 'paintLagoon', [x!, .385, z!], .09);
     const base = cyl(.32, .04, 'brass', [x!, .018, z!], .29);
     const socket = cyl(.14, .035, 'charcoal', [x!, .724, z!], .16);
     assertContact('table pedestal/base', pedestal, base); assertContact('table mounting socket', pedestal, socket);
     assertContact('table top/socket', top, socket);
-    cyl(.105, .018, 'cream', [x! + .23, .805, z!]); cyl(.065, .10, 'cream', [x! + .23, .86, z!], .08);
-    ring(.045, .012, 'cream', [x! + .315, .86, z!], [0, 0, 0]);
-    cyl(.06, .007, 'coffee', [x! + .23, .915, z!]);
     group = 'architecture';
     chair(x! - .95, z!, Math.PI / 2); chair(x! + .95, z!, -Math.PI / 2);
   }
   // Pendant shades with visible luminous diffusers; no extra dynamic lights.
-  for (const [x, z] of [[-2, -.6], [.5, -3.1], [-3.5, -3.6]]) {
+  for (const {x, z} of [...layout.tables, {x: -3.5, z: -3.95}]) {
     cyl(.008, .6, 'charcoal', [x!, 2.99, z!]);
     cyl(.30, .20, 'paintLagoon', [x!, 2.61, z!], .12);
     cyl(.28, .012, 'light', [x!, 2.50, z!]); ring(.29, .014, 'brass', [x!, 2.50, z!]);
@@ -266,53 +328,98 @@ export async function makeCafe() {
     cyl(.11, .025, 'oakDark', [post.start[0], y! - .045, post.start[2]]);
     for (const dx of [-.11, .11]) for (const dz of [-.11, .11]) cyl(.009, .006, 'lagoon', [x! + dx, y! + .106, z! + dz]);
   }
-  // Bowls are separate nodes, with pivots at their contact points for carrying.
+  // Profile order traces the outer shell upwards and the inner wall down.
+  const turned = (profile: [number, number][], color: Color, center: P) =>
+    add(new LatheGeometry(profile.map(([r, y]) => new Vector2(r, y)), 48), color, center);
   for (const [id, x, color] of [['water-bowl', 1.4, 'paintTeal'], ['food-bowl', 1.9, 'terracotta']] as const) {
     group = id;
-    cyl(.17, .08, color, [x, .04, -.7], .19); ring(.185, .018, 'cream', [x, .083, -.7]);
-    cyl(.16, .005, id === 'water-bowl' ? 'glass' : 'coffee', [x, .078, -.7]);
+    turned([[.001, .001], [.152, .001], [.17, .012], [.19, .083], [.164, .083], [.146, .018], [.001, .018]],
+      color, [x, 0, -.7]);
+    ring(.18, .016, 'cream', [x, .083, -.7]);
   }
-  for (const [i, z] of [[1, -3.6], [2, -4.3]]) {
-    group = `litter-${i}`;
-    box([.65, .15, .52], 'cream', [4.25, .075, z!], .045);
-    box([.53, .02, .4], 'oakPale', [4.25, .15, z!], .025);
+  for (const [i, {x, z}] of layout.trays.entries()) {
+    group = `litter-${i + 1}`;
+    // Rounded-rectangle profile with a dropped, rolled-over threshold at -X.
+    const corner = (k: number, scale: number, h: number, rise: number): P => {
+      const a = (k % 64) * Math.PI / 32;
+      const power = (t: number) => Math.abs(t) < 1e-6 ? 0 : Math.sign(t) * Math.abs(t) ** .44;
+      const dx = power(Math.cos(a)), dz = power(Math.sin(a));
+      const shoulder = Math.max(0, Math.min(1, (dx + .992) * 4.9));
+      return [.39 * dx * scale, h + shoulder * shoulder * (3 - 2 * shoulder) * rise, .29 * dz * scale];
+    };
+    const shell = new BufferGeometry(), points: number[] = [];
+    const profile: P[] = [[.84, .002, 0], [.89, .012, 0], [.975, .06, .13], [1, .068, .132],
+      [.988, .074, .135], [.94, .075, .133], [.908, .068, .13], [.84, .024, 0]];
+    for (let n = 0; n < profile.length - 1; n++) for (let k = 0; k < 64; k++) {
+      const a = corner(k, ...profile[n]!), b = corner(k + 1, ...profile[n]!);
+      const c = corner(k, ...profile[n + 1]!), d = corner(k + 1, ...profile[n + 1]!);
+      points.push(...a, ...c, ...d, ...a, ...d, ...b);
+    }
+    shell.setAttribute('position', new Float32BufferAttribute(points, 3));
+    shell.computeVertexNormals();
+    add(shell, 'cream', [x, 0, z]);
+    // Follow the inner contour all the way around, including the eased corners.
+    const sand = new BufferGeometry(), surface: number[] = [];
+    for (let k = 0; k < 64; k++) surface.push(0, .063, 0,
+      ...corner(k + 1, .913, .063, 0), ...corner(k, .913, .063, 0));
+    sand.setAttribute('position', new Float32BufferAttribute(surface, 3));
+    sand.computeVertexNormals();
+    add(sand, 'stone', [x, 0, z]);
   }
-  group = 'bin'; cyl(.16, .48, 'paintLagoon', [-4.65, .24, -3.25]); cyl(.17, .04, 'brass', [-4.65, .5, -3.25]);
-  group = 'scoop'; box([.10, .02, .13], 'brass', [4.65, .3, -3.9], .015); box([.025, .02, .28], 'oakDark', [4.65, .3, -4.08]);
+  group = 'bin';
+  const {x, z, radius: r, height: h} = bin;
+  const hinge = h - .21;
+  turned([[.17, .012], [.195, .012], [.219, .035], [r, .075], [r, hinge - .03],
+    [r - .015, hinge], [.20, hinge], [.20, .05], [.001, .05]], 'paintLagoon', [x, 0, z]);
+  ring(.226, .009, 'brass', [x, hinge - .014, z]);
+  box([.12, .028, .095], 'brass', [x, .035, z + .225], .012);
+  cyl(.016, .14, 'brass', [x, hinge, z - .225], .016, [0, 0, Math.PI / 2]);
+  group = 'bin-lid';
+  const dome: [number, number][] = [[.001, hinge], [r, hinge]];
+  for (let i = 1; i <= 20; i++) dome.push([r * Math.cos(i * Math.PI / 40), hinge + .21 * Math.sin(i * Math.PI / 40)]);
+  turned(dome, 'paintTeal', [x, 0, z]);
+  group = 'scoop';
+  box([.11, .008, .125], 'brass', [scoop.x, scoop.y, scoop.z], .003, [Math.PI / 2, Math.PI / 2, 0]);
+  box([.025, .024, .25], 'oakDark', [scoop.x, scoop.y + .175, scoop.z], .008, [Math.PI / 2, 0, 0]);
+  ring(.017, .005, 'oakDark', [scoop.x, scoop.y + .31, scoop.z], [0, Math.PI / 2, 0]);
   group = 'architecture';
+  beam([4.95, scoop.y + .32, scoop.z], [4.82, scoop.y + .32, scoop.z], .005, 'brass');
   const plant = (x: number, y: number, z: number, size: number) => {
     cyl(.15 * size, .27 * size, 'terracotta', [x, y + .135 * size, z], .19 * size);
-    cyl(.16 * size, .015, 'coffee', [x, y + .27 * size, z]);
-    for (let i = 0; i < 12; i++) {
-      const a = i * 2.4, h = (.36 + (i % 4) * .12) * size, d = .19 * size;
-      cyl(.008 * size, h, 'leaf', [x + Math.cos(a) * .05, y + h / 2 + .25 * size, z + Math.sin(a) * .05]);
-      beam([x + Math.cos(a) * .05, y + h + .21 * size, z + Math.sin(a) * .05],
-        [x + Math.cos(a) * .18 * size, y + h + .18 * size, z + Math.sin(a) * .18 * size], .006 * size, 'leaf');
-      ball([.075 * size, .24 * size, .015 * size], i % 2 ? 'leaf' : 'leafLight',
-        [x + Math.cos(a) * d, y + h + .18 * size, z + Math.sin(a) * d], [Math.sin(a) * .7, a, Math.cos(a) * .7]);
+    ring(.184 * size, .012 * size, 'terracotta', [x, y + .268 * size, z]);
+    cyl(.17 * size, .009 * size, 'coffee', [x, y + .266 * size, z]);
+    for (let i = 0; i < 17; i++) {
+      const a = i * 2.4, stretch = .72 + (i * 31 % 11) / 32;
+      const rise = (.19 + .038 * i) * size, reach = (.145 - i * .006) * size;
+      const root: P = [x + Math.cos(a) * reach, y + rise + .25 * size, z + Math.sin(a) * reach];
+      taperedBough([x + Math.cos(a) * .065 * size, y + .26 * size, z + Math.sin(a) * .065 * size],
+        root, .006 * size, .0035 * size, 'leaf', 5);
+      const points: number[] = [];
+      const leaf = (v: number, side: number): P => {
+        const out = (.32 - i * .009) * v * size * stretch;
+        const w = .084 * Math.sin(Math.PI * (.2 + .76 * v)) * (1 - v ** 3) * side * size * stretch;
+        return [Math.cos(a) * out - Math.sin(a) * w,
+          (.115 * Math.sin(v * Math.PI) + (i * .019 - .19) * v ** 2) * size + Math.abs(w) * .33,
+          Math.sin(a) * out + Math.cos(a) * w];
+      };
+      for (let j = 0; j < 8; j++) for (const side of [-1, 1]) {
+        const a = leaf(j / 8, 0), b = leaf(j / 8, side), c = leaf((j + 1) / 8, 0), d = leaf((j + 1) / 8, side);
+        points.push(...a, ...b, ...c, ...a, ...c, ...b);
+        if (j < 7) points.push(...b, ...d, ...c, ...b, ...c, ...d);
+      }
+      const blade = new BufferGeometry();
+      blade.setAttribute('position', new Float32BufferAttribute(points, 3));
+      blade.computeVertexNormals();
+      add(blade, i % 3 ? 'leaf' : 'leafLight', root);
     }
   };
-  for (const [x, y, z, s] of [[-4.4, 0, 1.4, 1.5], [4.4, 0, 1.5, 1.7], [3.6, .87, -4.8, .6], [.3, .87, -4.8, .5], [-4.35, 2.14, -4.7, .45], [-2, .8, -.6, .3]]) plant(x!, y!, z!, s!);
-  // The original trees share the room's baked architecture primitive. Keep their
-  // source corners only through bake validation, then retire precisely those
-  // corners; unchanged room UV1 remains aligned to the authored Cycles atlas.
-  const retired = (color: Color, make: () => BufferGeometry) => {
-    const before = groups.get('architecture')!.get(color) ?? [];
-    const start = before.reduce((n, geo) => n + geo.getAttribute('position').count, 0);
-    const geo = make();
-    retiredTrees.push({ color, start, count: geo.getAttribute('position').count });
-  };
-  for (const x of [.8, 3.1]) {
-    plant(x, 0, -6.6, 1.3);
-    retired('oakDark', () => cyl(.035, 1.4, 'oakDark', [x, .7, -7.1]));
-    retired('leaf', () => ball([.47, .6, .38], 'leaf', [x, 1.5, -7.1]));
-    retired('leafLight', () => ball([.35, .43, .32], 'leafLight', [x + .16, 1.62, -6.96]));
-  }
+  for (const [x, y, z, s] of [[-4.4, 0, 1.4, 1.5], [4.4, 0, 1.5, 1.7], [3.6, .87, -4.8, .6], [.3, .87, -4.8, .5], [-4.35, 2.14, -6.2, .45], [-2, .8, -.6, .3]]) plant(x!, y!, z!, s!);
+  for (const x of [.8, 3.1]) plant(x, 0, -6.6, 1.3);
   // Raised original feline medallion above the counter.
-  cyl(.34, .025, 'oakLight', [-2.4, 2.62, -4.84], .34, [Math.PI / 2, 0, 0]);
-  ball([.17, .15, .025], 'charcoal', [-2.4, 2.62, -4.8]);
-  for (const x of [-2.51, -2.29]) ball([.055, .10, .02], 'charcoal', [x, 2.76, -4.8], [0, 0, x < -2.4 ? .3 : -.3]);
-  ball([.08, .08, .015], 'cream', [-2.4, 2.56, -4.765]);
+  cyl(.34, .025, 'oakLight', [-2.4, 2.62, -6.36], .34, [Math.PI / 2, 0, 0]);
+  ball([.17, .15, .025], 'charcoal', [-2.4, 2.62, -6.32]);
+  for (const x of [-2.51, -2.29]) ball([.055, .10, .02], 'charcoal', [x, 2.76, -6.32], [0, 0, x < -2.4 ? .3 : -.3]);
+  ball([.08, .08, .015], 'cream', [-2.4, 2.56, -6.285]);
 
   group = 'exterior-pines';
   for (const [tree, x] of [.8, 3.1].entries()) {
@@ -324,13 +431,13 @@ export async function makeCafe() {
       const low = height * i / 5, high = height * (i + 1) / 5;
       taperedBough(center(low), center(high), .086 * (1 - i / 6), .086 * (1 - (i + 1) / 6), 'oakDark', 7);
     }
-    for (let tier = 0; tier < 8; tier++) {
+    for (let tier = 0; tier < 9; tier++) {
       const y = .48 + tier * (height - .67) / 8 + .065 * Math.sin(tier * 4 + tree);
-      const radius = (.76 - .068 * tier) * (tree ? .88 : 1);
-      const spokes = tier < 5 ? 8 : 6;
+      const radius = (.92 - .085 * tier) * (tree ? .88 : 1);
+      const spokes = tier < 5 ? 10 : 7;
       for (let j = 0; j < spokes; j++) {
         const angle = j * Math.PI * 2 / spokes + tier * 1.17 + tree * .48;
-        const reach = radius * (.72 + .30 * Math.sin(j * 3.7 + tier * 2.4 + tree));
+        const reach = radius * (.83 + .175 * Math.sin(j * 3.7 + tier * 2.4 + tree));
         const dx = Math.cos(angle), dz = Math.sin(angle);
         const branchY = y + .085 * Math.sin(j * 4.3 + tier * 2.7 + tree);
         const root = center(branchY), droop = .10 + .065 * Math.sin(j * 2.1 + tier);
@@ -349,8 +456,13 @@ export async function makeCafe() {
             branchY - droop * Math.min(1, tip) + (spray === 4 ? .09 : .025) + .03 * Math.sin(angle * 3 + spray),
             root[2] + dz * reach * tip + dx * (offset + side * span)];
           // Fine lateral needles overlap the drooping bough; outer tips turn up.
-          taperedBough(a, b, (.047 - tier * .002) * (spray === 4 ? .75 : 1), 0,
-            (tier + j * 2 + spray + side) % 7 === 0 ? 'leafLight' : 'leaf', 5);
+          const tint = (tier + j * 2 + spray + side) % 7 === 0 ? 'leafLight' : 'leaf';
+          const width = (.053 - tier * .002) * (spray === 4 ? .75 : 1);
+          taperedBough(a, b, width, 0, tint, 4);
+          // Short secondary fans attach to the branch instead of suspended cones.
+          const attach: P = [root[0] + dx * reach * t, branchY - droop * Math.min(1, t / .72), root[2] + dz * reach * t];
+          taperedBough(attach, [b[0] + dz * side * .08, b[1] + .07, b[2] - dx * side * .08],
+            width * .78, 0, tint, 3);
         }
       }
     }
@@ -369,39 +481,24 @@ export async function makeCafe() {
       geos.forEach((g) => g.dispose()); merged.dispose();
     }
     const node = doc.createNode(name).setMesh(mesh);
-    if (name === 'water-bowl' || name === 'food-bowl' || name === 'scoop') {
-      const x = name === 'water-bowl' ? 1.4 : name === 'food-bowl' ? 1.9 : 4.65;
-      const y = name === 'scoop' ? .29 : 0, z = name === 'scoop' ? -3.9 : -.7;
+    const pivot: P | undefined = name === 'bin-lid' ? [bin.x, hinge, bin.z - .225]
+      : name === 'scoop' ? [scoop.x, scoop.y, scoop.z]
+      : name === 'water-bowl' ? [1.4, 0, -.7] : name === 'food-bowl' ? [1.9, 0, -.7] : undefined;
+    if (pivot) {
+      const [x, y, z] = pivot;
       // The merged geometry is global; recenter its POSITION accessor exactly once.
       for (const prim of mesh.listPrimitives()) {
         const a = prim.getAttribute('POSITION')!, values = a.getArray()!;
         for (let i = 0; i < values.length; i += 3) { values[i]! -= x; values[i + 1]! -= y; values[i + 2]! -= z; }
       }
-      node.setTranslation([x, y, z]);
+      // Quantization writes the mesh bounds' center into the mesh node.
+      // Retain a separate parent so carrying and hinged motion pivot exactly.
+      node.setMesh(null).setTranslation([x, y, z]);
+      node.addChild(doc.createNode(name + '-shell').setMesh(mesh));
     }
     scene.addChild(node);
   }
   await applyCafeLightBake(doc);
-  if (retiredTrees.length !== 6) throw new Error('Expected exactly two retired outdoor sphere trees');
-  const architecture = doc.getRoot().listMeshes().find(mesh => mesh.getName() === 'architecture')!;
-  for (const [i, color] of [...groups.get('architecture')!.keys()].entries()) {
-    const ranges = retiredTrees.filter(item => item.color === color);
-    if (!ranges.length) continue;
-    const prim = architecture.listPrimitives()[i]!;
-    const originalCorners = prim.getAttribute('POSITION')!.getCount();
-    if (ranges.some(({ start, count }) => start < 0 || count % 3 || start + count > originalCorners))
-      throw new Error(`Retired tree corner range invalid for ${color}`);
-    for (const semantic of prim.listSemantics()) {
-      const accessor = prim.getAttribute(semantic)!, size = accessor.getElementSize(), values = accessor.getArray()!;
-      const kept: number[] = [];
-      for (let corner = 0; corner < accessor.getCount(); corner++) {
-        if (ranges.some(({ start, count }) => corner >= start && corner < start + count)) continue;
-        for (let k = 0; k < size; k++) kept.push(values[corner * size + k]!);
-      }
-      accessor.setArray(new Float32Array(kept));
-    }
-    if (prim.getAttribute('POSITION')!.getCount() !== originalCorners - ranges.reduce((n, item) => n + item.count, 0))
-      throw new Error(`Retired tree corner count invalid for ${color}`);
-  }
+  if (process.env.ART_BAKE_EXPORT) return;
   return saveAsset(doc, 'public/assets/art/env_cafe.glb', ASSET_TRIANGLE_CAPS.cafe);
 }

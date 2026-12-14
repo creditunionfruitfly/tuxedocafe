@@ -2,7 +2,7 @@ import type { EventBus } from '../core/events.ts';
 import type { Visit,Profile } from '../save/visit.ts';
 import { cleanSettings } from '../input/settings.ts';
 import { queryTimeMinutes } from '../render/cafe-clock.ts';
-export function mountShell(bus: EventBus,visit: Visit,save:()=>Promise<void>): void {
+export function mountShell(bus: EventBus,visit: Visit,save:()=>Promise<void>,tranquility=false): void {
   const body=document.body, title=document.querySelector<HTMLElement>('#title-screen')!,creator=document.querySelector<HTMLElement>('#creator')!,hud=document.querySelector<HTMLElement>('#play-hud')!,form=document.querySelector<HTMLFormElement>('#patron-form')!,settings=document.querySelector<HTMLDialogElement>('#settings-dialog')!,settingsForm=document.querySelector<HTMLFormElement>('#settings-form')!;
   let playing=false;
   const setPlaying=(value:boolean):void=>{playing=value;if(value)document.querySelector<HTMLCanvasElement>('#view')?.focus({preventScroll:true});body.dataset.phase=value?'play':'title';title.hidden=value;hud.hidden=!value;creator.hidden=true;bus.emit('session',{playing:value});};
@@ -101,9 +101,11 @@ export function mountShell(bus: EventBus,visit: Visit,save:()=>Promise<void>): v
   });
   document.querySelector<HTMLButtonElement>('#leave')!.onclick=()=>{void save();setPlaying(false);document.querySelector('#start')!.textContent='Continue your visit';};
   document.querySelector<HTMLButtonElement>('#help')!.onclick=()=>{const help=document.querySelector<HTMLElement>('#controls')!;help.hidden=!help.hidden;};
+  if(!tranquility){
   bus.on('chore:progress',({progress})=>{const meter=document.querySelector<HTMLProgressElement>('#water-progress')!;meter.hidden=false;meter.value=progress;document.querySelector('#task-copy')!.textContent=progress>=1?'Fresh water! Bring the bowl back to its mat.':`Filling the water bowl · ${Math.round(progress*100)}%`;});
   const completed=():void=>{document.querySelector('#task-copy')!.textContent='Fresh water, happy café. Thank you!';document.querySelector('#chore-card')!.classList.add('complete');document.querySelector<HTMLProgressElement>('#water-progress')!.hidden=true;};
   bus.on('chore:done',()=>{visit.waterDone=true;void save();completed();bus.emit('notice',{text:'Water bowl refreshed. Nicely done!'});});if(visit.waterDone)completed();
+  }
   let noticeTimer=0;bus.on('notice',({text})=>{const toast=document.querySelector<HTMLElement>('#notice')!;toast.textContent=text;toast.hidden=false;clearTimeout(noticeTimer);noticeTimer=window.setTimeout(()=>{toast.hidden=true;},6500);});
   applySettings();setPlaying(false);
 }

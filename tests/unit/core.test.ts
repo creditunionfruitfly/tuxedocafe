@@ -54,8 +54,32 @@ describe('engine core', () => {
       expect((await store.load('visit')).choice).toBe('newer local');
       local.set(key, JSON.stringify({ schemaVersion: 2, choice: 'unsupported', __tuxStorageRevision: 4 }));
       expect((await store.load('visit')).choice).toBe('idb');
+      expect(store.current('visit')).toBe(true);
       local.set(key, '{corrupt');
       expect((await store.load('visit')).choice).toBe('idb');
     } finally { vi.unstubAllGlobals(); }
   });
+});
+
+it('can save again after backing up an unreadable record with a positive revision',async()=>{
+  const key=storageKey('main','visit'),corrupt=JSON.stringify({__tuxStorageRevision:42});
+  const local=new Map([[key,corrupt]]);
+  const store=new SaveStore('main',{getItem:k=>local.get(k)??null,setItem:(k,v)=>{local.set(k,v);}},()=>({schemaVersion:1,cash:10}));
+  expect(await store.load('visit')).toEqual({schemaVersion:1,cash:10});
+  expect(local.get(key+':backup')).toBe(corrupt);
+  await store.save('visit',{schemaVersion:1,cash:60});
+  expect((await store.load('visit')).cash).toBe(60);
+});
+
+it('keeps an older tab from overwriting paid activities and hourly claims',async()=>{
+  let raw:string|null=null;
+  const storage={getItem:()=>raw,setItem:(_:string,next:string)=>{raw=next;}};
+  const fresh=()=>({schemaVersion:1,cash:10,ready:0});
+  const a=new SaveStore('main',storage,fresh),b=new SaveStore('main',storage,fresh);
+  await a.load('visit');await b.load('visit');
+  await a.save('visit',{...fresh(),cash:60,ready:3600000});
+  const stale=vi.fn();b.onConflict=stale;
+  await b.save('visit',fresh());await b.save('visit',fresh());
+  expect(stale).toHaveBeenCalledTimes(1);
+  expect(await a.load('visit')).toMatchObject({cash:60,ready:3600000});
 });

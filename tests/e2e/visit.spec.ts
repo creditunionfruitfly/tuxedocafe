@@ -104,8 +104,8 @@ test('water chore requires approaching, carrying to the tap, filling and returni
  test.slow(); // Live phone-landscape runs take ~1.6 min, past the 90 s default (pages run 38954271674).
  await enter(page);await tapPoint(page,isMobile,1.4,.13,-.7);await expect(page.locator('#radial-menu [data-id]')).toBeHidden();await expect(page.locator('#notice')).toContainText('Move closer');await expect(page.locator('body')).toHaveAttribute('data-carry','');
  await jump(page,isMobile,1.4,.5);await tapPoint(page,isMobile,1.4,.13,-.7);await pieAction(page,isMobile,'Pick up',info);await expect(page.locator('body')).toHaveAttribute('data-carry','water-bowl');
- await jump(page,isMobile,2.4,-.5);await tapPoint(page,isMobile,-2,1.2,-3.55);await expect(page.locator('#radial-menu [data-id]')).toBeHidden();await expect(page.locator('#water-progress')).toBeHidden();
- await jump(page,isMobile,-1.2,-2.25);await expect(page.locator('body')).toHaveAttribute('data-carry','water-bowl');await tapPoint(page,isMobile,-2,1.2,-3.55);await pieAction(page,isMobile,'Fill',info);
+ await jump(page,isMobile,2.4,-.5);await tapPoint(page,isMobile,-2.15,1.24,-4.45);await expect(page.locator('#radial-menu [data-id]')).toBeHidden();await expect(page.locator('#water-progress')).toBeHidden();
+ await jump(page,isMobile,-1.55,-2.8);await expect(page.locator('body')).toHaveAttribute('data-carry','water-bowl');await tapPoint(page,isMobile,-2.15,1.24,-4.45);await pieAction(page,isMobile,'Fill',info);
  await expect(page.locator('#task-copy')).toContainText('Bring the bowl back',{timeout:15000});await jump(page,isMobile,1.4,.5);await tapPoint(page,isMobile,1.4,0,-.7);await pieAction(page,isMobile,'Place',info);
  await expect(page.locator('#chore-card')).toHaveClass(/complete/);await expect(page.locator('body')).toHaveAttribute('data-carry','');await page.screenshot({path:info.outputPath('water-complete.png')});
 });

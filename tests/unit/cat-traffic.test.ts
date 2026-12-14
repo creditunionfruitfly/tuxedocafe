@@ -5,7 +5,7 @@ import { Brain } from '../../src/cats/brain.ts';
 import { Mover, separateCats } from '../../src/cats/mover.ts';
 import { createRng } from '../../src/core/rng.ts';
 import { clear, reachable, route, walkable } from '../../src/scenes/navigation.ts';
-import behavior from '../../data/behavior.json' with { type: 'json' };
+import { behavior } from '../../src/cats/locations.ts';
 
 it('escapes the narrow clearance margin at the mat and routes around both bowls', () => {
   const start = { x: 1.4, z: -.22 }, end = { x: 1.9, z: -1.6 };
@@ -104,9 +104,9 @@ it('bounds walking in place and idle queues in the original stall reproducer', (
   expect(longestWait).toBeLessThan(14 * 30);
 });
 
-it('rejects disconnected spawn pockets and keeps every authored approach reachable', () => {
+it('connects the old pocket and keeps every authored approach reachable', () => {
   expect(walkable(-.579, -4.463)).toBe(true);
-  expect(reachable(-.579, -4.463)).toBe(false);
+  expect(reachable(-.579, -4.463)).toBe(true);
   const spots = [...Object.values(behavior.spots), ...behavior.litter.map(box => box.from),
     ...behavior.perches.map(p => p.from)];
   for (const spot of spots) {
@@ -131,7 +131,7 @@ it('keeps tense cats out of friendly encounters and respects occupied litter acc
 });
 
 it('walks out after a displaced tray exit without teleporting', () => {
-  const cat = new Brain('clementine', createRng('exit'), { x: 3.62, z: -3.58 }, .6);
+  const cat = new Brain('clementine', createRng('exit'), { x: 3.91, z: -3.58 }, .6);
   const m = cat.mover;
   expect(walkable(m.x, m.z, m.radius)).toBe(false);
   for (let i = 0; i < 120 && !walkable(m.x, m.z); i++) {

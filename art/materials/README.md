@@ -4,9 +4,9 @@ Eight distinct built-in imagegen runs authored oak, woven upholstery, limewash p
 honed limestone, sisal rope, brushed brass, hand skin microdetail and leaf epidermis. Exact prompts are
 in `prompts.json`; no third-party images, real brands or artist references were used.
 
-`pbr-sources.json` indexes eight compressed source files in `sources/`, shared by palette variants:
+`pbr-sources.json` indexes nine compressed source files in `sources/`, shared by palette variants:
 1024² sRGB JPEG albedo, 512² linear PNG tangent-space normal, and 256² linear PNG ORM.
-The seven environment families contain 21 maps; the skin family adds three. Skin and
+The eight environment families contain 24 maps; the skin family adds three. Skin and
 fabric albedo are neutralized to preserve patron skin/sleeve tint customization.
 Opaque albedo uses only sRGB decoding; normal and roughness/metallic data stay linear.
 Brass is metallic; other families are dielectric. Occlusion is deliberately white in
@@ -30,10 +30,15 @@ The original high-resolution generated PNGs and decoded map previews stay in ign
 `createCafeMaterials(doc)` returns the cafe palette. `createHandMaterials(doc)` returns
 skin, sleeve and nails. The material factory shares each texture within one GLB,
 records the actual average diffuse color in `extras.bakeAlbedo` for offline light
-baking, and keeps all data maps distinct from albedo. The eight unique map families
-total 6,360,044 compressed bytes before reuse across GLBs. `applySurfaceUV` assigns UV0
-in physical meters before geometry transforms: oak .60 m, upholstery/sisal .18 m,
+baking, and keeps all data maps distinct from albedo. The compressed map families
+fit the 8 MB shared budget before reuse across GLBs. `applySurfaceUV` assigns UV0
+in physical meters before geometry transforms: oak .60 m, pine 1.16 m, upholstery/sisal .18 m,
 plaster 1 m, stone .70 m, brass .50 m, leaf .22 m and skin .14 m. Bake UV1 is a separate atlas.
+
+The ninth material is procedural pine. Run `python art/materials/pine.py`
+after regenerating the original families. A periodic growth field supplies
+albedo, grain relief and clear-coat roughness in one pass. The user-supplied
+floor tile informed hue and grain direction. No reference pixels are shipped.
 
 JPEG/PNG are the current browser-native baseline. KTX2 tooling is unavailable in the
 authoring environment; this is an explicit codec fallback, not a claim of GPU-native

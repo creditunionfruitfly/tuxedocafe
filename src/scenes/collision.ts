@@ -1,18 +1,18 @@
+import layout from '../../data/cafe-layout.json' with { type:'json' };
 export interface Box2 { minX: number; maxX: number; minZ: number; maxZ: number }
 export const ROOM: Box2 = { minX: -5, maxX: 5, minZ: -5, maxZ: 3 };
+function footprint({x,z}:{x:number;z:number},w:number,d:number):Box2 {
+  return { minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2 };
+}
+const {counter,tables,sofa,bin}=layout;
 export const FURNITURE: readonly Box2[] = [
-  { minX: -4.6, maxX: -1, minZ: -4.65, maxZ: -3.75 },
-  { minX: -2.65, maxX: -1.35, minZ: -1.25, maxZ: .05 },
-  { minX: -.15, maxX: 1.15, minZ: -3.75, maxZ: -2.45 },
+  footprint(counter,counter.width,counter.depth),
+  ...tables.map(t=>footprint(t,1.30,1.30)),
   { minX: 3.2, maxX: 4.2, minZ: -2.7, maxZ: -1.7 },
-  { minX: 3.7, maxX: 4.8, minZ: -4.7, maxZ: -3.2 },
-  // Chair shells, banquette, bin and floor planters share the authored footprint.
-  { minX: -3.29, maxX: -2.61, minZ: -.94, maxZ: -.26 },
-  { minX: -1.39, maxX: -.71, minZ: -.94, maxZ: -.26 },
-  { minX: -.79, maxX: -.11, minZ: -3.44, maxZ: -2.76 },
-  { minX: 1.11, maxX: 1.79, minZ: -3.44, maxZ: -2.76 },
-  { minX: .3, maxX: 3.7, minZ: -4.8, maxZ: -4.1 },
-  { minX: -4.81, maxX: -4.49, minZ: -3.41, maxZ: -3.09 },
+  { minX: 3.99, maxX: 4.8, minZ: -4.6, maxZ: -3.23 },
+  ...tables.flatMap(({x,z})=>[-.95,.95].map(offset=>footprint({x:x+offset,z},.68,.68))),
+  footprint(sofa,sofa.width,sofa.depth),
+  footprint(bin,bin.radius*2,bin.radius*2),
   { minX: -4.74, maxX: -4.06, minZ: 1.06, maxZ: 1.74 },
   { minX: 4.06, maxX: 4.74, minZ: 1.16, maxZ: 1.84 },
   // Fixed home footprints even while the player carries a bowl.

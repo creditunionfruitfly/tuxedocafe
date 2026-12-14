@@ -20,6 +20,28 @@ export class SaveStore<T extends SavedState> {
   #db: IDBDatabase | null = null;
   #memory = new Map<string, string>();
   #revision = 0;
+  #conflicted=false;
+  onConflict?:()=>void;
+  #newer(raw:string|null,revision:number):boolean{
+    if(!raw)return false;
+    try{
+      const record=JSON.parse(raw) as SavedState;
+      if (!Number.isSafeInteger(record.__tuxStorageRevision) || Number(record.__tuxStorageRevision) <= revision) return false;
+      // An unreadable record is handled by load's backup path, not a live tab.
+      migrateSave(record, this.fresh().schemaVersion, this.migrations);
+      return true;
+    }catch{return false;}
+  }
+  #conflict():void{
+    if(!this.#conflicted){this.#conflicted=true;this.onConflict?.();}
+  }
+  current(name:string):boolean{
+    if(this.#conflicted)return false;
+    try{
+      if(this.#newer(this.fallback?.getItem(storageKey(this.channel,name))??null,this.#revision))this.#conflict();
+    }catch{ /* IDB can still serialize writes when local storage is blocked. */ }
+    return !this.#conflicted;
+  }
   readonly channel: string; readonly fallback: KeyStorage | null; readonly fresh: () => T; readonly migrations: Migrations; readonly notice: (text: string) => void;
   constructor(channel: string, fallback: KeyStorage | null, fresh: () => T, migrations: Migrations = {}, notice: (text: string) => void = () => {}) { this.channel = channel; this.fallback = fallback; this.fresh = fresh; this.migrations = migrations; this.notice = notice; }
   async open(): Promise<void> {
@@ -73,12 +95,19 @@ export class SaveStore<T extends SavedState> {
     const fresh = this.fresh(); await this.save(name, fresh); return fresh;
   }
   async save(name: string, value: T): Promise<void> {
+    if(!this.current(name))return;
+    const previous=this.#revision;
     const raw = JSON.stringify({ ...value, __tuxStorageRevision: ++this.#revision }); const key = storageKey(this.channel, name);
     this.#memory.set(key, raw);
     try { this.fallback?.setItem(key, raw); } catch { /* Memory works for this visit. */ }
     try {
       if (this.#db) await new Promise<void>((resolve, reject) => {
-        const tx = this.#db!.transaction('saves', 'readwrite'); tx.objectStore('saves').put(raw, name);
+        const tx=this.#db!.transaction('saves','readwrite'),table=tx.objectStore('saves');
+        const request=table.get(name);
+        request.onsuccess=()=>{
+          if(this.#newer(request.result,previous))this.#conflict();
+          if(!this.#conflicted)table.put(raw,name);
+        };
         tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error);
       });
     } catch { /* Local fallback already saved. */ }

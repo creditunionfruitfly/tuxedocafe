@@ -51,6 +51,17 @@ objects = []
 for record in data['primitives']:
     positions = np.asarray(record['positions'], dtype=np.float64).reshape(-1, 3)
     indices = np.asarray(record['indices'], dtype=np.int64).reshape(-1, 3)
+    if record['key'].endswith(':pine'):
+        # The polished boards share one planar lighting surface. Tiny bevels
+        # retain their specular normals but don't fragment the diffuse atlas.
+        if positions[:, 1].min() < -.002 or positions[:, 1].max() > .001:
+            raise RuntimeError('The pine bake proxy only supports flush floorboards')
+        floor_corners = positions[indices.ravel()]
+        x0, _, z0 = positions.min(axis=0)
+        x1, _, z1 = positions.max(axis=0)
+        positions = np.array([[x0, 0, z0], [x0, 0, z1], [x1, 0, z1], [x1, 0, z0]])
+        indices = np.array([[0, 1, 2], [0, 2, 3]])
+        plane = positions[indices.ravel()]
     mesh = bpy.data.meshes.new(record['key'])
     mesh.from_pydata(positions.tolist(), [], indices.tolist())
     mesh.update()
@@ -117,13 +128,15 @@ for record, obj in zip(data['primitives'], objects):
     present = np.zeros(source_count, dtype=bool)
     present[original] = True
     corners = np.asarray(record['positions']).reshape(-1, 3)[record['indices']]
+    if record['key'].endswith(':pine'):
+        corners, present = plane, present[:6]
     corner_key = lambda i: tuple(np.round(corners[i], 5))
     face_key = lambda i: tuple(sorted(corner_key(j) for j in range(i, i+3)))
     retained = {face_key(i): {corner_key(j): ordered[j].copy() for j in range(i, i+3)}
-                for i in range(0, source_count, 3) if present[i:i+3].all()}
+                for i in range(0, len(corners), 3) if present[i:i+3].all()}
     # Blender weld removes coincident duplicate faces and zero-area triangles.
     # Restore duplicate UVs exactly; zero-area corners never produce fragments.
-    for i in range(0, source_count, 3):
+    for i in range(0, len(corners), 3):
         if present[i:i+3].all():
             continue
         match = retained.get(face_key(i))
@@ -134,6 +147,14 @@ for record, obj in zip(data['primitives'], objects):
             if not present[j]:
                 ordered[j] = match[corner_key(j)] if match else (.5, .5)
                 restored_corners += 1
+    if record['key'].endswith(':pine'):
+        # Recover the packed plane's affine UV transform for all visible boards.
+        def basis(points):
+            return np.column_stack((points[:, 0], points[:, 2], np.ones(len(points))))
+        transform = np.linalg.lstsq(basis(plane), ordered[:6], rcond=None)[0]
+        if not np.allclose(basis(plane) @ transform, ordered[:6], atol=1e-6):
+            raise RuntimeError('Pine floor UV island is split')
+        ordered = (basis(floor_corners) @ transform).astype(np.float32)
     ordered[:, 1] = 1 - ordered[:, 1]  # glTF image UV origin is top-left.
     uv_arrays.append(ordered.reshape(-1))
     primitives.append(dict(key=record['key'], corners=source_count, offset=offset))
@@ -159,8 +180,10 @@ def light(name, kind, location, energy, color, size=1):
 
 light('Broad window skylight', 'AREA', (2, 2.2, -5.7), 550, (.70, .84, 1), 4)
 sun = light('Warm morning key', 'SUN', (-1, 6, -8), 2.2, (1, .91, .75))
-for x, z in [(-2, -.6), (.5, -3.1), (-3.5, -3.6)]:
+for x, z in [(-2, -.6), (.5, -2.78), (-3.5, -3.95)]:
     light('Original pendant bounce', 'AREA', (x, 2.47, z), 8, (1, .72, .40), .5)
+wash = light('Service bay warm wash', 'AREA', (-2.84, 3.12, -5.72), 38, (1, .78, .53), 2.5)
+wash.rotation_euler = (Vector((-2.87, 1.17, -6)) - wash.location).to_track_quat('-Z', 'Y').to_euler()
 scene.render.bake.use_pass_direct = True
 scene.render.bake.use_pass_indirect = True
 scene.render.bake.use_pass_color = False
@@ -188,7 +211,7 @@ def chunk(name, payload):
 raw = b''.join(b'\x00' + row.tobytes() for row in rgba[::-1])
 png = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', resolution, resolution, 8, 6, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw, 9)) + chunk(b'IEND', b'')
 destination.with_suffix('.png').write_bytes(png)
-provenance = "source: tools/art/bake-cafe.py\ntool: Blender Cycles CPU original offline lighting\ndate: '2026-10-16'\nlicense: original\nauthor_role: artist\n"
+provenance = "source: tools/art/bake-cafe.py\ntool: Blender Cycles CPU original offline lighting\ndate: '2026-12-13'\nlicense: original\nauthor_role: artist\n"
 Path(str(destination.with_suffix('.png')) + '.prov.yaml').write_text(provenance)
 uv_bytes = np.concatenate(uv_arrays).astype('<f4').tobytes()
 checkpoint = destination.with_suffix('.hdr.npz')
@@ -242,7 +265,7 @@ for index, start in enumerate(range(0, len(encoded_png), 990000)):
     Path(str(path) + '.prov.yaml').write_text(provenance)
     chunk_paths.append(path.relative_to(destination.parent).as_posix())
 result = dict(signature=data['signature'], resolution=resolution, exposure=exposure,
-              excluded=['water-bowl', 'food-bowl', 'scoop'], primitives=primitives,
+              excluded=['water-bowl', 'food-bowl', 'scoop', 'bin-lid', 'exterior-pines'], primitives=primitives,
               uvFloat32Gzip=base64.b64encode(gzip.compress(uv_bytes, mtime=0)).decode(),
               pngChunks=chunk_paths, pngSha256=hashlib.sha256(png).hexdigest(), probes=probes,
               metadata=dict(tool='Blender ' + bpy.app.version_string + ' Cycles CPU', samples=samples,

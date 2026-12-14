@@ -66,7 +66,7 @@ export class Mover {
     this.#travelTick = true;
     this.#elapsed += dt;
     this.#still += dt;
-    if (Math.hypot(this.x - this.#anchorX, this.z - this.#anchorZ) > .12) {
+    if (!this.#queued && Math.hypot(this.x - this.#anchorX, this.z - this.#anchorZ) > .12) {
       this.#anchorX = this.x; this.#anchorZ = this.z;
       this.#still = 0; this.#nextCheck = behavior.traffic.replan;
     }

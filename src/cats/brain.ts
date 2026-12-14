@@ -1,10 +1,11 @@
-import behavior from '../../data/behavior.json' with { type: 'json' };
+import { behavior } from './locations.ts';
 import catalog from '../../data/animation-catalog.json' with { type: 'json' };
 import cats from '../../data/cats.json' with { type: 'json' };
 import type { Rng } from '../core/rng.ts';
 import { ROOM } from '../scenes/collision.ts';
 import { clear, reachable, walkable, type Waypoint } from '../scenes/navigation.ts';
 import { Mover, wrap } from './mover.ts';
+import { perkPlan, perkUtility, type Invitation } from './perk.ts';
 import { CatBlink } from './blink.ts';
 
 export type Need = keyof typeof behavior.needRise;
@@ -24,7 +25,7 @@ const NEEDS = Object.keys(behavior.needRise) as Need[];
 const PAIRS = behavior.pairs as Record<string, string>;
 export const pairOf = (a: string, b: string): string => PAIRS[`${a}|${b}`] ?? PAIRS[`${b}|${a}`] ?? 'neutral';
 const GOALS = ['rest', 'eat', 'drink', 'litter', 'groom', 'explore', 'window', 'perch', 'play', 'zoomies', 'seekPlayer', 'avoidPlayer', 'socialize', 'scratch'] as const;
-export type Goal = (typeof GOALS)[number];
+export type Goal = (typeof GOALS)[number] | 'perk';
 export type Zone = keyof typeof behavior.petting.zones;
 export type Reaction = 'content' | 'warning' | 'over';
 const C = (name: string): string => `cat.${name}`;
@@ -55,10 +56,31 @@ export class Brain {
     this.id = id; this.rng = rng; this.scale = scale;
     this.blink = new CatBlink(rng.fork('eyelids'));
     const cat = cats.cats.find(entry => entry.id === id)!;
-    this.traits = cat.traits; this.mover = new Mover(start, rng.range(-Math.PI, Math.PI), scale);
+    this.#responder = cat.catnipResponder; this.traits = cat.traits; this.mover = new Mover(start, rng.range(-Math.PI, Math.PI), scale);
     this.cap = rng.range(cat.maxAffinityRange[0]!, cat.maxAffinityRange[1]!); this.affinity = this.cap * rng.range(.1, .3);
     for (const need of NEEDS) this.needs[need] = rng.range(.1, .6);
     this.#think = rng.range(0, behavior.rethinkSeconds[1]!);
+  }
+  invitation: Invitation | null = null;
+  #answer: Invitation | null = null;
+  #aim = {x:0,z:0};
+  #responder = false;
+  readonly dirty = [false,false];
+  stress = 0;
+  tray = -1;
+  willing(kind: Invitation['kind']): boolean {
+    if (this.engaged || this.partner || this.wantsSpace || this.meter>=.6 || this.mover.y!==0 ||
+        (this.#cooldown.avoidHand??0)>0 || this.busy || (this.#committed && this.#plan.length)) return false;
+    if (kind==='catnip') return this.#responder && (this.#cooldown.nip??0)<=0;
+    if (kind==='lap') return this.affinity>=behavior.perk.lapBond && (this.#cooldown.lap??0)<=0;
+    return true;
+  }
+  watchRefill(station: 'food'|'water'): void {
+    const spot = behavior.spots[station], me = this.mover;
+    if (this.blink.sleeping || Math.hypot(spot.x-me.x,spot.z-me.z)>behavior.perk.refillRange ||
+        Math.cos(faceTo(me,spot)-me.yaw)<0 || !clear(me,spot,.05)) return;
+    this.affinity += (this.cap-this.affinity)*behavior.perk.refillBond;
+    this.#cooldown[station] = behavior.perk.refillSeconds;
   }
   partner: Brain | null = null;
   contact = false;
@@ -78,14 +100,20 @@ export class Brain {
     this.partner = null;
     this.mover.stop();
     this.#plan = plan; this.#fresh = true; this.goal = goal;
+    if (goal!=='litter' || !plan.length) this.tray = -1;
+    if (goal!=='perk' || !plan.length) this.#answer = null;
     // Perches, the litter box and deep sleep run to their end: no cat is left on a shelf or mid-nap.
-    this.#committed = COMMITTED.has(goal) || plan.some(step => step.kind === 'clip' && step.clip === C('rest.sleep_curl'));
+    this.#committed = (goal==='perk' && (this.#answer?.kind==='lap'||this.#answer?.kind==='catnip')) || COMMITTED.has(goal) || plan.some(step => step.kind === 'clip' && step.clip === C('rest.sleep_curl'));
   }
   step(dt: number, world: World): void {
     this.mover.begin(); this.pulses = this.#queued; this.#queued = [];
     for (const need of NEEDS) this.needs[need] = Math.min(1, this.needs[need] + behavior.needRise[need] * dt);
     for (const key in this.#cooldown) this.#cooldown[key]! -= dt;
     const me = this.mover;
+    const tuning = behavior.perk;
+    this.stress = this.dirty[0] || this.dirty[1] ? Math.min(1,this.stress+dt*tuning.stressRise) : Math.max(0,this.stress-dt*tuning.stressRecovery);
+    if (this.tray>=0 && this.dirty[this.tray] && this.#plan[0]?.kind==='go' && !this.#plan[0].direct) this.interrupt([], 'explore');
+    if (this.#answer && this.goal==='perk') this.#checkOffer();
     if (!this.engaged && !this.#plan.length && me.y === 0 && !walkable(me.x, me.z, me.radius)) {
       const floor = me.floorExit(world.cats.map(cat => cat.mover));
       if (floor) {
@@ -106,6 +134,23 @@ export class Brain {
     const relaxed = this.meter < .6 && (this.#petting || (this.action ? RESTING.has(this.action) || this.action === 'cat.social.head_rub' : !this.mover.moving));
     if (this.blink.step(dt, this.action === SLEEP ? 'asleep' : relaxed ? 'relaxed' : 'alert', this.pulses.includes(SLOW_BLINK))) this.pulses.push(SLOW_BLINK);
     this.#petting = false; this.#extra = []; this.strokeQuality = 0;
+  }
+  #checkOffer(): void {
+    const reply = this.#answer!, first = this.#plan[0];
+    if (reply.kind==='lap') {
+      if (reply===this.invitation && !this.wantsSpace && this.meter<.6) return;
+      // Finish an airborne jump. Once settled, stand up and take the reserved route down.
+      if (first?.kind==='jump' || this.action==='cat.move.land') return;
+      if (!this.mover.y) this.interrupt([], 'explore');
+      else if (first?.kind==='clip') { this.#plan.shift(); this.#fresh=true; }
+      return;
+    }
+    const expired = this.invitation!==reply || this.meter>=.6 || this.wantsSpace;
+    const moved = Math.hypot(reply.x-this.#aim.x,reply.z-this.#aim.z)>.45;
+    if (expired || (moved && !this.busy && this.#time>.25)) {
+      this.interrupt([], 'explore');
+      this.#think=0;
+    }
   }
   get wantsSpace(): boolean {
     const n = this.needs;
@@ -177,9 +222,10 @@ export class Brain {
     const n = this.needs, t = this.traits, near = world.player ? Math.hypot(world.player.x - this.mover.x, world.player.z - this.mover.z) : Infinity;
     switch (goal) {
       case 'rest': return n.energy * 1.1;
-      case 'eat': return n.hunger;
-      case 'drink': return n.thirst;
-      case 'litter': return world.cats.some(other => other !== this && other.goal === 'litter' && other.#plan.length) ? 0 : n.litter * (n.litter > .5 ? 1.2 : .5);
+      case 'perk': return this.invitation ? perkUtility(this,this.invitation,world) : 0;
+      case 'eat': return n.hunger + ((this.#cooldown.food??0)>0 ? .55 : 0);
+      case 'drink': return n.thirst + ((this.#cooldown.water??0)>0 ? .55 : 0);
+      case 'litter': return (this.dirty[0] && this.dirty[1]) || world.cats.some(other => other !== this && other.goal === 'litter' && other.#plan.length) ? 0 : n.litter * (n.litter > .5 ? 1.2 : .5);
       case 'groom': return n.grooming * .8;
       case 'explore': return .22 + t.boldness * .1;
       case 'window': return .14 + (1 - t.sociability) * .12;
@@ -203,6 +249,10 @@ export class Brain {
     for (const goal of GOALS) {
       const value = this.score(goal, world) + this.rng.range(-behavior.noise, behavior.noise) + (goal === this.goal && this.#plan.length ? behavior.inertia : 0);
       if (value > top) { top = value; best = goal; }
+    }
+    if (this.invitation) {
+      const score = this.score('perk',world);
+      if (score>0 && score+this.rng.range(-behavior.noise,behavior.noise)>top) best='perk';
     }
     if (best !== this.goal || !this.#plan.length) this.interrupt(this.#build(best, world), best);
   }
@@ -293,6 +343,12 @@ export class Brain {
   #build(goal: Goal, world: World): Step[] {
     const r = this.rng, s = behavior.spots, me = this.mover, ears = [C('layer.ears_forward')], happyTail = [C(this.affinity > .5 ? 'layer.tail_up' : 'layer.tail_flick')];
     switch (goal) {
+      case 'perk': {
+        const offer = this.invitation;
+        if (!offer) return [];
+        this.#answer=offer; this.#aim.x=offer.x; this.#aim.z=offer.z;
+        return perkPlan(this,offer,world,offer.kind==='catnip'?this.#spot(2,5):me);
+      }
       case 'rest': {
         const e = this.needs.energy, plan: Step[] = [];
         // Cats often knead their spot before settling into a real sleep.
@@ -311,10 +367,10 @@ export class Brain {
       }
       case 'litter': {
         // Keep both the tray and its single exit free until the visitor returns to the floor.
-        const free = behavior.litter.filter(box => !world.cats.some(other => other !== this &&
+        const free = behavior.litter.filter((box,i) => !this.dirty[i] && !world.cats.some(other => other !== this &&
           Math.hypot(other.mover.x - box.x, other.mover.z - box.z) < .65));
         if (!free.length) return [{ kind: 'clip', clip: C('rest.sit_idle'), seconds: 2 }];
-        const box = r.pick(free);
+        const box = r.pick(free); this.tray=behavior.litter.indexOf(box);
         return [{ kind: 'go', to: box.from, gait: 'walk' }, { kind: 'go', to: box, gait: 'walk', direct: true }, { kind: 'face', yaw: box.yaw },
           { kind: 'clip', clip: C('care.litter_dig') }, { kind: 'clip', clip: C('care.litter_squat'), seconds: r.range(4, 6), satisfy: { litter: .25 } }, { kind: 'clip', clip: C('care.litter_cover') },
           { kind: 'go', to: box.from, gait: 'walk', direct: true }];
@@ -368,7 +424,14 @@ export class Brain {
     if (fresh) { this.#fresh = false; this.#time = 0; this.actionId++; }
     this.#time += dt;
     const satisfy = (rates?: Satisfy): void => { for (const need in rates) this.needs[need as Need] = Math.max(0, this.needs[need as Need] - rates[need as Need]! * dt); };
-    const next = (): void => { this.#plan.shift(); this.#fresh = true; if (!this.#plan.length) this.#think = 0; };
+    const next = (): void => {
+      this.#plan.shift(); this.#fresh = true;
+      if (!this.#plan.length) {
+        this.#think = 0; this.tray=-1;
+        if (this.#answer?.kind==='lap') this.#cooldown.lap=behavior.perk.lapCooldown;
+        this.#answer=null;
+      }
+    };
     switch (step.kind) {
       case 'go':
         if (fresh) { if (!me.goTo(step.to, step.speed ?? behavior.gaitSpeed[step.gait] * this.scale, step.direct)) { this.interrupt([]); return; } this.pulses.push(C('loco.start')); }
@@ -384,7 +447,12 @@ export class Brain {
           this.action = null; this.layers = [];
           return;
         }
-        me.step(dt); this.action = me.speed > .01 ? step.clip ?? null : null; this.layers = step.layers ?? []; satisfy(step.satisfy);
+        me.step(dt);
+        if (step.direct && this.tray>=0) {
+          const lip=behavior.litter[this.tray]!.x-.39;
+          me.y=Math.max(0,Math.min(1,(me.x-lip+.13)/.23))*.063;
+        }
+        this.action = me.speed > .01 ? step.clip ?? null : null; this.layers = step.layers ?? []; satisfy(step.satisfy);
         if (!me.moving) { this.pulses.push(C('loco.stop')); next(); }
         return;
       case 'face': {
@@ -395,6 +463,15 @@ export class Brain {
         return;
       }
       case 'clip': {
+        if (fresh && this.#answer) {
+          const reply=this.#answer;
+          if (step.clip==='cat.perk.catnip_sniff' && !reply.tasted.includes(this.id)) reply.tasted.push(this.id);
+          if (step.clip==='cat.perk.catnip_roll') this.#cooldown.nip = behavior.perk.catnipPause;
+          if (step.clip==='cat.perk.toy_catch' || step.clip==='cat.perk.feather_catch' ||
+              step.clip==='cat.perk.laser_pounce' || step.clip==='cat.perk.feather_bat' || step.clip==='cat.perk.catnip_lick') {
+            this.affinity+=(this.cap-this.affinity)*behavior.perk.playBond;
+          }
+        }
         if (fresh && step.pulse) this.pulses.push(...step.pulse);
         this.action = step.clip; this.layers = step.layers ?? []; satisfy(step.satisfy);
         if (RESTING.has(step.clip)) this.#ambient(dt);
