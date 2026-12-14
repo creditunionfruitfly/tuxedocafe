@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import YAML from 'yaml';
+import { activityCaptions, activityRate, renderActivity } from '../../audio/tranquility.ts';
 import { checkSidecar } from '../provenance/sidecar.ts';
 import { inspectMidi } from './midi.ts';
 import { inspectSoundfont } from './soundfont.ts';
@@ -35,6 +36,29 @@ function provenance(file: string, owner = false): void {
     assert(sidecar.license === 'elevenlabs-paid' && sidecar.author_role === 'owner', `${file}: cat recordings require owner / elevenlabs-paid provenance`);
   }
 }
+
+check('café activities', () => {
+  let bytes = 0;
+  const events = ['tap','kibble','scoop','bin','espresso','sip','book','purchase','reward','bell','catch','nip'];
+  for (const key of events) {
+    const mono = renderActivity(key);
+    assert(mono !== null && !!activityCaptions[key], key + ': missing activity audio or caption');
+    bytes += mono.byteLength;
+    // Four simultaneous cues must still leave room on the effects bus.
+    let peak = 0, energy = 0, max = 0;
+    const window = Math.round(activityRate * .4);
+    for (let i = 0; i < mono.length; i++) {
+      peak = Math.max(peak, Math.abs(mono[i]!));
+      energy += mono[i]! ** 2 - (mono[i-window] ?? 0) ** 2;
+      max = Math.max(max, energy / window);
+    }
+    assert(peak < .3 && max > .0001 && max < .003, key + ': unexpected peak or 400 ms RMS');
+    assert(mono[0] === 0 && mono.at(-1) === 0, key + ': abrupt start or end');
+  }
+  assert(renderActivity('cat.meow') === null, 'Activity foley may only render its own events');
+  assert(bytes < 1.5 * 1024 ** 2, 'Activity foley exceeds the decoded memory allowance');
+  console.log('Café activities: ' + events.length + ' original cues, ' + bytes + ' bytes decoded.');
+});
 
 check('cue manifest', () => {
   const raw = json('audio/cues.json');
