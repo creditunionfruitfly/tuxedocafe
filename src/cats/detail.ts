@@ -54,7 +54,10 @@ export function castDetail(cats: Resident[], source: Object3D | undefined, maps:
         else if (item.near) item.distance -= .18;
       }
       entries.sort((a,b) => a.distance - b.distance);
-      let slots = maxNear;
+      // The fitting camera stays close to one coat. Let background residents
+      // keep moving on the distant rig and defer their optional texture uploads.
+      const fitting = focused?.brain.walk?.phase === 'fitting';
+      let slots = fitting ? Math.min(maxNear, 1) : maxNear;
       for (const item of entries) {
         const { cat, close, far, morphs, body } = item;
         const near = item.near = item.visible && (tier === 'ultra' || item.distance < 2.8) && slots-- > 0;
