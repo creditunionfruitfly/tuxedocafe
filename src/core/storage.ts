@@ -26,7 +26,10 @@ export class SaveStore<T extends SavedState> {
     if(!raw)return false;
     try{
       const record=JSON.parse(raw) as SavedState;
-      return Number.isSafeInteger(record.__tuxStorageRevision)&&Number(record.__tuxStorageRevision)>revision;
+      if (!Number.isSafeInteger(record.__tuxStorageRevision) || Number(record.__tuxStorageRevision) <= revision) return false;
+      // An unreadable record is handled by load's backup path, not a live tab.
+      migrateSave(record, this.fresh().schemaVersion, this.migrations);
+      return true;
     }catch{return false;}
   }
   #conflict():void{
