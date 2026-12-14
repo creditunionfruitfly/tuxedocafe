@@ -165,9 +165,9 @@ def ridge(y,points):
         m1=(d[1]-b[1])/(d[0]-b[0])*span if (c[1]-b[1])*(d[1]-c[1])>0 else 0
         return mix(b[1],c[1],smooth(t))+t*(1-t)*(m0*(1-t)-m1*t)
 
-bridge=[(1522,0),(1524,2.8),(1526,8),(1529,15.2),(1532,20.2),(1535,21.55),
-        (1539,21.15),(1545,18.3),(1551,15.5),(1557,11.9),(1565,7.7),(1573,3.4),(1585,0)]
-nose_width=[(1522,3.8),(1526,4.9),(1530,7.1),(1535,9.5),(1539,9.6),(1546,8.7),(1565,8.5),(1582,12)]
+bridge=[(1522,0),(1524,2.8),(1526,8),(1529,15.2),(1532,19.2),(1535,20.2),
+        (1539,20.1),(1545,17.6),(1551,15.5),(1557,11.9),(1565,7.7),(1573,3.4),(1585,0)]
+nose_width=[(1522,3.8),(1526,4.9),(1530,8.1),(1535,11.7),(1539,11.3),(1546,9.6),(1565,9.1),(1582,12)]
 
 def faceShape(x,y,z):
     a=abs(x)
@@ -177,15 +177,15 @@ def faceShape(x,y,z):
         -1.65*G(a,y,0,1575,13,9))
     # Each malar pad rises towards the ear. Leave a hollow below the cheekbone
     # and taper the volume towards the upper lip, without inflating the temple.
-    dz+=(10.1*G(a,y,44,1546+(a-44)*.24,21,19)+4.0*G(a,y,30,1532,17,22)
-        +5.1*G(a,y,54,1524,13,23)-1.8*G(a,y,49,1510,17,14)
+    dz+=(9.5*G(a,y,44,1546+(a-44)*.24,23,21)+4.0*G(a,y,30,1532,17,22)
+        +5.1*G(a,y,54,1524,13,23)-1.1*G(a,y,49,1510,17,14)
         +1.8*G(a,y,29,1555,12,5)+.5*G(x,y,39,1545,13,16))
     # Narrow, rounded tip, distinct lateral wings and undercut nostril openings.
     if 1522<y<1585:
         w=ridge(y,nose_width)
-        dz+=ridge(y,bridge)*exp(-(a/w)**2.25)
-    dz+=(9.3*G(a,y,12,1532.7,5.2,6.3)
-        -5.4*G(a,y,8.2,1528.4,3.2,2.3)-2.2*G(a,y,16.8,1533,2.6,6.3)
+        dz+=ridge(y,bridge)*exp(-(a/w)**2.48)
+    dz+=(7.1*G(a,y,12.5,1532.7,5.35,6.6)
+        -5.4*G(a,y,8.2,1528.4,3.2,2.3)-1.55*G(a,y,17.7,1533,3.8,7.3)
         +1.45*G(a,y,0,1527,3.5,4.7))
     # The maxilla supports both lip rolls. Soften the turn into the chin below.
     dz+=(7.6*G(a,y,0,1509,32,26)+1.4*G(a,y,0,1531,21,14)+1.6*G(a,y,0,1499,17,7)
@@ -193,6 +193,12 @@ def faceShape(x,y,z):
         +2.35*G(a,y,0,1509,18,6)-2.8*G(a,y,25,1509,5,7)
         -1.0*G(a,y,0,1492,17,4)+6.7*G(a,y,0,1479,23,11)
         +1.8*G(a,y,27,1483,15,12))
+    # Buccal volume continues from the zygomatic arch into the cheeks.
+    # Flattening the front of the maxilla slightly widens the upper lip
+    # in plan view without losing the projection seen in profile.
+    dz+=(6.8*G(a,y,45,1519,21,25)+4.5*G(a,y,29,1505,19,17)
+        +2.95*G(a,y,13,1508,11,13)+2.8*G(a,y,24,1485,20,17)
+        +2.8*G(a,y,54,1546,14,14)+1.3*G(a,y,20,1530,10,13))
     return z+dz
 
 def mimics(x,y,z):
@@ -216,8 +222,8 @@ def mimics(x,y,z):
 
 # External facial contour. Coordinates track the front and profile guides.
 head=[
- (1459,3,3,67),(1462,23,30,50),(1467,34,46,39),(1475,45,62,26),
- (1481,50,70,19),(1490,56,79,11),(1510,64,89,4),(1531,69,95,-2),
+ (1459,3,3,67),(1462,24,30,50),(1467,36,46,39),(1475,47,62,26),
+ (1481,52,70,19),(1490,58,79,11),(1510,66,89,4),(1531,71,95,-2),
  (1550,73,97,-4),(1568,74,96,-4),(1586,73,96,-6),(1606,73,97,-8),
  (1630,71,95,-10),(1650,62,86,-10),(1666,48,62,-9),(1679,22,31,-9),(1682,3,4,-10)]
 curves=[[(p[0],p[i]) for p in head] for i in (1,2,3)]
@@ -248,6 +254,11 @@ def sculpt():
             a=(h*(1-concentration)+h**3*concentration)*pi/2 if front else pi/2+pi*u
             x=rx*sin(a);z+=rz*cos(a)
             if front:z=mix(z,faceShape(x,y,z),smooth(cos(a)*3))
+            # Keep the scalp behind the hair cap at the temple, including
+            # between the widely spaced edge loops on the Low tier.
+            crown=smooth((y-1572)/56)*smooth((abs(x)-28)/26)
+            x*=1-.101*crown
+            if front:z-=6.2*crown*smooth(cos(a)*3)
             if not front:z+=14*G(x,y,0,1624,46,40)*smooth(-cos(a)*2)
             m.point((x,y,z),"face" if front else "skin","Head",(x+90)/180,(y-1450)/240,mimics(x,y,z) if front else {})
         m.grid(N(68,52,38,26) if front else N(18,12,10,8),len(ringsY)-1,point)
@@ -356,58 +367,88 @@ def hair():
     global m
     m=body
     # Cranial cap with a high widow's peak. The hairline recedes to the nape behind the ears.
+    def round_temple(p):
+        # Oval perimeter in plan. Recede the temples softly under the
+        # leading curl, with softer volume towards the ears.
+        x,y,z=p
+        forehead=smooth((z-6)/52)*smooth((y-1546)/52)
+        temple=smooth((abs(x)-19)/53)*forehead
+        return (x*(1-.04*temple),y+2.8*temple,z-5.6*temple)
     def cap(a,v):
         o=abs(a)
-        start=np.interp(o,[0,.15,.43,.73,1.06,1.35,1.68,pi],[.65,.71,.73,.65,.38,-.08,-.61,-.97])
+        start=ridge(o,[(0,.69),(.22,.70),(.44,.67),(.73,.53),(1.06,.24),(1.35,-.08),(1.68,-.61),(pi,-.97)])
         angle=mix(start,pi/2-.006,v)
-        x=85*cos(angle)*sin(a)
-        z=111*cos(angle)*cos(a)-9
-        y=1575+122*sin(angle)
+        x=83*cos(angle)*sin(a)
+        z=112*cos(angle)*cos(a)-9+7.1*max(0,cos(a))**2*(1-v)**2
+        y=1575+119*sin(angle)
         # Sink the hairline into the scalp. Leave the outer sweep loose near the part.
         root=(1-smooth(v*5))*smooth((o-1.15)/.55)
-        return (x*(1-.14*root),y+root*18,z*(1-.27*root))
+        return round_temple((x*(1-.14*root),y+root*18,z*(1-.27*root)))
     def point(u,v,i,j):
         a=(u-.5)*2*pi
         m.point(cap(a,v),"hair","Head",u,v)
-    m.grid(N(42,30,22,16),N(10,8,6,4),point)
+    m.grid(N(44,32,24,20),N(11,9,7,6),point)
     rand=random.Random(4724)
     for s,l in SIDES:
-        locks=len(m.p)
-        # Layered swept locks, radiating from the part and gathered asymmetrically.
-        count=N(14,9,7,6)
-        for i in range(count):
-            t=i/(count-1);w=1-t
-            shade=rand.uniform(.1,.67)
-            h=rand.uniform(-3,3)
-            rows=[(s*.05,1658+40*sin(t*2.05),76-139*t,7,7),
-                  (s*(23+9*t),1667+27*sin(t*2.2)+h+s*2,69-130*t,12,9),
-                  (s*(48+8*t),1651+25*sin(t*2.7)+h+s*3,52-128*t,15,11),
-                  (s*(65+5*w),1620+33*t+h+s*4,36-115*t,15,11),
-                  (s*(79-18*t),1593+35*t+h,7-105*t,14,11),
-                  (s*(72-34*t),1572+18*t,-50-61*t,14,9),
-                  (s*(48-25*t)-16,1552+4*t,-94-18*t,10,7),
-                  (-36+s*8,1540,-117,2,2)]
-            rope("hair","Head",rows,N(8,6,5,4),N(3,3,2,1),(s*.4,.9,.1),shade=(shade,shade+.29))
-        for i in range(N(7,5,3,2)):
-            t=i*.88
-            rows=[(s*1.4,1653,77,1.3),(s*(26+t),1653+s*2,75-t,6.2),
-                  (s*(50+t),1627+s*3,66-t,6.4),(s*(63+t),1599,54,5),
-                  (s*64,1574,38,3),(s*(45+t),1551,0,.2)]
-            rope("hair","Head",rows,N(7,6,4,4),N(3,2,1,1))
-        # Shape the section to the cranial dome. Strand tips turn under the
-        # temple rather than jutting squarely past it when seen from above.
-        def smooth_lock(p):
-            x,y,z=p
-            v=np.array([x/85,(y-1576)/123,(z+11)/111])
-            distance=np.linalg.norm(v)
-            q=smooth((y-1551)/71)
-            scale=mix(1,1/max(.96,distance)**.60,q)
-            # Broad taper in plan view, with a soft asymmetric side part.
-            fringe=G(abs(x),y,65,1607,21,26)*smooth((z+22)/44)
-            z-=6*fringe
-            x*=1-.045*fringe
-            return (x*scale,1576+(y-1576)*scale,z*scale+11*(scale-1))
-        for j in range(locks,len(m.p)):m.p[j]=smooth_lock(m.p[j])
+        # A continuous sweep from the curved side part over the temporal
+        # ridge to the bun. Guides form a rounded shell in plan as well as
+        # elevation. Perturb the strand direction, not the circumference.
+        def sweep(u,v,lift=0):
+            t=2.29*u+.65
+            part=-.172+.19*u+.047*sin(6*u)+.009*sin(22*u)
+            wave=sin(pi*u)
+            w=1-u
+            guides=[
+                (part,sin(t),cos(t)),
+                (part*w+s*.4*w**.66,.73+.16*wave-.41*u,.81-1.8*u),
+                (s*.71*w**.71-.075*w,.55+.14*wave-.34*u,.65-1.65*u),
+                (s*.90*w**.78-.04*w,.26+.21*wave-.20*u,.42-1.46*u),
+                (s*.98*w**.95,.025+.34*wave,.13-1.17*u),
+                (s*.83*w-.062,-.13+.31*wave,-.58-.49*u),
+                (s*.5*w-.16,-.21+.18*wave,-.84-.18*u),
+                (s*.12*w-.28,-.28+.05*wave,-1)]
+            h=v*7
+            j=min(6,int(h));k=h-j
+            a,b,c,d=[np.array(guides[ii]) for ii in (max(0,j-1),j,j+1,min(7,j+2))]
+            q=unit(b+.5*k*((c-a)+k*((2*a-5*b+4*c-d)+k*(-a+3*b-3*c+d))))
+            line=u+.015*sin(8*v+u*7+s*2)+.012*sin(4*v+u*18)
+            parting=1-smooth(v/.112)
+            puff=2.4+4.1*sin(pi*v)+2.1*sin(5.3*u+6.7*v+s)*sin(pi*v)
+            puff+=(1.35*sin(43*line+.3*s)+.58*sin(78*line+s))*(1-parting)
+            puff+=1.15*sin(15*v+u*7+s)*sin(pi*u)
+            puff-=2.6*parting+1.35*(1-smooth(u*18))
+            puff+=lift+3.1*max(0,q[2])**2*(1-smooth(u/.55))
+            x=q[0]*(81+puff-3.5*G(u,v,.11,.53,.3,.23))
+            y=1576+q[1]*(119+puff)
+            z=-10+q[2]*(109+puff)+9.7*max(0,q[2])**2
+            return round_temple((x,y,z))
+        def lock(u,v,i,j):
+            p=sweep(u,v)
+            # UV follows the grain from the part toward the knot.
+            m.point(p,"hair","Head",.05+.9*u+.013*sin(v*6+u*10),v)
+        m.grid(N(69,44,26,17),N(33,23,15,12),lock,s>0)
+        # A small number of lifted accents. Taper both roots and tips into
+        # the surface rather than exposing tube ends at the hairline.
+        for i in range(N(14,8,4,1)):
+            t=(i+rand.uniform(.3,.75))/N(14,8,4,1)
+            phase=rand.uniform(0,pi*2)
+            pathrows=[]
+            steps=N(22,16,11,8)
+            for j in range(steps+1):
+                f=j/steps
+                v=.05+.9*f
+                env=sin(pi*f)**.64
+                x,y,z=sweep(t+.021*sin(f*6+phase),v,-3.3+4.6*env)
+                pathrows.append((x,y,z,.35+4*env,1.35*env+.1))
+            rope("hair","Head",pathrows,N(5,4,4,3),shade=(.2,.57))
+        for i in range(N(4,3,2,1)):
+            offset=i*1.3
+            rows=[(-13+s*.2,1651,76,2),(-13+s*(17+offset),1655+s*3,78-offset,5.9),
+                  (s*(43+offset)-3,1636+s*4,67-offset,6.6),(s*(60+offset),1609,54,5.6),
+                  (s*64,1580,35,3),(s*49,1558,13,.3)]
+            start=len(m.p)
+            rope("hair","Head",rows,N(8,6,5,4),N(4,3,2,1))
+            for n in range(start,len(m.p)):m.p[n]=round_temple(m.p[n])
         def curl(x,y,z):
             root="Curl"+l
             return bind("Head",root+"1",smooth((1614-y)/50)) if y>1550 else bind(root+"1",root+"2",smooth((1550-y)/63))
@@ -415,40 +456,29 @@ def hair():
             t=rand.uniform(-4,4)
             k=1 if i==0 else rand.uniform(.14,.45)
             q=rand.uniform(-9,11)
-            rope("hair",curl,[(s*57,1616,55,3.3*k),(s*(65+t),1586,52,4*k),(s*(72+t),1550,49+q,3.1*k),
+            rope("hair",curl,[(s*54,1616,56,3.3*k),(s*(65+t),1586,52,4*k),(s*(72+t),1550,49+q,3.1*k),
                   (s*(82+t),1520+q,61,2.6*k),(s*(77+t),1496+q,70+q,2*k),(s*(67+t),1474+q,58+q,k),
                   (s*(71+t),1452+q,55+q,.12)],N(6,5,4,3),N(4,3,2,1))
-        locks=len(m.p)
-        for i in range(N(13,9,6,2)):
-            t=rand.uniform(0,10)
-            rope("hair","Head",[(s*1.1,1653+t*.27,76+t*.31,.44),(s*(20+t),1652+t*.4+s*2,79-t*.25,.63),
-                 (s*(45+t),1632+t*.55+s*3,69-t*.4,.63),(s*(62+t),1606,58-t*.4,.53),(s*79,1582,46,.14)],
-                 3,N(4,3,2,1))
-        for j in range(locks,len(m.p)):m.p[j]=smooth_lock(m.p[j])
-        for i in range(N(22,8,2,0)):
-            a=rand.uniform(.23,1.75)*s
+        # Sparse hairs leave and re-enter the flow on staggered arcs.
+        for i in range(N(13,6,2,0)):
+            t=rand.uniform(.021,.81)
+            phase=rand.uniform(0,pi*2)
+            start=rand.uniform(.02,.43)
+            span=rand.uniform(.23,.49)
             rows=[]
-            for j in range(9):
-                t=j/8
-                x,y,z=cap(a+t*s*.49,min(1,.7*(1-t)))
-                r=1+.09*sin(pi*t)
-                rows.append((x*r,y+sin(t*pi)*12,z*r,.39*(1-t)+.08))
-            rope("hair","Head",rows,3)
+            steps=N(17,13,10,7)
+            for j in range(steps+1):
+                f=j/steps
+                env=sin(pi*f)
+                x,y,z=sweep(t+.017*sin(4*f+phase),start+f*span,-2.1+env*(5.8+1.8*sin(phase+f*5)))
+                rows.append((x,y,z,.09+.17*env))
+            rope("hair","Head",rows,3,shade=(.23,.33))
         for i in range(N(8,7,4,2)):
             t=i/N(8,7,4,2)
             rope("hair","Head",[(s*(46-37*t),1519-16*t,-27-15*t,2,2),
                 (s*(57-40*t),1525-19*t,-52-22*t,9,7),
                 (s*(42-39*t),1537-9*t,-89-9*t,10,7),
                 (-28+s*7,1543,-119,4,3)],N(6,5,4,3),N(2,2,1,1))
-        locks=len(m.p)
-        for j in range(N(7,6,4,2)):
-            u=j/N(7,6,4,2)
-            rope("hair","Head",[(s*2,1690-19*u,-23-44*u,6,6),
-                 (s*(22+8*u),1687-25*u,-52-28*u,14,10),
-                 (s*(44-36*u),1650-34*u,-91-22*u,15,10),
-                 (s*(35-36*u),1594-30*u,-116,14,10),
-                 (-22+s*9,1554,-127,5,4)],N(7,6,5,4),N(3,2,1,1))
-        for j in range(locks,len(m.p)):m.p[j]=smooth_lock(m.p[j])
     # Low bun with loose loops, elastic and a plait falling onto the left shoulder blade.
     egg("hair","Head",(-32,1543,-122),(51,47,47),N(20,16,12,8))
     for i in range(N(12,9,6,4)):
@@ -479,7 +509,13 @@ def hair():
 def arm(s,l):
     up="UpperArm"+l; fore="Forearm"+l;hand="Hand"+l
     def weight(x,y,z):
-        if y>=1230:return bind(up,"Shoulder"+l,.49*smooth((y-1260)/110))
+        if y>=1230:
+            # Anchor the proximal sleeve to the clavicle and the medial
+            # shoulder cap to the torso as the arm swings underneath it.
+            cap=smooth((y-1255)/112)
+            inner=smooth((245-abs(x))/87)
+            shoulder=cap*(.42+.58*inner)
+            return {up:1-shoulder,"Shoulder"+l:shoulder*.35,"Chest":shoulder*.65}
         if y>910:return bind(up,fore,smooth((1105-y)/113))
         return bind(fore,hand,smooth((856-y)/78))
     def sleeve(p,a,v):
@@ -492,8 +528,8 @@ def arm(s,l):
             (249,1036,9,59,63),(249,1040,5,54,57)]
     rows=[(247,1015,5,49,55),(246,1038,4,61,64),(244,1051,1,63,68),
           (241,1066,-1,56,62),(238,1081,-3,60,67),(233,1104,-2,57,61),
-          (224,1140,0,55,60),(208,1228,0,58,63),(187,1296,0,62,69),
-          (179,1331,0,58,66),(168,1352,0,48,56),(156,1371,0,25,38),(148,1375,0,4,10)]
+          (224,1140,0,55,60),(208,1228,0,58,63),(181,1296,0,68,69),
+          (170,1331,0,64,66),(156,1351,0,55,56),(136,1367,0,33,37),(119,1371,0,5,9)]
     if lod==3:rows=rows[::2]
     shape("cream",rows,sleeve)
     shape("cream",rolled,sleeve)

@@ -93,13 +93,17 @@ def atlas(n):
             height=-.5*np.maximum(0,np.cos(10*np.pi*x))**12
             rough=136
         elif t=="hair":
-            fill([154,15,20])
-            f=x*530+np.sin(y*4)*2.3+.23*a
-            height=.7*np.sin(f)+.32*np.cos(f*1.73)
-            mask=21*height+5*a+4*c
-            tint(.46+.34*np.cos(f*.14)+.18*np.sin(x*28+y),[97,8,19])
-            tint(.39*np.maximum(0,np.cos(.26*f)+.15*np.sin(f*.4)),[216,41,24])
-            rough=137+13*height
+            fill([137,15,23])
+            # Fine copper fibres follow the UV direction. Broad highlights
+            # come from the curved mesh rather than periodic painted stripes.
+            drift=x+.0038*np.sin(y*6+x*13)+.0016*a
+            pigment=rng.normal(0,1,n)
+            lines=np.interp(drift,uv,pigment)
+            height=.22*lines+.06*c
+            mask=9.4*lines+2.6*b+2.3*c
+            tint(.38*(1-y)**6+.22*y**4+.16*np.maximum(0,a),[76,7,17])
+            tint(.13*np.maximum(0,a)+.08*np.maximum(0,b),[217,49,29])
+            rough=166+7*height
         elif t=="cream":
             fill([233,219,197])
             u=x*2*np.pi*64
