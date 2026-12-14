@@ -34,7 +34,7 @@ runs:
             sudo apt-get update
             sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libfuse2t64;;
           android)
-            sdkmanager 'ndk;27.2.12479018' 'build-tools;35.0.0' 'platforms;android-36'
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'ndk;27.2.12479018' 'build-tools;35.0.0' 'platforms;android-36'
             echo "NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
             rustup target add aarch64-linux-android x86_64-linux-android armv7-linux-androideabi i686-linux-android;;
         esac

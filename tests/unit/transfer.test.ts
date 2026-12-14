@@ -72,3 +72,26 @@ it('keeps newer visits safe when a stale tab previews a backup before importing'
   await expect(stale.replace('visit',named(),named())).rejects.toThrow();
   expect((await stale.load('visit')).ledger.cash).toBe(23);
 });
+
+it.each([true,false])('rolls back a failed fallback import with prior recovery %s',async hasBackup=>{
+  const key = storageKey('test','visit');
+  const backupKey = key+':recovery';
+  const values = new Map([[key,JSON.stringify(named())]]);
+  if (hasBackup) values.set(backupKey,JSON.stringify(freshVisit()));
+  const before = new Map(values);
+  let writes = 0;
+  const store = new SaveStore('test',{
+    getItem:key=>values.get(key)??null,
+    setItem:(key,raw)=>{
+      if (++writes===2) throw new DOMException('Storage full','QuotaExceededError');
+      values.set(key,raw);
+    },
+    removeItem:key=>{values.delete(key);},
+  },freshVisit,visitMigrations);
+  await expect(store.replace('visit',named(),freshVisit())).rejects.toMatchObject({name:'QuotaExceededError'});
+  expect(values).toEqual(before);
+  const continued = named();
+  continued.ledger.cash = 15;
+  await store.save('visit',continued);
+  expect((await store.load('visit')).ledger.cash).toBe(15);
+});

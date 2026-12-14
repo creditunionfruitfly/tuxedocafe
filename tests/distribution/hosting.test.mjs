@@ -10,6 +10,8 @@ const base = process.env.VITE_BASE || '/tuxedocafe/';
 let paused = true, update = false;
 const version = readFileSync('dist/version.json','utf8');
 const hash = data => createHash('sha256').update(data).digest('hex');
+const oldChunk = readFileSync('dist/sw.js','utf8').match(/bundle\/downtown-[\w-]+\.js/)[0];
+const newChunk = 'bundle/downtown-replaced.js';
 const types = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json',
   '.webmanifest':'application/manifest+json','.wasm':'application/wasm','.png':'image/png','.webp':'image/webp'};
 const server = createServer((req,res) => {
@@ -23,8 +25,8 @@ const server = createServer((req,res) => {
   const file = path.slice(embed?'/uploads/731/'.length:base.length) || 'index.html';
   if (file === 'notices.txt' && paused) return res.writeHead(503).end();
   try {
-    let data = readFileSync((embed?'candidate/itch/':'dist/')+file);
-    if (update && file==='sw.js') data = data.toString().replace(hash(version),hash(version+' '));
+    let data = readFileSync((embed?'candidate/itch/':'dist/')+(file===newChunk ? oldChunk : file));
+    if (update && file==='sw.js') data = data.toString().replace(oldChunk,newChunk).replace(hash(version),hash(version+' '));
     if (update && file==='version.json') data = version+' ';
     res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream','Cache-Control':'no-store'}).end(data);
   } catch { res.writeHead(404).end(); }
@@ -32,7 +34,7 @@ const server = createServer((req,res) => {
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const origin = 'http://127.0.0.1:'+server.address().port;
 after(()=>server.close());
-const browser = await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const browser = await chromium.launch(process.env.HARDWARE_GL==='1'?{channel:'chromium',args:['--enable-gpu','--use-angle=metal']}:{args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 after(()=>browser.close());
 
 test('HTML5 runs below an arbitrary upload path in a frame with no offline worker',async()=>{
@@ -72,8 +74,10 @@ test('interrupted installation resumes, a broken update keeps the old cache, a c
   assert.ok((await keys()).includes(installed[0]));
   paused=false;
   await refresh();
-  await page.waitForFunction(async old=>{const k=await globalThis.caches.keys();return k.length===1&&!k.includes(old);},installed[0]);
+  await page.waitForFunction(async path=>!!await globalThis.caches.match(path),base+newChunk);
+  await waitFor('Ready to play offline');
   await page.context().setOffline(true);
+  assert.ok(await page.evaluate(async path=>(await fetch(path)).ok,base+oldChunk));
   await page.reload();
   await page.locator('body[data-ready=true]').waitFor();
   await page.locator('#start').click();

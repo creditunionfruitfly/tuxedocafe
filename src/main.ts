@@ -49,6 +49,13 @@ import { mountTransfer } from './ui/transfer.ts';
 import { mountCatView } from './ui/cat-view.ts';
 async function boot():Promise<void>{
 const body=document.body,bus=new EventBus();
+const stage = (label:string):void => {
+  if (buildInfo.channel !== 'native') return;
+  body.dataset.startup = label;
+  const start = document.querySelector<HTMLButtonElement>('#start')!;
+  start.textContent = label || (visit.profile ? 'Continue your visit' : 'Step inside');
+};
+stage('Opening your visit…');
 const stamp=document.querySelector<HTMLElement>('#build-stamp');if(stamp)stamp.textContent=formatStamp(buildInfo);
 const flags=parseFlags(buildInfo.flags,location.search,console.warn,cafeDefaults);body.dataset.flags=[...flags].join(',');
 const study=lookdev==='harness',unleashed=study||flags.has('unleashed');
@@ -85,12 +92,16 @@ const failBoot=(error:unknown):void=>{
     panel.querySelector('p')!.textContent = 'Please check your connection and try again. Your saved visit is still here.';
     window.dispatchEvent(new Event('cafe:asset-error'));
   }
+  if (buildInfo.channel === 'native') {
+    panel.querySelector('p')!.textContent = body.dataset.startup+' '+String(error).slice(0,180);
+  }
   panel.querySelector('button')!.onclick = () => location.reload();
   panel.hidden = false;
   body.dataset.ready = 'unsupported';
   console.warn('Café loading failed',error);
 };
 try {
+  stage('Preparing graphics…');
   let redraw=true;
   const canvas=document.querySelector<HTMLCanvasElement>('#view')!,display=createRenderer(canvas),cafe=createCafe(display.renderer,{lifebreather,invalidate:()=>{redraw=true;},timeMinutes:()=>visit.settings.timeMinutes}),{scene,camera}=cafe;
   rendererReady=true;const player=new Player(),holding=new HoldDrag(),water=new TapFill();water.completed=visit.waterDone;
@@ -183,6 +194,7 @@ try {
       }).catch(()=>{body.dataset.maven='unavailable';});
     }
     const start=document.querySelector<HTMLButtonElement>('#start')!;
+    stage('');
     start.disabled=false;start.setAttribute('aria-busy','false');body.dataset.ready='true';
     if(study)start.click();
   };
@@ -404,9 +416,11 @@ try {
       void save();bus.emit('notice',{text:'That SoundFont could not load. Please try again.'});
     });
   });
+  stage('Opening the café…');
   const roomReady=cafe.load(tier),handLoader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const loadResidents=async():Promise<Cast|undefined>=>{
     if(!lifebreather&&!flags.has('cats'))return;
+    stage('Waking the regulars…');
     try{return await loadCast(tier,createRng('cafe'),display.renderer,lifebreather);}
     catch(error){console.warn('The cats could not load',error);if(lifebreather)throw error;return;}
   };
@@ -435,12 +449,15 @@ try {
   }
   // The first render skips the hidden hand. Compile every scene material before
   // input starts so the first reach cannot stall hover dwell or a floor tap.
+  stage('Preparing lighting…');
   await display.compileAsync(scene,camera);
   // render() submits work; a fence also waits for the first GPU pipeline/draw.
   // Otherwise a fast click can enter play while that first frame is still cold.
   camera.aspect=canvas.clientWidth/Math.max(canvas.clientHeight,1);camera.updateProjectionMatrix();
   camera.updateMatrixWorld();cast?.view?.(camera,cafe.lightHand,false,tier);
+  stage('Drawing the café…');
   display.render(scene,camera);await waitForGpu(gl);body.dataset.gpuReady='true';
+  stage('Checking frame rate…');
   display.renderer.setAnimationLoop(time=>{
     if(tierReloadPending || contextLost)return;
     if (body.dataset.phase === 'welcome') {

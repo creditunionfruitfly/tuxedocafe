@@ -14,6 +14,7 @@ npm run icons
 case "$platform" in
   windows)
     tauri build --ci --bundles nsis --target x86_64-pc-windows-msvc -- --locked
+    node -e "const exe=require('node:fs').readFileSync('src-tauri/target/x86_64-pc-windows-msvc/release/tuxedocafe.exe'); if(exe.readUInt16LE(exe.readUInt32LE(60)+4)!==0x8664) throw Error('Expected AMD64')"
     installer=(src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe)
     if [[ $kind = sign ]]; then
       signtool=$(find '/c/Program Files (x86)/Windows Kits/10/bin' -path '*/x64/signtool.exe' | sort -V | tail -1)
@@ -34,7 +35,9 @@ case "$platform" in
   macos)
     tauri build --ci --target universal-apple-darwin --bundles app -- --locked
     app=(src-tauri/target/universal-apple-darwin/release/bundle/macos/*.app)
-    lipo -verify_arch x86_64 arm64 "${app[0]}/Contents/MacOS/tuxedocafe"
+    for arch in x86_64 arm64; do
+      lipo "${app[0]}/Contents/MacOS/tuxedocafe" -verify_arch "$arch"
+    done
     test "$(plutil -extract CFBundleIdentifier raw "${app[0]}/Contents/Info.plist")" = com.hubbadah.tuxedocafe
     if [[ $kind = sign ]]; then
       xcrun stapler validate "${app[0]}"
@@ -69,6 +72,7 @@ case "$platform" in
     if [[ $kind = sign ]]; then
       tauri ios build --ci --target aarch64 --archive-only
       archive=$(find src-tauri/gen/apple -name '*.xcarchive' -type d | head -1)
+      test "$(plutil -extract CFBundleIdentifier raw "$archive"/Products/Applications/*.app/Info.plist)" = com.hubbadah.tuxedocafe
       codesign --verify --deep --strict "$archive"/Products/Applications/*.app
       ditto -c -k --keepParent "$archive" candidate/device.zip
       seal device candidate/device.zip

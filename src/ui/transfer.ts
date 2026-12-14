@@ -100,11 +100,17 @@ export function mountTransfer(store:SaveStore<Visit>, visit:Visit):void {
     confirm.disabled = true;
     try {
       await store.replace('visit',visit,pending);
-      location.reload();
     } catch {
       confirm.disabled = false;
       message.textContent = 'Couldn’t save the backup and visit. Check storage space and close other café tabs.';
+      return;
     }
+    // A diagnostic override must not mask the imported clock or quality setting.
+    const url = new URL(location.href);
+    url.searchParams.delete('tier');
+    url.searchParams.delete('time');
+    if (url.href === location.href) location.reload();
+    else location.replace(url.href);
   };
   document.querySelector('#settings-dialog')!.addEventListener('close', () => {
     clear(); panel.hidden = true; file.value = area.value = '';

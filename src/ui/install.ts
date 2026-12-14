@@ -37,9 +37,9 @@ export function installGame(info: BuildInfo): void {
     try {
       const registration = await navigator.serviceWorker.register(siteUrl('sw.js'), { updateViaCache:'none' });
       if (registration.active && !registration.installing && !registration.waiting) {
-        show('ready');
+        registration.active.postMessage('check-offline');
         registration.addEventListener('updatefound', () => show('loading'));
-        await registration.update();
+        if (navigator.onLine) await registration.update();
       }
     } catch { if (!navigator.serviceWorker.controller) show('paused'); }
   }

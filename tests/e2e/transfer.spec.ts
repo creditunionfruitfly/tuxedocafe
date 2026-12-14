@@ -30,7 +30,7 @@ test('illustrated welcome retains naming choices and supports keyboard, touch an
 
 test('portable visits require confirmation, survive reload and offer recovery',async({page})=>{
   test.slow();
-  await page.goto('./?tier=low');
+  await page.goto('./?tier=low&time=12:00&weather=clear');
   await page.locator('#start').click({timeout:STARTUP_TIMEOUT});
   await page.locator('#welcome-continue').click();
   await page.locator('#patron-name').fill('Ari');
@@ -43,6 +43,8 @@ test('portable visits require confirmation, survive reload and offer recovery',a
   const incoming = JSON.parse(old);
   incoming.visit.profile.name = 'June';
   incoming.visit.ledger.cash = 36;
+  incoming.visit.settings.timeMinutes = 900;
+  incoming.visit.settings.tier = 'low';
   await page.locator('#import-visit').click();
   await area.fill('{');
   await page.locator('#preview-visit').click();
@@ -54,8 +56,12 @@ test('portable visits require confirmation, survive reload and offer recovery',a
   await expect(replace).toBeHidden();
   await area.fill(JSON.stringify(incoming));
   await page.locator('#preview-visit').click();
+  expect(new URL(page.url()).searchParams.get('time')).toBe('12:00');
+  expect(new URL(page.url()).searchParams.get('tier')).toBe('low');
   await replace.click();
   await expect(page.locator('#returning')).toContainText('June',{timeout:STARTUP_TIMEOUT});
+  expect(new URL(page.url()).search).toBe('?weather=clear');
+  await expect(page.locator('body')).toHaveAttribute('data-local-hour','15.000',{timeout:STARTUP_TIMEOUT});
   await page.locator('#start').click({timeout:STARTUP_TIMEOUT});
   await expect(page.locator('#balance')).toHaveText('C$36');
   await page.locator('.top-settings').click();

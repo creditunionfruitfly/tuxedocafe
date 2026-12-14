@@ -18,7 +18,7 @@ export function mountShell(bus: EventBus,visit: Visit,save:()=>Promise<void>,tra
       illustration.onload = () => {
         illustration.hidden = false;
         document.querySelector<HTMLElement>('#welcome-fallback')!.hidden = true;
-        welcome.style.setProperty('--art', 'url("' + url + '")');
+        welcome.style.setProperty('--art', 'url("' + illustration.src + '")');
       };
       illustration.src = url;
     }

@@ -36,7 +36,9 @@ export function makeConfig(options: { live: boolean }): PlaywrightTestConfig {
       launchOptions: {
         // GitHub's runners have no GPU and Chrome is dropping its automatic
         // software-WebGL fallback. These flags stay here, never in the game.
-        args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
+        ...(process.env.HARDWARE_GL === '1'
+          ? {channel:'chromium', args:['--enable-gpu','--use-angle=metal']}
+          : {args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']}),
         // Lets machines with a preinstalled Chromium skip `playwright install`.
         ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
       },

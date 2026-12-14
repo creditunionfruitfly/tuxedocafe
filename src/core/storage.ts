@@ -1,5 +1,5 @@
 export interface SavedState { schemaVersion: number; [key: string]: unknown }
-export interface KeyStorage { getItem(key: string): string | null; setItem(key: string, value: string): void }
+export interface KeyStorage { getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem?(key: string): void }
 export type Migrations = Readonly<Record<number, (save: SavedState) => SavedState>>;
 export function storageKey(channel: string, name: string): string { return `tuxedocafe:${channel}:${name}`; }
 export function migrateSave(value: unknown, version: number, migrations: Migrations): SavedState {
@@ -124,8 +124,17 @@ export class SaveStore<T extends SavedState> {
       }
       try {
         if (!this.fallback) throw new Error('No persistent storage');
-        this.fallback.setItem(storageKey(this.channel,backupName), backup);
-        this.fallback.setItem(storageKey(this.channel,name), replacement);
+        const backupKey = storageKey(this.channel,backupName);
+        const previousBackup = this.fallback.getItem(backupKey);
+        this.fallback.setItem(backupKey, backup);
+        try {
+          this.fallback.setItem(storageKey(this.channel,name), replacement);
+        } catch (error) {
+          // Web Storage has no transaction. Roll back the first write on quota failure.
+          if (previousBackup === null) this.fallback.removeItem?.(backupKey);
+          else this.fallback.setItem(backupKey,previousBackup);
+          throw error;
+        }
       } catch (error) {
         // A committed IDB transaction alone is sufficient. Memory alone is not.
         if (!this.#db) throw error;

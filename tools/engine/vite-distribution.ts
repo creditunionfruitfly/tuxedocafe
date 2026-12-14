@@ -7,11 +7,16 @@ export function pagesGame(channel: string, base: string): boolean {
   return !['itch', 'native'].includes(channel) && !/^m\d+$/.test(channel) && !/\/m\d+\//.test(base);
 }
 
-const notices = () => ['three', 'spessasynth_lib', 'spessasynth_core'].map(name => {
+const notices = () => [
+  'Nunito · SIL Open Font License', readFileSync('public/assets/art/maven-ui/Nunito-OFL.txt','utf8'),
+  'Basis Universal · Apache-2.0 · https://github.com/BinomialLLC/basis_universal',
+  'Native builds adapt the Basis JavaScript bindings for static dispatch.',
+  'meshoptimizer decoder · Copyright (C) 2016-2026 Arseny Kapoulkine · MIT',
+  ...['three', 'spessasynth_lib', 'spessasynth_core'].map(name => {
   const folder = join('node_modules', name);
   const { version, license } = JSON.parse(readFileSync(join(folder, 'package.json'), 'utf8'));
   return `${name} ${version} · ${license}\n${readFileSync(join(folder, 'LICENSE'), 'utf8')}`;
-}).join('\n\n');
+})].join('\n\n');
 
 export function distribution(out: string, base: string, channel: string): Plugin {
   const pages = pagesGame(channel, base);
