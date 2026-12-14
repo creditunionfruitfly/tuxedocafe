@@ -118,16 +118,38 @@ export async function makeSidewalk() {
     for(let j=0;j<3;j++)box('oakLight',x+side*.255,.57+j*.136,-2.55,.067,.103,1.76);
     for(const dz of [-.66,.66]) box('charcoal',x,.2,-2.55+dz,.43,.4,.08);
   }
-  for(const [xx,zz] of layout.planters) {
+  for(const [index,[xx,zz]] of layout.planters.entries()) {
     const x=xx!,z=zz!;
     box('terracotta',x,.28,z,1.12,.58,.84);box('cream',x,.55,z,1.17,.1,.91);
     box('coffee',x,.603,z,1.07,.02,.8);
-    post('oakDark',x,1.58,z,.11,2.4);
+    // Narrow, irregular conifers at the courtyard entrance and along the curb.
+    if (index >= 2) {
+      const height = index < 4 ? 3.58 : 4.47;
+      add(new CylinderGeometry(.014,.105,height,10),'oakDark',[x,.61+height/2,z]);
+      for(let tier=0;tier<9;tier++) for(let branch=0;branch<8;branch++){
+        const angle=branch*Math.PI*.25+tier*1.27+index, dx=Math.cos(angle),dz=Math.sin(angle);
+        const span=(.87-tier*.075)*(.93+.13*Math.sin(angle*4.1+tier));
+        const y=1.21+tier*(height-.62)/9+.072*Math.cos(angle*3+index);
+        const sag=.14+.067*Math.sin(angle*5.7);
+        rod('oakDark',[x,y,z],[x+dx*span,y-sag,z+dz*span],.015);
+        group='foliage';
+        for(let j=0;j<6;j++) for(const side of [-1,1]){
+          const t=j*.14+.2, lateral=(.21-t*.14)*side;
+          const start=new Vector3(x+dx*span*t,y-sag*t,z+dz*span*t);
+          const axis=new Vector3(dx*.16-dz*lateral,.11+.06*Math.sin(angle*3+j),dz*.16+dx*lateral);
+          const frond=new CylinderGeometry(0,.077-tier*.004,axis.length(),4).rotateX(Math.PI/2);
+          frond.lookAt(axis);
+          add(frond,(j+branch+tier)%5?'leaf':'leafLight',start.addScaledVector(axis,.5).toArray());
+        }
+        group='block';
+      }
+      add(new CylinderGeometry(.005,.125,.52,8),'leaf',[x,.53+height,z]);
+    } else post('oakDark',x,1.58,z,.11,2.4);
     for(let j=0;j<9;j++) {
       const a=j*2.4,dx=Math.cos(a),dz=Math.sin(a);
-      rod('oakDark',[x,1.64+j*.09,z],[x+dx*.7,2.85+j*.085,z+dz*.7],.04);
+      if(index<2) rod('oakDark',[x,1.64+j*.09,z],[x+dx*.7,2.85+j*.085,z+dz*.7],.04);
       group='foliage';
-      orb(j%2?'leaf':'leafLight',x+dx*.69,2.93+j*.16,z+dz*.69,.84,.76,.9);
+      if(index<2) orb(j%2?'leaf':'leafLight',x+dx*.69,2.93+j*.16,z+dz*.69,.84,.76,.9);
       orb('leaf',x+dx*.4,.68,z+dz*.29,.23,.16,.18);
       orb(j%3?'pastry':'cream',x+dx*.4,.82,z+dz*.29,.076);
       group='block';

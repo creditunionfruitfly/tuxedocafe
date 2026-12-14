@@ -1,0 +1,6 @@
+source: art/materials/pine.py
+tool: Original procedural growth field and derived normal and ORM maps, NumPy and Pillow
+date: '2026-12-13'
+license: original
+author_role: artist
+notes: Owner reference guided hue and board direction. No borrowed image pixels.

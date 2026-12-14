@@ -6,9 +6,9 @@ import { validateSurfaceMaps } from './check-surfaces.ts';
 type RGB = [number, number, number];
 type EncodedMap = { mimeType: string; width: number; height: number; data: string };
 type Family = { tileMeters: number; normalScale: number; meanLinear: RGB; maps: Record<'albedo' | 'normal' | 'orm', EncodedMap> };
-type Surface = 'oak' | 'upholstery' | 'plaster' | 'stone' | 'sisal' | 'brass' | 'skin' | 'foliage';
+type Surface = 'oak' | 'pine' | 'upholstery' | 'plaster' | 'stone' | 'sisal' | 'brass' | 'skin' | 'foliage';
 const palette: Record<string, RGB> = {
-  plaster: [.92, .875, .78], oak: [.54, .34, .19], oakLight: [.65, .45, .28],
+  pine: [.84, .75, .65], plaster: [.92, .875, .78], oak: [.54, .34, .19], oakLight: [.65, .45, .28],
   oakPale: [.72, .52, .34], oakDark: [.41, .25, .15], lagoon: [.055, .28, .26],
   teal: [.10, .43, .39], brass: [.63, .46, .22], cream: [.97, .94, .85],
   charcoal: [.075, .095, .09], terracotta: [.63, .26, .15], leaf: [.15, .34, .14],
@@ -22,7 +22,7 @@ const source = { families: Object.fromEntries(Object.entries(manifest.families)
   .map(([name, path]) => [name, JSON.parse(readFileSync(`art/materials/${path}`, 'utf8'))])) as Record<Surface, Family> };
 validateSurfaceMaps(source.families);
 const familyFor = (name: string): Surface => name.startsWith('oak') ? 'oak'
-  : name.startsWith('leaf') ? 'foliage'
+  : name === 'pine' ? 'pine' : name.startsWith('leaf') ? 'foliage'
   : ['lagoon', 'teal', 'rug', 'upholstery', 'sleeve'].includes(name) ? 'upholstery'
     : name === 'sisal' ? 'sisal' : ['brass', 'metal'].includes(name) ? 'brass'
       : name === 'skin' || name === 'nails' ? 'skin' : ['cream', 'stone', 'glass', 'coffee', 'light', 'sky'].includes(name) ? 'stone' : 'plaster';

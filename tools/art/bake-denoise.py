@@ -79,7 +79,10 @@ with temporary.open('wb') as file:
     np.savez_compressed(file, irradiance=filtered, signature=data['signature'])
 temporary.replace(manifest.with_suffix('.denoised.hdr.npz'))
 exposure = max(data['exposure'], 2 ** math.ceil(math.log2(max(float(filtered.max()), 1))))
-multiplier = np.ceil(np.max(filtered, axis=2, keepdims=True) / exposure * 255) / 255
+# Keep a minimum nonzero multiplier in dim regions. Single-step 1→2
+# discontinuities otherwise bloom under bilinear and half-resolution filtering.
+peak = np.max(filtered, axis=2, keepdims=True)
+multiplier = np.where(peak > 0, np.maximum(4, np.ceil(peak / exposure * 255)), 0) / 255
 normalized = filtered / np.maximum(multiplier * exposure, 1e-12)
 rgba = np.concatenate([np.round(np.clip(normalized, 0, 1) * 255), np.round(multiplier * 255)], axis=2).astype(np.uint8)
 decoded = rgba[:, :, :3] / 255 * rgba[:, :, 3:4] / 255 * exposure
@@ -94,7 +97,7 @@ encoded = base64.b64encode(png).decode()
 directory = manifest.parent / 'sources'
 for old in directory.glob('lightmap-*.json*'):
     old.unlink()
-provenance = "source: tools/art/bake-cafe.py; tools/art/bake-denoise.py\ntool: Blender Cycles CPU; Intel Open Image Denoise 2.3.3 RTLightmap high\ndate: '2026-10-16'\nlicense: original\nauthor_role: artist\n"
+provenance = "source: tools/art/bake-cafe.py; tools/art/bake-denoise.py\ntool: Blender Cycles CPU; Intel Open Image Denoise 2.3.3 RTLightmap high\ndate: '2026-12-13'\nlicense: original\nauthor_role: artist\n"
 paths = []
 for index, start in enumerate(range(0, len(encoded), 990000)):
     path = directory / ('lightmap-%02d.json' % index)
