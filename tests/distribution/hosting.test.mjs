@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { chromium } from 'playwright';
 
 const base = process.env.VITE_BASE || '/tuxedocafe/';
-let paused = true, update = false;
+let paused = true, update = false, corrupt = false;
 const version = readFileSync('dist/version.json','utf8');
 const hash = data => createHash('sha256').update(data).digest('hex');
 const oldChunk = readFileSync('dist/sw.js','utf8').match(/bundle\/downtown-[\w-]+\.js/)[0];
@@ -28,6 +28,7 @@ const server = createServer((req,res) => {
     let data = readFileSync((embed?'candidate/itch/':'dist/')+(file===newChunk ? oldChunk : file));
     if (update && file==='sw.js') data = data.toString().replace(oldChunk,newChunk).replace(hash(version),hash(version+' '));
     if (update && file==='version.json') data = version+' ';
+    if (corrupt && file==='notices.txt') data = 'truncated';
     res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream','Cache-Control':'no-store'}).end(data);
   } catch { res.writeHead(404).end(); }
 });
@@ -68,11 +69,12 @@ test('interrupted installation resumes, a broken update keeps the old cache, a c
   const installed=await keys();
   assert.equal(installed.length,1);
   const refresh=()=>page.evaluate(async()=>{await (await navigator.serviceWorker.ready).update();});
-  paused=update=true;
+  // A successful HTTP response with the wrong bytes must not replace a visit.
+  corrupt=update=true;
   await refresh();
   await waitFor('paused');
   assert.ok((await keys()).includes(installed[0]));
-  paused=false;
+  corrupt=false;
   await refresh();
   await page.waitForFunction(async path=>!!await globalThis.caches.match(path),base+newChunk);
   await waitFor('Ready to play offline');

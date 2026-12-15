@@ -22,7 +22,16 @@ async function stage() {
       const source = keyFor(path, hash);
       if (await cache.match(source)) continue;
       try {
-        const response = await fetch(source, { cache:'no-cache' });
+        // Native integrity checking avoids a second full download's worth of
+        // cloned response bodies in the renderer during the first visit.
+        const integrity = 'sha256-' + self.btoa(hash.match(/../g).map(pair => String.fromCharCode(parseInt(pair,16))).join(''));
+        const request = new Request(source, { cache:'no-cache', integrity });
+        if (request.integrity === integrity) {
+          await cache.add(request);
+          continue;
+        }
+        // Older WebViews may ignore RequestInit.integrity. Still fail closed.
+        const response = await fetch(request);
         if (!response.ok) throw Error('Download interrupted');
         const bytes = await response.clone().arrayBuffer();
         const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
