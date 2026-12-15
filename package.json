@@ -24,7 +24,7 @@
     "test:distribution": "node --test tests/distribution/*.test.mjs"
   },
   "dependencies": {
-    "spessasynth_lib": "4.3.14",
+    "spessasynth_lib": "4.4.13",
     "three": "0.186.1"
   },
   "devDependencies": {
