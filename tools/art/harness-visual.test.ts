@@ -31,3 +31,25 @@ test('stationary resident, sudden turns, alternating directions and obstacle con
     }
   }
 });
+
+test('short frames and fresh clips keep tape above the moving back without pulling either end',()=>{
+  const lead=new Lead(), ring=new Vector3(0,.32,0), grip=new Vector3(.23,.16,-.45);
+  const rump=new Vector3(0,.31,-.18);
+  for(const hz of [60,120,30]) {
+    lead.reset();
+    for(let frame=0;frame<2*hz;frame++) {
+      const t=frame/hz;
+      ring.y=.32+.009*Math.sin(t*14);
+      rump.y=.31+.012*Math.cos(t*14);
+      grip.x=.23*Math.cos(t*6);
+      lead.update(1/hz,ring,grip,false,rump);
+      assert.ok(lead.points[0]!.equals(ring) && lead.points[SEGMENTS]!.equals(grip));
+      for(const p of lead.points) {
+        if(p.z<-.18 || p.z>0 || Math.abs(p.x)>.06) continue;
+        const u=-p.z/.18;
+        const back=ring.y*(1-u)+rump.y*u-8*p.x*p.x;
+        assert.ok(p.y>=back-.0001,JSON.stringify({frame,hz,p,back}));
+      }
+    }
+  }
+});

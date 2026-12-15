@@ -2,7 +2,8 @@ import { createRng } from '../../src/core/rng.ts';
 
 /** The parts of data/economy.json the pacing simulation reads. */
 export interface EconomyData {
-  player: { walkSeconds: number };
+  player: { walkSeconds: number; stipend: number };
+  trash: { pays: number; intervalMs: number };
   chores: Record<string, { pays: number; meanIntervalSeconds: number; taskSeconds: number; staffAfterSeconds: number }>;
   perks: Record<string, { cost: number }>;
   targets: { incomePerHour: number; choreShareOfTime: number; medianMinutesToAfford: Record<string, number> };
@@ -57,12 +58,29 @@ export function simulateEconomy(data: EconomyData, options: SimOptions): SimResu
 
     const delays = rng.fork('player');
     let freeAt = 0;
-    let cash = 0;
+    let cash = data.player.stipend;
     let choreSeconds = 0;
     let done = 0;
     let missed = 0;
     const firstAfford = new Map<string, number>();
 
+    const pay = (amount:number, time:number) => {
+      cash += amount;
+      for (const [perk, { cost }] of Object.entries(data.perks)) {
+        if (!firstAfford.has(perk) && cash >= cost) firstAfford.set(perk, time / 60);
+      }
+    };
+    pay(0, 0);
+    // Count each bin at its real-hour boundary, including the end of the run.
+    // This models immediate collection, with no extra travel or staff timeout.
+    const interval = data.trash.intervalMs / 1000;
+    let nextBin = interval;
+    const collect = (time:number) => {
+      while (nextBin <= time) {
+        pay(data.trash.pays, nextBin);
+        nextBin += interval;
+      }
+    };
     for (const { at, chore } of events) {
       const spec = data.chores[chore];
       if (spec === undefined) continue;
@@ -74,15 +92,14 @@ export function simulateEconomy(data: EconomyData, options: SimOptions): SimResu
       }
       const duration = data.player.walkSeconds + spec.taskSeconds;
       freeAt = start + duration;
+      if (freeAt > horizon) break;
+      collect(freeAt);
       choreSeconds += duration;
       done++;
-      cash += spec.pays;
-      for (const [perk, { cost }] of Object.entries(data.perks)) {
-        if (!firstAfford.has(perk) && cash >= cost) firstAfford.set(perk, freeAt / 60);
-      }
+      pay(spec.pays, freeAt);
     }
-
-    incomes.push(cash / options.hours);
+    collect(horizon);
+    incomes.push((cash - data.player.stipend) / options.hours);
     shares.push(choreSeconds / horizon);
     missedShares.push(done + missed > 0 ? missed / (done + missed) : 0);
     for (const [perk, minutes] of firstAfford) afford[perk]?.push(minutes);

@@ -37,7 +37,7 @@ try{
   await page.goto(base+'?tier='+tier+'&time=19:00');
   await page.waitForSelector('body[data-ready=true][data-maven-lod]');
   const initialBytes=await page.evaluate(()=>performance.getEntriesByType('resource').reduce((n,r)=>n+r.encodedBodySize,performance.getEntriesByType('navigation')[0].encodedBodySize));
-  await page.locator('#start').click();await page.locator('#patron-name').fill('Fern');
+  await page.locator('#start').click();await page.locator('#welcome-continue').click();await page.locator('#patron-name').fill('Fern');
   await page.getByRole('button',{name:'Make yourself at home'}).click();
   await page.waitForSelector('body[data-player]');
   await page.waitForTimeout(750);

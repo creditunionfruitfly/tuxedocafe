@@ -25,7 +25,7 @@ for(const tier of process.argv.slice(2)){
     await page.waitForSelector('body[data-ready=true]',{timeout:90000});
     const first=await page.evaluate(()=>performance.getEntries().reduce((sum,r)=>sum+(r.encodedBodySize||0),0)/1e6);
     const {gpu}=await cdp.send('SystemInfo.getInfo');
-    await page.locator('#start').click();await page.locator('#patron-name').fill('Jamie');
+    await page.locator('#start').click();await page.locator('#welcome-continue').click();await page.locator('#patron-name').fill('Jamie');
     await page.locator('#patron-form .primary').click();await page.locator('#dismiss-guide').click();
     await page.waitForTimeout(6000);
     const initial=await memory();

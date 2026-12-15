@@ -68,3 +68,43 @@ test('Desktop Ultra can be selected in Settings and persists without a tier quer
   await page.locator('.top-settings').click();
   await expect(page.getByLabel('Visual quality')).toHaveValue('ultra');
 });
+
+test('Ultra keeps the residents lit when detailed coats stream in', async ({ page, isMobile }, info) => {
+  test.skip(isMobile);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.addInitScript(() => {
+    // Hold the entry poses while allowing asynchronous texture uploads and renders.
+    const frame = requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = callback => frame(() => callback(Number(document.documentElement.dataset.catClock ?? 1000)));
+    const original = WebGL2RenderingContext.prototype.shaderSource;
+    WebGL2RenderingContext.prototype.shaderSource = function (shader, source) {
+      if (source.includes('uniform sampler2D furFlowMap')) {
+        document.documentElement.dataset.coatLighting = source.includes('cafeIndirect(') ? 'indirect' : 'missing';
+      }
+      original.call(this, shader, source);
+    };
+  });
+  await page.goto('./?tier=ultra&time=12:00&weather=clear');
+  await expect(page.locator('body')).toHaveAttribute('data-ready', 'true', { timeout: STARTUP_TIMEOUT });
+  await expect(page.locator('body')).toHaveAttribute('data-lighting', 'raycast');
+  await page.locator('#start').click();
+  await page.locator('#welcome-continue').click();
+  await page.locator('#patron-name').fill('River');
+  await page.getByRole('button', { name: 'Make yourself at home' }).click();
+  await page.evaluate(() => { document.documentElement.dataset.catClock = '1100'; });
+  await expect(page.locator('body')).toHaveAttribute('data-player', '0.00,2.20');
+  await expect(page.locator('html')).toHaveAttribute('data-coat-lighting', 'indirect', { timeout: 20_000 });
+  // Sample the tabby's torso between the chair and counter in the fixed noon view.
+  const shot = await page.screenshot({ path: info.outputPath('ultra-streamed-coats.png') });
+  const lit = await page.evaluate(async encoded => {
+    const bitmap = await createImageBitmap(new Blob([Uint8Array.from(atob(encoded), c => c.charCodeAt(0))]));
+    const canvas = document.createElement('canvas'), context = canvas.getContext('2d')!;
+    context.drawImage(bitmap, 489, 518, 10, 9, 0, 0, 10, 9);
+    bitmap.close();
+    const pixels = context.getImageData(0, 0, 10, 9).data;
+    let count = 0;
+    for (let i = 0; i < pixels.length; i += 4) if (pixels[i]! > 12 && pixels[i]! < 110) count++;
+    return count;
+  }, shot.toString('base64'));
+  expect(lit).toBeGreaterThan(45);
+});

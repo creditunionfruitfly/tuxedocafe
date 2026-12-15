@@ -6,7 +6,7 @@ import { STARTUP_TIMEOUT } from './config.ts';
 import controls from '../../data/interaction.json' with { type: 'json' };
 test.use({actionTimeout:10_000});
 async function enter(page:Page,info?:TestInfo):Promise<void>{
- await page.goto('./?tier=low');await expect(page.locator('body')).toHaveAttribute('data-ready','true',{timeout:STARTUP_TIMEOUT});await page.locator('#start').click();await page.locator('#patron-name').fill('River');if(info)await page.screenshot({path:info.outputPath('patron-creation.png')});await page.getByRole('button',{name:'Make yourself at home'}).click();await expect(page.locator('body')).toHaveAttribute('data-phase','play');await expect(page.locator('body')).toHaveAttribute('data-player',/\d/);
+ await page.goto('./?tier=low');await expect(page.locator('body')).toHaveAttribute('data-ready','true',{timeout:STARTUP_TIMEOUT});await page.locator('#start').click();await page.locator('#welcome-continue').click();await page.locator('#patron-name').fill('River');if(info)await page.screenshot({path:info.outputPath('patron-creation.png')});await page.getByRole('button',{name:'Make yourself at home'}).click();await expect(page.locator('body')).toHaveAttribute('data-phase','play');await expect(page.locator('body')).toHaveAttribute('data-player',/\d/);
 }
 async function screenPoint(page:Page,x:number,y:number,z:number):Promise<{x:number;y:number}>{
  const size=page.viewportSize()!,position=(await page.locator('body').getAttribute('data-player'))!.split(',').map(Number),look=(await page.locator('body').getAttribute('data-look'))!.split(',').map(Number);
@@ -74,7 +74,7 @@ test('time slider updates the café in place, persists, and device-clock reset c
  expect(new URL(page.url()).searchParams.get('weather')).toBe('clear');
  await page.reload();await expect(page.locator('body')).toHaveAttribute('data-ready','true',{timeout:STARTUP_TIMEOUT});
  await page.locator('.top-settings').click();await expect(page.locator('#time-readout')).toContainText('Device time');
- await page.locator('#close-settings').click();await page.locator('#start').click();await page.locator('#patron-name').fill('River');await page.getByRole('button',{name:'Make yourself at home'}).click();
+ await page.locator('#close-settings').click();await page.locator('#start').click();await page.locator('#welcome-continue').click();await page.locator('#patron-name').fill('River');await page.getByRole('button',{name:'Make yourself at home'}).click();
  await expect(page.locator('body')).toHaveAttribute('data-phase','play');await page.locator('.top-settings').click();
  await slider.focus();await page.keyboard.press('Home');await expect(page.locator('body')).toHaveAttribute('data-local-hour','6.000');
  await page.locator('#close-settings').click();await expect(page.locator('body')).toHaveAttribute('data-phase','play');
@@ -191,7 +191,7 @@ test('Settings About shows the build and feedback opens a metadata-prefilled dra
 test('automatic tier boot settles before a patron can begin a draft',async({page,baseURL})=>{
  await page.goto('./');await expect(page.locator('#start')).toBeEnabled({timeout:STARTUP_TIMEOUT});await expect(page.locator('#start')).toHaveAttribute('aria-busy','false');await expect(page.locator('body')).toHaveAttribute('data-ready','true');await expect(page.locator('body')).toHaveAttribute('data-gpu-ready','true');
  expect(page.url()).toBe(new URL('./',baseURL).href);
- await page.locator('#start').click();await page.locator('#patron-name').fill('Avery');const settledURL=page.url();
+ await page.locator('#start').click();await page.locator('#welcome-continue').click();await page.locator('#patron-name').fill('Avery');const settledURL=page.url();
  // The benchmark resolves after two seconds; a draft must survive beyond that boundary.
  await page.waitForTimeout(2300);expect(page.url()).toBe(settledURL);await expect(page.locator('body')).toHaveAttribute('data-phase','create');await expect(page.locator('#patron-name')).toHaveValue('Avery');
 });

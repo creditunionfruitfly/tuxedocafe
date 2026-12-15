@@ -65,7 +65,7 @@ export function mavenChat(host:Host) {
       const mood=!issue?'focused':host.cash()<prices.perks[p].cost?'concerned':'apologetic';
       const note=document.createElement('div');note.className='maven-note';
       const picture=document.createElement('div');picture.className='maven-face';picture.setAttribute('role','img');portrait(picture,mood);
-      note.append(picture,issue?(mood==='concerned'?'We can save that one for later.':'Let’s give the cats a little time.'):p==='harness'?'Let them sniff the vest first. I’ll help with the straps.':'Shall I get that ready?');
+      note.append(picture,issue?(mood==='concerned'?'A full bin earns you C$'+prices.trash.pays+'. It fills once an hour.':'Let’s give the cats a little time.'):p==='harness'?'Let them sniff the vest first. I’ll help with the straps.':'Shall I get that ready?');
       shop.querySelector('h2')!.after(note);
       host.react(mood,'listen');
       shop.addEventListener('close',()=>{note.remove();confirming=false;host.end();host.sync();},{once:true});
@@ -87,7 +87,7 @@ export function mavenChat(host:Host) {
       receipt.querySelector('span')!.textContent={
         coffee:'Here’s your cappuccino. Enjoy!',catnip:'That’s a good spot for the catnip.',
         laser:'Have fun! Finish with a catch.',feather:'One feather wand, coming right up!'
-      }[p];
+      }[p]+' · C$'+host.cash()+' left';
       host.react('cheerful','smile');
       receipt.hidden=false;
       clearTimeout(timer);timer=window.setTimeout(()=>{receipt.hidden=true;},3000);

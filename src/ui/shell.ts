@@ -1,3 +1,4 @@
+import { optionalAssetUrl } from '../core/assets.ts';
 import type { EventBus } from '../core/events.ts';
 import type { Visit,Profile } from '../save/visit.ts';
 import { cleanSettings } from '../input/settings.ts';
@@ -6,13 +7,62 @@ export function mountShell(bus: EventBus,visit: Visit,save:()=>Promise<void>,tra
   const body=document.body, title=document.querySelector<HTMLElement>('#title-screen')!,creator=document.querySelector<HTMLElement>('#creator')!,hud=document.querySelector<HTMLElement>('#play-hud')!,form=document.querySelector<HTMLFormElement>('#patron-form')!,settings=document.querySelector<HTMLDialogElement>('#settings-dialog')!,settingsForm=document.querySelector<HTMLFormElement>('#settings-form')!;
   let playing=false;
   const setPlaying=(value:boolean):void=>{playing=value;if(value)document.querySelector<HTMLCanvasElement>('#view')?.focus({preventScroll:true});body.dataset.phase=value?'play':'title';title.hidden=value;hud.hidden=!value;creator.hidden=true;bus.emit('session',{playing:value});};
+  const welcome = document.querySelector<HTMLDialogElement>('#illustrated-welcome')!;
+  const illustration = welcome.querySelector('img')!;
+  const next = welcome.querySelector('button')!;
+  const showWelcome = (): void => {
+    title.hidden = creator.hidden = true;
+    body.dataset.phase = 'welcome';
+    const url = optionalAssetUrl('art/welcome.webp');
+    if (url && !illustration.src) {
+      illustration.onload = () => {
+        illustration.hidden = false;
+        document.querySelector<HTMLElement>('#welcome-fallback')!.hidden = true;
+        welcome.style.setProperty('--art', 'url("' + illustration.src + '")');
+      };
+      illustration.src = url;
+    }
+    welcome.showModal();
+    next.focus();
+  };
+  const create = ():void => {
+    welcome.close();
+    creator.hidden = false;
+    body.dataset.phase = 'create';
+    form.querySelector<HTMLInputElement>('#patron-name')!.focus();
+  };
+  // Keep the form mounted so Back retains the draft.
+  let draftEntry = false;
+  next.onclick = () => {
+    try { history.pushState({ naming:true }, ''); draftEntry = true; }
+    catch { /* Embedded frames may block history. The on-screen Back still works. */ }
+    create();
+  };
+  const back = ():void => {
+    if (draftEntry) history.back();
+    else showWelcome();
+  };
+  window.addEventListener('popstate', () => {
+    if (visit.profile || !draftEntry) return;
+    draftEntry = false;
+    showWelcome();
+  });
+  welcome.oncancel = event => {
+    event.preventDefault();
+    welcome.close();
+    setPlaying(false);
+    document.querySelector<HTMLElement>('#start')!.focus();
+  };
+  creator.addEventListener('keydown', event => {
+    if (event.key === 'Escape') { event.preventDefault(); back(); }
+  });
   const start=():void=>{
     if(visit.profile){bus.emit('profile',visit.profile);setPlaying(true);bus.emit('notice',{text:`Welcome back, ${visit.profile.name}. Take your time.`});return;}
-    title.hidden=true;creator.hidden=false;body.dataset.phase='create';form.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
+    showWelcome();
   };
   document.querySelector<HTMLButtonElement>('#start')!.onclick=start;
   if(visit.profile){document.querySelector('#start')!.textContent='Continue your visit';document.querySelector('#returning')!.textContent=`Your usual spot is waiting, ${visit.profile.name}.`;}
-  document.querySelector<HTMLButtonElement>('#creator-back')!.onclick=()=>{creator.hidden=true;title.hidden=false;body.dataset.phase='title';};
+  document.querySelector<HTMLButtonElement>('#creator-back')!.onclick=back;
   form.addEventListener('input',()=>{const data=new FormData(form);const skin=String(data.get('skin'));const sleeve=String(data.get('sleeve'));body.style.setProperty('--hand-skin',skin);body.style.setProperty('--hand-sleeve',sleeve);});
   form.addEventListener('submit',event=>{event.preventDefault();if(!form.reportValidity())return;const data=new FormData(form);const profile:Profile={name:String(data.get('name')).trim().slice(0,24),pronouns:String(data.get('pronouns')),skin:String(data.get('skin')),sleeve:String(data.get('sleeve'))};if(!profile.name)return;visit.profile=profile;void save();bus.emit('profile',profile);setPlaying(true);bus.emit('notice',{text:`Welcome, ${profile.name}. The cats set the pace here.`});});
   const applySettings=():void=>{body.classList.toggle('left-handed',visit.settings.leftHanded);body.classList.toggle('reduced-motion',visit.settings.reducedMotion);bus.emit('settings',visit.settings);};

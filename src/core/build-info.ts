@@ -3,7 +3,8 @@
  * bundle as `virtual:build-info` (see tools/engine/vite-build-info.ts).
  */
 export interface BuildInfo {
-  /** `git describe --tags --always --dirty`, e.g. `v0.0.0-12-gabc1234`. */
+  /** Product version, independent of the candidate label and channel. */
+  readonly candidate?: string;
   readonly version: string;
   /** Full commit hash from `git rev-parse HEAD`. */
   readonly commit: string;
@@ -17,7 +18,11 @@ export interface BuildInfo {
 
 /** The short line shown in the corner and, later, in Settings → About. */
 export function formatStamp(info: BuildInfo): string {
-  return `${info.version} · ${info.channel}`;
+  return `${productLabel(info)} · ${info.channel}`;
+}
+
+export function productLabel(info: BuildInfo): string {
+  return [info.version, info.candidate].filter(Boolean).join(' ');
 }
 
 /** Reads an unknown JSON value as a BuildInfo, or returns null if it isn't one. */
@@ -29,7 +34,7 @@ export function parseBuildInfo(value: unknown): BuildInfo | null {
     return null;
   }
   const flags = Array.isArray(v.flags) ? v.flags.filter(isString) : [];
-  return { version: v.version, commit: v.commit, channel: v.channel, builtAt: v.builtAt, flags };
+  return { ...(isString(v.candidate) ? { candidate: v.candidate } : {}), version: v.version, commit: v.commit, channel: v.channel, builtAt: v.builtAt, flags };
 }
 
 /** True when the live `version.json` describes a different build of the same channel. */

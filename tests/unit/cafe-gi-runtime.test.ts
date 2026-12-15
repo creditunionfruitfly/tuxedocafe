@@ -51,6 +51,30 @@ describe('café GI worker lifetime', () => {
     gi.dispose(); gi.dispose(); gi.setLight(light);
     expect(mesh.material).toBe(original); expect(disposed).toHaveBeenCalledTimes(1); expect(worker.terminate).toHaveBeenCalledTimes(1); expect(gi.status.state).toBe('disposed');
   });
+  it('lights a streamed coat on the same resident mesh without stacking shader hooks', async () => {
+    vi.stubGlobal('Worker', FakeWorker);
+    const room = new Mesh(new BoxGeometry(), new MeshStandardMaterial());
+    const gi = createCafeGi(room, light);
+    FakeWorker.current.respond(1); await gi.ready;
+    const cat = new Mesh(new BoxGeometry(), new MeshStandardMaterial());
+    gi.attach(cat);
+    const coat = cat.material.clone();
+    coat.onBeforeCompile = vi.fn();
+    coat.customProgramCacheKey = () => 'detailed-coat';
+    cat.material = coat;
+    gi.attach(cat);
+    const lit = cat.material;
+    gi.attach(cat);
+    expect(cat.material).toBe(lit);
+    expect(lit.customProgramCacheKey()).toContain('detailed-coat');
+    const shader = { uniforms: {}, vertexShader: '#include <common>\n#include <worldpos_vertex>', fragmentShader: '#include <common>\n#include <lights_fragment_maps>' };
+    lit.onBeforeCompile(shader as never, {} as never);
+    expect(coat.onBeforeCompile).toHaveBeenCalledTimes(1);
+    expect(shader.uniforms).toHaveProperty('cafeGi0');
+    expect(shader.fragmentShader.match(/texture\(cafeGi/g)).toHaveLength(4);
+    gi.dispose();
+    expect(cat.material).toBe(coat);
+  });
   it('reports worker failures, rejects readiness and can release attached materials', async () => {
     vi.stubGlobal('Worker', FakeWorker);
     const root = new Group(), original = new MeshStandardMaterial(), mesh = new Mesh(new BoxGeometry(), original); root.add(mesh);

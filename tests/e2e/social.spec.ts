@@ -21,7 +21,7 @@ test('Waffles and Pixel meet, make contact and leave even when watched through W
   await page.goto('./?flags=lifebreather&tier=' + (isMobile ? 'low' : 'desktop'));
   const body = page.locator('body');
   await expect(body).toHaveAttribute('data-ready','true',{timeout:STARTUP_TIMEOUT});
-  await page.locator('#start').click(); await page.locator('#patron-name').fill('River');
+  await page.locator('#start').click(); await page.locator('#welcome-continue').click();await page.locator('#patron-name').fill('River');
   await page.getByRole('button',{name:'Make yourself at home'}).click();
   await page.keyboard.down('ArrowRight'); await page.keyboard.down('ArrowDown');
   await advance(10); await page.keyboard.up('ArrowDown'); await advance(10); await page.keyboard.up('ArrowRight');

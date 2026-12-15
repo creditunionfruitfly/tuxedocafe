@@ -44,6 +44,23 @@ export class Lead {
 
   reset() { this.#ready=false; this.#carry=0; this.tension=0; }
 
+  // A roughly 6 cm shoulder radius gives a parabolic crown drop of about
+  // 8 m⁻¹. Keep the steeper point support for an unattached test lead.
+  #contact(ring:Vector3, bx:number, bz:number, axis:number, stance:number, street:boolean, preserveVelocity:boolean) {
+    const p=this.points;
+    for(let i=1;i<SEGMENTS;i++) {
+      const v=p[i]!;
+      const before=v.y;
+      const x=v.x-ring.x, z=v.z-ring.z;
+      const along=axis?Math.min(1,Math.max(0,(x*bx+z*bz)/axis)):0;
+      const radial=(x-along*bx)**2+(z-along*bz)**2;
+      const support=ring.y+stance*along+.022*along-(axis?8:14)*radial;
+      v.y=Math.max(.006,support,v.y);
+      if(street) collide(v);
+      if(preserveVelocity) this.#last[i]!.y+=v.y-before;
+    }
+  }
+
   update(dt:number, ring:Vector3, grip:Vector3, street:boolean, rump?:Vector3) {
     const p=this.points, prior=this.#last;
     // Gather surplus tape at the handle when kneeling. Leave a soft hanging
@@ -64,6 +81,9 @@ export class Lead {
     p[0]!.copy(ring); p[SEGMENTS]!.copy(grip);
     this.#carry+=Math.min(dt,.1);
     const d=this.#delta;
+    // Rendering may advance the anchors before another fixed step. Correct
+    // contact on those frames without adding velocity to the next step.
+    if(rump && this.#carry<step) this.#contact(ring,bx,bz,axis,stance,street,true);
     while(this.#carry>=step) {
       this.#carry-=step;
       for(let i=1;i<SEGMENTS;i++) {
@@ -80,15 +100,7 @@ export class Lead {
           if(i) a.add(d);
           if(i+1<SEGMENTS) b.sub(d);
         }
-        for(let i=1;i<SEGMENTS;i++) {
-          const v=p[i]!;
-          const x=v.x-ring.x, z=v.z-ring.z;
-          const along=axis?Math.min(1,Math.max(0,(x*bx+z*bz)/axis)):0;
-          const radial=(x-along*bx)**2+(z-along*bz)**2;
-          const support=ring.y+stance*along+.022*along-14*radial;
-          v.y=Math.max(.006,support,v.y);
-          if(street) collide(v);
-        }
+        this.#contact(ring,bx,bz,axis,stance,street,false);
       }
     }
     // Horizontal arc length includes wrapped corners while ignoring vertical sag.

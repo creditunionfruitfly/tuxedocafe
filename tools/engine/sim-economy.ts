@@ -26,6 +26,7 @@ const row = (label: string, value: number, target: number, unit = ''): string =>
   `${label.padEnd(26)} ${value.toFixed(1).padStart(6)}${unit}   target ${target.toFixed(1)}${unit}`;
 
 console.log(`Economy pacing: ${values.runs} runs of ${values.hours} h, seed "${values.seed}", petting bias ${values.bias}`);
+console.log(`Starting balance C$${data.player.stipend}. Income excludes the stipend and includes immediate bin collections at C$${data.trash.pays} each. No spending.`);
 console.log(row('Income (C$ per hour)', result.medianIncomePerHour, t.incomePerHour));
 console.log(row('Time on chores', result.medianChoreShareOfTime * 100, t.choreShareOfTime * 100, '%'));
 console.log(`${'Chores left to staff'.padEnd(26)} ${(result.medianMissedShare * 100).toFixed(1).padStart(6)}%`);

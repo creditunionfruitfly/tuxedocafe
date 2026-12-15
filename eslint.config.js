@@ -6,7 +6,7 @@ import tseslint from 'typescript-eslint';
 const BASE_URL_RULE = 'Build runtime URLs from import.meta.env.BASE_URL (assetUrl / siteUrl), never a leading "/" (AGENTS rule 11).';
 
 export default defineConfig([
-  globalIgnores(['dist/', '_site/', 'node_modules/', 'test-results/', 'playwright-report/', 'art/', 'audio/', 'public/']),
+  globalIgnores(['itch/', 'src-tauri/', 'candidate/', '**/dist/', '_site/', 'node_modules/', 'test-results/', 'playwright-report/', 'art/', 'audio/', 'public/']),
   js.configs.recommended,
   tseslint.configs.recommended,
   {

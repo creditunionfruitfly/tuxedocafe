@@ -23,7 +23,7 @@ test('courtyard streams on demand, recovers from a failed load and returns throu
   const body=page.locator('body'),door=page.locator('#radial-menu[data-target=door]');
   await expect(body).toHaveAttribute('data-ready','true',{timeout:STARTUP_TIMEOUT});
   await page.locator('#start').click();
-  await page.locator('#patron-name').fill('Fern');
+  await page.locator('#welcome-continue').click();await page.locator('#patron-name').fill('Fern');
   await page.getByRole('button',{name:'Make yourself at home'}).click();
   await expect(body).toHaveAttribute('data-player',/2.20/);
   expect(loads).toBe(0);

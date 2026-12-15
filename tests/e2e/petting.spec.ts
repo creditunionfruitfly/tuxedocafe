@@ -17,7 +17,7 @@ test('the menu brings a distant willing resident within reach for held and mirro
   await page.goto('./?tier=' + (isMobile ? 'low' : 'desktop'));
   const body = page.locator('body');
   await expect(body).toHaveAttribute('data-ready', 'true', { timeout: STARTUP_TIMEOUT });
-  await page.locator('#start').click(); await page.locator('#patron-name').fill('River');
+  await page.locator('#start').click(); await page.locator('#welcome-continue').click();await page.locator('#patron-name').fill('River');
   await page.getByRole('button', { name: 'Make yourself at home' }).click();
   if (isMobile) {
     await page.locator('.top-settings').tap();

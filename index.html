@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="robots" content="noindex, nofollow" />
 <meta name="theme-color" content="#bce7e4" />
-<title>Tuxedo Cafe · A little room to unwind</title>
+<title>Tuxedo Café · A little room to unwind</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%231d4244' d='M10 58V22L18 8l8 12h12l8-12 8 14v36z'/%3E%3Cpath fill='%23fff8ec' d='M24 58l8-18 8 18z'/%3E%3C/svg%3E" />
 </head>
 <body data-phase="title">
@@ -25,13 +25,18 @@
   </section>
   <aside class="scene-note glass"><span class="leaf-dot"></span><span><b>Today at the café</b><small>Soft light & a fresh start</small></span><span class="note-icon" aria-hidden="true">☀</span></aside>
 </main>
+<dialog id="illustrated-welcome" aria-label="Welcome to Tuxedo Café">
+ <div id="welcome-fallback"><h2>Tuxedo Café</h2><p>Maven and all eight regulars are ready to welcome you in.</p></div>
+ <img alt="Maven and the eight café cats gathered in the warm light of Tuxedo Café." hidden />
+ <button id="welcome-continue" autofocus>Continue <span aria-hidden="true">→</span></button>
+</dialog>
 <section id="creator" class="modal-wrap" hidden>
  <div class="creator-panel glass">
   <button id="creator-back" class="text-button">← Back</button><div class="eyebrow">YOUR FIRST VISIT</div>
   <h2>Come as you are.</h2><p class="intro">A name for the barista. A hand for new friends.</p>
   <form id="patron-form">
    <div class="creator-grid"><div>
-    <label class="field-label" for="patron-name">What should we call you?</label><input id="patron-name" name="name" placeholder="Your name" maxlength="24" required autocomplete="given-name" />
+    <label class="field-label" for="patron-name">What should we call you?</label><input id="patron-name" name="name" placeholder="Your name" maxlength="24" pattern=".*\S.*" required autocomplete="given-name" />
     <label class="field-label" for="pronouns">Your pronouns <span>(just for café text)</span></label><select id="pronouns" name="pronouns"><option>they / them</option><option>she / her</option><option>he / him</option><option>any pronouns</option><option>name only</option></select>
     <fieldset><legend>Skin tone</legend><div class="swatches">
      <label style="--swatch:#f0d2b6"><input type="radio" name="skin" value="#f0d2b6" aria-label="Light skin" /><span></span></label>
@@ -75,11 +80,13 @@
   <label>Master volume<input name="master" type="range" min="0" max="1" step=".05" /></label>
   <label>Music<input name="music" type="range" min="0" max="1" step=".05" /></label><label>Effects<input name="effects" type="range" min="0" max="1" step=".05" /></label>
  </div><label class="check"><input type="checkbox" name="holdToggle" /> Tap to carry (no holding required)</label><label class="check"><input type="checkbox" name="leftHanded" /> Left handed layout</label><label class="check"><input type="checkbox" name="reducedMotion" /> Reduced motion</label><label class="check"><input type="checkbox" name="catMode" /> Enable cat mode</label><label class="check"><input type="checkbox" name="captions" /> Sound captions</label></form>
- <p class="fine">Your visit saves automatically on this device.</p><div id="about"><strong>About this build</strong><p id="about-build" class="fine"></p><p id="about-flags" class="fine"></p></div><a id="feedback" href="https://github.com/creditunionfruitfly/tuxedocafe/issues/new?template=playtest.yml" target="_blank" rel="noreferrer">Share playtest feedback ↗</a>
+ <p class="fine">Your visit saves automatically on this device.</p><div id="about"><strong>About Tuxedo Café</strong>
+ <p>Published by Hubbadah Games · Built with three.js and SpessaSynth. The cats choose their own activities. We used generative tools for artwork, prerecorded sounds, writing and code.</p>
+ <a href="%BASE_URL%notices.txt" target="_blank" rel="noopener">Credits and licenses</a><p id="about-build" class="fine"></p><p id="about-flags" class="fine"></p></div><a id="feedback" href="https://github.com/creditunionfruitfly/tuxedocafe/issues/new?template=playtest.yml" target="_blank" rel="noreferrer">Share playtest feedback ↗</a>
 </dialog>
 <footer><span>COFFEE. CATS. NO HURRY.</span><span id="build-stamp"></span></footer>
 <button id="update" class="glass" hidden>A fresh café build is ready · Reload</button>
 <div id="rotate" hidden><span aria-hidden="true">↻</span><h2>Turn your device sideways.</h2><p>A little more room for you and the cats.</p></div>
-<div id="unsupported" hidden><h2>A little browser update?</h2><p>Tuxedo Cafe needs WebGL 2. Try a current Chrome, Edge, Firefox or Safari.</p></div>
+<div id="unsupported" role="alert" hidden><h2>A little browser update?</h2><p>Tuxedo Cafe needs WebGL 2. Try a current Chrome, Edge, Firefox or Safari.</p><button class="icon-button" id="retry-boot">Try again</button></div>
 <noscript>Tuxedo Cafe needs JavaScript.</noscript><script type="module" src="/src/main.ts"></script>
 </body></html>

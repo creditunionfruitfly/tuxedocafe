@@ -1,3 +1,4 @@
+import product from '../../package.json' with { type: 'json' };
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
@@ -25,13 +26,14 @@ function flagIds(path = 'data/flags.json'): string[] {
 }
 
 /**
- * The build stamp. `--tags --always` works before the first tag; the commit
+ * The product version is shared with native builds. The commit
  * comes from `git rev-parse HEAD`, not GITHUB_SHA, which stays at main's tip
  * during a rollback (README, Playtest builds and CI/CD).
  */
 export function readBuildInfo(channel: string): BuildInfo {
   return {
-    version: git(['describe', '--tags', '--always', '--dirty']) ?? 'unknown',
+    version: product.version,
+    ...('candidate' in product && typeof product.candidate === 'string' ? { candidate: product.candidate } : {}),
     commit: git(['rev-parse', 'HEAD']) ?? 'unknown',
     channel,
     builtAt: new Date().toISOString(),

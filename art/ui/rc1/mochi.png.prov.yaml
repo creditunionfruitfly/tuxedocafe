@@ -1,0 +1,20 @@
+source: art/ui/maven/expressions.png and data/cats.json
+tool: ImageGen
+date: 2026-12-14
+author_role: artist
+license: original
+prompt: "Use case: logo-brand. A brand NEW 1024x1024 square, full bleed,
+  professionally illustrated app icon. Use reference sheet for the medium of
+  warm hand-painted gouache and ink only. No humans. A single adorable
+  front-facing tuxedo cat mascot, black face and dark nose, tiny patch of white
+  around the smile BELOW its nose, large lively yellow-green eyes with white
+  reflections, expressive pink inner ears, white bib, both little white sock
+  paws peeking over the rim of a buttery cream cup of latte with one simple
+  heart in the foam. Understated, clean and stylish, foxed ink edges and
+  gouache. Full head, bright eyes, paws and cup rim are the focus, lower cup
+  cropped by bottom edge. Clear silhouette. Behind the cat is a completely
+  simple luminous gradient jade green to mint backdrop with two tiny golden four
+  point glints. Good contrast. A centered iconic, bold shape, readable at tiny
+  thumbnail size, filled to all edges. No steam in front of cat. Keep ears
+  within safe area. No frame, no rounded corners, no border, no writing, no
+  letters, no logos, no graphic overlays. Opaque."

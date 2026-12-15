@@ -1,5 +1,5 @@
 export interface SavedState { schemaVersion: number; [key: string]: unknown }
-export interface KeyStorage { getItem(key: string): string | null; setItem(key: string, value: string): void }
+export interface KeyStorage { getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem?(key: string): void }
 export type Migrations = Readonly<Record<number, (save: SavedState) => SavedState>>;
 export function storageKey(channel: string, name: string): string { return `tuxedocafe:${channel}:${name}`; }
 export function migrateSave(value: unknown, version: number, migrations: Migrations): SavedState {
@@ -21,6 +21,7 @@ export class SaveStore<T extends SavedState> {
   #memory = new Map<string, string>();
   #revision = 0;
   #conflicted=false;
+  #replacing=false;
   onConflict?:()=>void;
   #newer(raw:string|null,revision:number):boolean{
     if(!raw)return false;
@@ -55,7 +56,7 @@ export class SaveStore<T extends SavedState> {
       });
     } catch { this.#db = null; }
   }
-  async load(name: string): Promise<T> {
+  async load(name: string, preview = false): Promise<T> {
     const key = storageKey(this.channel, name);
     let idbRaw: string | null = null;
     try {
@@ -83,19 +84,69 @@ export class SaveStore<T extends SavedState> {
     // local write survives an interrupted IDB transaction on immediate reload.
     const selected = local && (!idb || local.revision > idb.revision) ? local : idb;
     if (selected) {
-      this.#revision = Math.max(this.#revision, selected.revision);
+      if (!preview) this.#revision = Math.max(this.#revision, selected.revision);
       return selected.value;
     }
     const raw = idbRaw ?? localRaw;
-    if (raw === null) return this.fresh();
+    if (preview || raw === null) return this.fresh();
     this.#memory.set(`${key}:backup`, raw);
     try { this.fallback?.setItem(`${key}:backup`, raw); } catch { /* The memory backup is retained. */ }
     try { if (this.#db) this.#db.transaction('saves', 'readwrite').objectStore('saves').put(raw, `${name}:backup`); } catch { /* Backups also remain in memory. */ }
     this.notice('Your previous save was kept as a backup. A fresh visit is ready.');
     const fresh = this.fresh(); await this.save(name, fresh); return fresh;
   }
+  /** Persist both records before reloading. Block the old session's pagehide autosave. */
+  async replace(name:string, previous:T, incoming:T):Promise<void> {
+    if (this.#replacing || !this.current(name)) throw new Error('Visit changed');
+    const revision = this.#revision + 1;
+    const backupName = name + ':recovery';
+    const backup = JSON.stringify({...previous, __tuxStorageRevision:revision});
+    const replacement = JSON.stringify({...incoming, __tuxStorageRevision:revision});
+    this.#replacing = true;
+    try {
+      if (this.#db) {
+        await new Promise<void>((resolve,reject) => {
+          const tx = this.#db!.transaction('saves','readwrite');
+          const table = tx.objectStore('saves');
+          const read = table.get(name);
+          read.onsuccess = () => {
+            if (!this.current(name) || this.#newer(read.result,this.#revision)) {
+              this.#conflict();
+              tx.abort();
+              return;
+            }
+            table.put(backup,backupName);
+            table.put(replacement,name);
+          };
+          tx.oncomplete = () => resolve();
+          tx.onabort = () => reject(tx.error ?? new Error('Replacement cancelled'));
+        });
+      }
+      try {
+        if (!this.fallback) throw new Error('No persistent storage');
+        const backupKey = storageKey(this.channel,backupName);
+        const previousBackup = this.fallback.getItem(backupKey);
+        this.fallback.setItem(backupKey, backup);
+        try {
+          this.fallback.setItem(storageKey(this.channel,name), replacement);
+        } catch (error) {
+          // Web Storage has no transaction. Roll back the first write on quota failure.
+          if (previousBackup === null) this.fallback.removeItem?.(backupKey);
+          else this.fallback.setItem(backupKey,previousBackup);
+          throw error;
+        }
+      } catch (error) {
+        // A committed IDB transaction alone is sufficient. Memory alone is not.
+        if (!this.#db) throw error;
+      }
+      this.#revision = revision;
+    } catch (error) {
+      this.#replacing = false;
+      throw error;
+    }
+  }
   async save(name: string, value: T): Promise<void> {
-    if(!this.current(name))return;
+    if(this.#replacing || !this.current(name))return;
     const previous=this.#revision;
     const raw = JSON.stringify({ ...value, __tuxStorageRevision: ++this.#revision }); const key = storageKey(this.channel, name);
     this.#memory.set(key, raw);

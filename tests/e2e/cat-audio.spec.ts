@@ -51,7 +51,7 @@ test('first visit starts positional resident audio only after a gesture', async 
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true', { timeout: STARTUP_TIMEOUT });
   expect(requests).toEqual([]);
   await page.locator('#start').click();
-  await page.locator('#patron-name').fill('River');
+  await page.locator('#welcome-continue').click();await page.locator('#patron-name').fill('River');
   await page.getByRole('button', { name: 'Make yourself at home' }).click();
   const html = page.locator('html');
   await expect(html).toHaveAttribute('data-resident-audio', 'playing', { timeout: 30000 });
