@@ -33,7 +33,7 @@ function flagIds(path = 'data/flags.json'): string[] {
 export function readBuildInfo(channel: string): BuildInfo {
   return {
     version: product.version,
-    candidate: product.candidate,
+    ...('candidate' in product && typeof product.candidate === 'string' ? { candidate: product.candidate } : {}),
     commit: git(['rev-parse', 'HEAD']) ?? 'unknown',
     channel,
     builtAt: new Date().toISOString(),

@@ -55,7 +55,8 @@ case "$platform" in
     aab=$(find "$root" -name '*.aab' | head -1)
     sdk="$ANDROID_HOME/build-tools/35.0.0"
     "$sdk/aapt" dump badging "$apk" > candidate/android.txt
-    grep "name='com.hubbadah.tuxedocafe'.*versionName='1.0.0'" candidate/android.txt
+    version=$(node -p "require('./package.json').version")
+    grep -F "name='com.hubbadah.tuxedocafe'" candidate/android.txt | grep -F "versionName='$version'"
     if [[ $kind = sign ]]; then
       printf '%s' "$ANDROID_KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload.jks"
       jarsigner -keystore "$RUNNER_TEMP/upload.jks" -storepass:env ANDROID_PASSWORD -keypass:env ANDROID_KEY_PASSWORD "$aab" "$ANDROID_ALIAS"

@@ -60,7 +60,8 @@ export function createCafeGi(root: Object3D, initialLight: GiLight, onUpdate?: (
     texture.type = HalfFloatType; texture.format = RGBAFormat; texture.minFilter = LinearFilter; texture.magFilter = LinearFilter; texture.needsUpdate = true; return texture;
   });
   const status: GiStatus = { state: 'building', triangles: geometry.triangles.length / 9, probes: count, updates: 0, milliseconds: 0 };
-  const originals = new Map<Mesh, Mesh['material']>(), clones = new Map<MeshStandardMaterial, MeshStandardMaterial>();
+  const bindings = new Map<Mesh, { source: Mesh['material']; lit: Mesh['material'] }>();
+  const clones = new Map<MeshStandardMaterial, MeshStandardMaterial>();
   const active={value:1};
   const patch: MaterialShaderPatch = { key: 'cafe-runtime-gi-l1', apply(shader) {
     shader.uniforms.cafeGiActive=active;
@@ -69,15 +70,18 @@ export function createCafeGi(root: Object3D, initialLight: GiLight, onUpdate?: (
     shader.vertexShader = giVertexShader(shader.vertexShader); shader.fragmentShader = giFragmentShader(shader.fragmentShader);
   } };
   const attach = (object: Object3D): void => { object.traverse(node => {
-    if (!(node instanceof Mesh) || originals.has(node)) return;
-    originals.set(node, node.material);
+    // Streaming a detailed coat replaces the material on the existing skinned
+    // mesh. Three's material.clone() leaves compile hooks behind.
+    if (!(node instanceof Mesh) || bindings.get(node)?.lit === node.material) return;
+    const source = node.material;
     const copy = (material: Material) => {
       if (!(material instanceof MeshStandardMaterial) || material.name === 'sky' || material.userData.giSky === true) return material;
       let clone = clones.get(material);
       if (!clone) { clone = material.clone(); clone.onBeforeCompile = material.onBeforeCompile; clone.customProgramCacheKey = material.customProgramCacheKey.bind(material); clone.lightMap = null; addMaterialPatch(clone, patch); clones.set(material, clone); }
       return clone;
     };
-    node.material = Array.isArray(node.material) ? node.material.map(copy) : copy(node.material);
+    node.material = Array.isArray(source) ? source.map(copy) : copy(source);
+    bindings.set(node, { source, lit: node.material });
   }); };
   let resolveReady: () => void, rejectReady: (error: Error) => void;
   const ready = new Promise<void>((resolve, reject) => { resolveReady = resolve; rejectReady = reject; });
@@ -121,7 +125,7 @@ export function createCafeGi(root: Object3D, initialLight: GiLight, onUpdate?: (
   return { status, ready, attach, indoors(value:boolean){active.value=Number(value);}, setLight(light: GiLight): void { if (status.state === 'error' || status.state === 'disposed') return; if (running) pending = light; else send(light); }, dispose(): void {
     if (status.state === 'disposed') return;
     status.state = 'disposed'; if (timeout) clearTimeout(timeout); worker?.terminate(); worker = undefined; pending = undefined; rejectReady(new Error('The café GI was disposed.'));
-    for (const [mesh, material] of originals) mesh.material = material;
-    for (const material of clones.values()) material.dispose(); for (const texture of textures) texture.dispose(); originals.clear(); clones.clear();
+    for (const [mesh, { source, lit }] of bindings) if (mesh.material === lit) mesh.material = source;
+    for (const material of clones.values()) material.dispose(); for (const texture of textures) texture.dispose(); bindings.clear(); clones.clear();
   } };
 }

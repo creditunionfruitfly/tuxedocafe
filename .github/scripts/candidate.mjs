@@ -73,7 +73,7 @@ function unpack(path,commit) {
       identifier!==config.identifier || sha(bytes)!==sha256 || size!==bytes.length ||
       basename(path)!==target+'.tux') throw Error('Wrong or damaged candidate');
   const dir='itch/builds/'+target;
-  const filename='TuxedoCafe-'+version+'-'+candidate+'-'+target+'.'+formats[target][0];
+  const filename=['TuxedoCafe',version,candidate,target].filter(Boolean).join('-')+'.'+formats[target][0];
   mkdirSync(dir,{recursive:true});
   for (const [name,data] of Object.entries({[filename]:bytes,'manifest.json':JSON.stringify(manifest,null,2),
     'INSTALL.txt':formats[target][1]+'\nRequires WebGL 2. Use Settings → Export visit before replacing data.',

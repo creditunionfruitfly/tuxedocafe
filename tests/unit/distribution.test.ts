@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import product from '../../package.json' with { type: 'json' };
 import { pagesGame } from '../../tools/engine/vite-distribution.ts';
 import { readBuildInfo } from '../../tools/engine/vite-build-info.ts';
 import { formatStamp, parseBuildInfo } from '../../src/core/build-info.ts';
@@ -13,6 +14,7 @@ it('keeps snapshots, embeds, and native games outside the live offline cache', (
 it('separates product, release candidate, channel and revision', () => {
   const info = readBuildInfo('pr');
   expect(parseBuildInfo(info)).toEqual(info);
-  expect(formatStamp(info)).toBe('1.0.0 RC1 · pr');
+  expect(formatStamp(info)).toBe(`${product.version} · pr`);
+  expect(formatStamp({ ...info, candidate: 'RC1' })).toBe(`${product.version} RC1 · pr`);
   expect(info.commit).toBeTruthy();
 });

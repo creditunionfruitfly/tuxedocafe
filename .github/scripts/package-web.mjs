@@ -12,7 +12,7 @@ if (info.channel !== 'itch' || !files.includes('index.html') || files.includes('
     /(?:href|src)="\//.test(readFileSync(cwd+'/index.html','utf8'))) throw Error('Invalid HTML5 package');
 const folder = resolve('itch/builds');
 mkdirSync(folder,{recursive:true});
-const name = 'TuxedoCafe-'+info.version+'-'+info.candidate+'-HTML5.zip';
+const name = ['TuxedoCafe',info.version,info.candidate,'HTML5.zip'].filter(Boolean).join('-');
 const file = folder+'/'+name;
 execFileSync('zip',['-q','-X','-FS',file,...files], {cwd});
 execFileSync('unzip',['-tq',file]);

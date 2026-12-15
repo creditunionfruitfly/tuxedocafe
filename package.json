@@ -1,7 +1,7 @@
 {
   "name": "tuxedocafe",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Tuxedo Cafe: a cozy first-person cat café for the browser.",
   "type": "module",
   "engines": {
@@ -46,6 +46,5 @@
     "vite": "8.3.4",
     "vitest": "5.0.5",
     "yaml": "2.9.1"
-  },
-  "candidate": "RC1"
+  }
 }

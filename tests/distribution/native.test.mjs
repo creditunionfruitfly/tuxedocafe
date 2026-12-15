@@ -11,7 +11,12 @@ test('the native package has the reviewed identifier, version, local assets and 
   assert.equal(config.version,'../package.json');
   assert.ok(readFileSync('src-tauri/Cargo.toml','utf8').includes('version = "'+product.version+'"'));
   const root='src-tauri/'+config.build.frontendDist;
-  assert.equal(JSON.parse(readFileSync(root+'/version.json')).channel,'native');
+  for (const [channel, folder] of [['native', root], ['itch', 'candidate/itch'], ['pages', 'dist']]) {
+    const info = JSON.parse(readFileSync(folder+'/version.json'));
+    if (channel !== 'pages') assert.equal(info.channel, channel);
+    assert.equal(info.version, product.version);
+    assert.equal(info.candidate, product.candidate);
+  }
   for(const file of ['index.html','assets/art/env_cafe.glb','assets/audio/cafe_bank.sf3','assets/art/welcome.webp']) assert.ok(existsSync(root+'/'+file),file);
   for(const file of ['sw.js','itch','films','listing','compliance']) assert.ok(!existsSync(root+'/'+file));
   assert.throws(()=>verify('linux',Buffer.from('not a package')));
